@@ -1,0 +1,458 @@
+{
+ "sesion": "JC3",
+ "turno": 1,
+ "fecha": "2026-12-01T15:31:52",
+ "entrada": {
+  "pregunta": "¿Cuánto jamón debo comprar para toda la semana?",
+  "audio": null,
+  "archivo": null
+ },
+ "pregunta": "¿Cuánto jamón debo comprar para toda la semana?",
+ "pregunta_completa": "¿Cuánto jamón debo comprar para toda la semana?",
+ "intencion": "consulta_datos",
+ "es_seguimiento": false,
+ "respuesta": "Para cubrir la demanda de la semana, necesitas comprar 4.15 kg de jamón de pierna, con un costo estimado de $701.35. Esta cantidad se calculó considerando el pronóstico de venta de 116 tortas, incluyendo un margen de seguridad del 10% que es una estimación y te sugiero confirmar. Ten en cuenta que este cálculo se basa en precios de referencia de Chedraui, por lo que el costo final podría variar con tu proveedor habitual.\n\nRecomendación: Verifica si el rendimiento del jamón que compras coincide con los gramos por receta utilizados para este cálculo y ajusta la compra si notas mucho desperdicio.",
+ "sql": null,
+ "explicacion_sql": "Cuánto comprar de Jamón de pierna para 7 día(s): primero se pronostican las tortas de cada tipo (promedio del mismo día de la semana más el margen de seguridad, repartidas según lo que se vendió en 8 semanas); luego, para cada tipo de torta, tortas esperadas × gramos de la receta (las Mega llevan 1.35 veces más), se suman y se redondean a kilos o a paquetes completos. Las cuentas van en la tabla de apoyo. Supuestos: margen de seguridad de 10% (SUPUESTO: falta confirmarlo con el dueño); un pan por torta: las «normal» usan pan normal y las «Mega» pan mega; se toma «Telera» como pan normal y «Telera Doble» como pan Mega (SUPUESTO: confírmalo o pon el precio de tu panadero en costos.yaml); ingredientes según las porciones por torta de costos.yaml (Mega = 1.35 veces la normal) (SUPUESTO: porciones estimadas, ajústalas); precios de la tienda en línea de Chedraui Ciudad del Carmen (CP 24180); en tienda o con tus proveedores pueden variar.",
+ "resultado": {
+  "columnas": [
+   "insumo",
+   "cantidad",
+   "unidad",
+   "precio_unitario",
+   "costo_estimado",
+   "precio_de"
+  ],
+  "filas": [
+   [
+    "Jamón de pierna",
+    4.15,
+    "kg",
+    169.0,
+    701.35,
+    "Chedraui Ciudad del Carmen · Jamón de Pierna Campestre por kg · 2026-12-01"
+   ]
+  ],
+  "n_filas": 1,
+  "error": null,
+  "ejecutada": true,
+  "herramienta": "lista_de_compras",
+  "titulo": "Cuánto comprar de Jamón de pierna",
+  "grafica_sugerida": {
+   "tipo": "ninguna"
+  }
+ },
+ "consultas_apoyo": [
+  {
+   "proposito": "cuentas de Jamón de pierna: tortas esperadas × gramos por torta",
+   "columnas": [
+    "torta",
+    "tortas_esperadas",
+    "gramos_por_torta",
+    "gramos"
+   ],
+   "filas": [
+    [
+     "Barda normal",
+     47.9,
+     30.0,
+     1436.0
+    ],
+    [
+     "Mixta normal",
+     4.2,
+     30.0,
+     125.0
+    ],
+    [
+     "Mega barda",
+     52.6,
+     40.5,
+     2131.0
+    ],
+    [
+     "Mega mixta",
+     11.3,
+     40.5,
+     457.0
+    ],
+    [
+     "TOTAL",
+     116.0,
+     null,
+     4149.0
+    ]
+   ],
+   "n_filas": 5,
+   "error": null,
+   "ejecutada": true
+  },
+  {
+   "proposito": "resumen de la compra",
+   "columnas": [
+    "concepto",
+    "valor"
+   ],
+   "filas": [
+    [
+     "gasto estimado total",
+     701.35
+    ],
+    [
+     "gasto en pan",
+     0.0
+    ],
+    [
+     "gasto en ingredientes",
+     701.35
+    ],
+    [
+     "piezas de pan en total",
+     147
+    ],
+    [
+     "lo que cuesta el margen de seguridad del pan",
+     0.0
+    ],
+    [
+     "días que cubre la compra",
+     7
+    ]
+   ],
+   "n_filas": 6,
+   "error": null,
+   "ejecutada": true
+  },
+  {
+   "proposito": "pan a comprar por día",
+   "columnas": [
+    "dia",
+    "pan_normal",
+    "pan_mega",
+    "costo_estimado"
+   ],
+   "filas": [
+    [
+     "Martes 17 nov",
+     7,
+     10,
+     null
+    ],
+    [
+     "Miércoles 18 nov",
+     8,
+     11,
+     null
+    ],
+    [
+     "Jueves 19 nov",
+     11,
+     12,
+     null
+    ],
+    [
+     "Viernes 20 nov",
+     11,
+     12,
+     null
+    ],
+    [
+     "Sábado 21 nov",
+     11,
+     12,
+     null
+    ],
+    [
+     "Domingo 22 nov",
+     12,
+     11,
+     null
+    ],
+    [
+     "Lunes 23 nov",
+     9,
+     10,
+     null
+    ]
+   ],
+   "n_filas": 7,
+   "error": null,
+   "ejecutada": true
+  }
+ ],
+ "verificacion": {
+  "total_cifras": 4,
+  "verificadas": 4,
+  "no_verificadas": [],
+  "porcentaje": 100.0,
+  "ok": true
+ },
+ "intentos_sql": [],
+ "sql_ejecutadas": [
+  "WITH d AS (SELECT DISTINCT fecha FROM ordenes) SELECT d.fecha, COALESCE(SUM(v.cantidad) FILTER (WHERE v.producto IN ('Barbacoa normal', 'Barda normal', 'Mixta normal', 'Pierna normal')), 0) AS normal, COALESCE(SUM(v.cantidad) FILTER (WHERE v.producto IN ('Mega barbacoa', 'Mega barda', 'Mega mixta', 'Mega pierna')), 0) AS mega FROM d LEFT JOIN ventas v ON v.fecha = d.fecha GROUP BY d.fecha ORDER BY d.fecha",
+  "SELECT producto, SUM(cantidad) AS u FROM ventas WHERE producto IN ('Barbacoa normal', 'Barda normal', 'Mixta normal', 'Pierna normal', 'Mega barbacoa', 'Mega barda', 'Mega mixta', 'Mega pierna') AND fecha > (SELECT MAX(fecha) FROM ventas) - INTERVAL 56 DAY GROUP BY producto",
+  "WITH f AS (SELECT MAX(fecha) AS m FROM ventas), abiertos AS (SELECT COUNT(DISTINCT fecha) AS n FROM ordenes, f WHERE fecha > f.m - INTERVAL 28 DAY), v AS (SELECT producto, SUM(cantidad) AS u FROM ventas, f WHERE categoria = 'Bebidas' AND fecha > f.m - INTERVAL 28 DAY GROUP BY producto) SELECT p.producto, p.stock, v.u * 1.0 / NULLIF(MAX(a.n), 0) AS diario FROM productos p JOIN v ON v.producto = p.producto, abiertos a WHERE p.activo AND p.stock IS NOT NULL GROUP BY p.producto, p.stock, v.u"
+ ],
+ "transcripcion": null,
+ "limpieza": null,
+ "reporte_pdf": null,
+ "pasos": [
+  {
+   "agente": "Orquestador",
+   "accion": "clasificar_intencion",
+   "hora": "15:31:49",
+   "duracion_s": 0.989,
+   "llamadas_llm": [
+    {
+     "rol": "orquestador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 0.988,
+     "tokens_entrada": 1564,
+     "tokens_salida": 110,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intencion": "consulta_datos",
+    "reencauzada": null,
+    "analisis": "compras",
+    "es_seguimiento": false,
+    "pregunta_completa": "¿Cuánto jamón debo comprar para toda la semana?",
+    "contexto": {
+     "periodo": "toda la semana",
+     "producto": "jamón",
+     "categoria": null,
+     "metrica": "otra"
+    }
+   }
+  },
+  {
+   "agente": "Asesor de negocio",
+   "accion": "analisis_especializado",
+   "hora": "15:31:50",
+   "duracion_s": 1.664,
+   "llamadas_llm": [
+    {
+     "rol": "asesor",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 1.054,
+     "tokens_entrada": 986,
+     "tokens_salida": 143,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "herramienta": "lista_de_compras",
+    "propuesta_llm": {
+     "herramienta": "lista_de_compras",
+     "parametros": {
+      "fechas": [
+       "2026-11-17",
+       "2026-11-18",
+       "2026-11-19",
+       "2026-11-20",
+       "2026-11-21",
+       "2026-11-22",
+       "2026-11-23"
+      ],
+      "margen": null
+     }
+    },
+    "parametros": {
+     "fechas": [
+      "2026-11-17",
+      "2026-11-18",
+      "2026-11-19",
+      "2026-11-20",
+      "2026-11-21",
+      "2026-11-22",
+      "2026-11-23"
+     ],
+     "margen": 0.1,
+     "precios": {
+      "pan_normal": null,
+      "pan_mega": null
+     },
+     "insumos": [
+      "jamon"
+     ]
+    },
+    "filas": 1,
+    "supuestos": [
+     "margen de seguridad de 10% (SUPUESTO: falta confirmarlo con el dueño)",
+     "un pan por torta: las «normal» usan pan normal y las «Mega» pan mega",
+     "se toma «Telera» como pan normal y «Telera Doble» como pan Mega (SUPUESTO: confírmalo o pon el precio de tu panadero en costos.yaml)",
+     "ingredientes según las porciones por torta de costos.yaml (Mega = 1.35 veces la normal) (SUPUESTO: porciones estimadas, ajústalas)",
+     "precios de la tienda en línea de Chedraui Ciudad del Carmen (CP 24180); en tienda o con tus proveedores pueden variar"
+    ],
+    "error_llm": null
+   }
+  },
+  {
+   "agente": "Visualizador",
+   "accion": "elegir_y_generar_grafica",
+   "hora": "15:31:50",
+   "duracion_s": 0.002,
+   "llamadas_llm": [],
+   "detalle": {
+    "herramienta": "generar_grafica",
+    "origen_decision": "herramienta",
+    "tipo": "ninguna",
+    "spec": {
+     "tipo": "ninguna",
+     "y": [
+      "cantidad",
+      "precio_unitario",
+      "costo_estimado"
+     ],
+     "x": null,
+     "color": null,
+     "y_dim": null,
+     "valor": null,
+     "titulo": "Cantidad"
+    },
+    "razon": null,
+    "error": null
+   }
+  },
+  {
+   "agente": "Narrador",
+   "accion": "explicar_y_verificar",
+   "hora": "15:31:52",
+   "duracion_s": 1.209,
+   "llamadas_llm": [
+    {
+     "rol": "narrador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 1.061,
+     "tokens_entrada": 2550,
+     "tokens_salida": 142,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intentos_redaccion": 1,
+    "datos_que_parecen_instruccion": [],
+    "verificacion": {
+     "total_cifras": 4,
+     "verificadas": 4,
+     "no_verificadas": [],
+     "porcentaje": 100.0,
+     "ok": true
+    },
+    "hechos_calculados": 64,
+    "reglas_rag": [
+     "Recomendaciones típicas para el dueño",
+     "Platillo del día"
+    ]
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "actualizar_memoria",
+   "hora": "15:31:52",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "turnos_en_memoria": 1,
+    "contexto": {
+     "periodo": "toda la semana",
+     "producto": "jamón",
+     "metrica": "otra",
+     "ultima_pregunta": "¿Cuánto jamón debo comprar para toda la semana?"
+    },
+    "tarjetas_dashboard": 0
+   }
+  }
+ ],
+ "error": null,
+ "decision_supervisor": "continuar",
+ "analisis": "compras",
+ "herramienta_negocio": {
+  "nombre": "lista_de_compras",
+  "titulo": "Cuánto comprar de Jamón de pierna",
+  "parametros": {
+   "fechas": [
+    "2026-11-17",
+    "2026-11-18",
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-21",
+    "2026-11-22",
+    "2026-11-23"
+   ],
+   "margen": 0.1,
+   "precios": {
+    "pan_normal": null,
+    "pan_mega": null
+   },
+   "insumos": [
+    "jamon"
+   ]
+  },
+  "supuestos": [
+   "margen de seguridad de 10% (SUPUESTO: falta confirmarlo con el dueño)",
+   "un pan por torta: las «normal» usan pan normal y las «Mega» pan mega",
+   "se toma «Telera» como pan normal y «Telera Doble» como pan Mega (SUPUESTO: confírmalo o pon el precio de tu panadero en costos.yaml)",
+   "ingredientes según las porciones por torta de costos.yaml (Mega = 1.35 veces la normal) (SUPUESTO: porciones estimadas, ajústalas)",
+   "precios de la tienda en línea de Chedraui Ciudad del Carmen (CP 24180); en tienda o con tus proveedores pueden variar"
+  ]
+ },
+ "carga_pendiente": null,
+ "recordatorio": null,
+ "duracion_s": 3.87,
+ "llamadas_llm": [
+  {
+   "rol": "orquestador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 0.988,
+   "tokens_entrada": 1564,
+   "tokens_salida": 110,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "asesor",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 1.054,
+   "tokens_entrada": 986,
+   "tokens_salida": 143,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "narrador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 1.061,
+   "tokens_entrada": 2550,
+   "tokens_salida": 142,
+   "ok": true,
+   "error": null
+  }
+ ],
+ "tokens": 5495,
+ "grafica": {
+  "spec": {
+   "tipo": "ninguna",
+   "y": [
+    "cantidad",
+    "precio_unitario",
+    "costo_estimado"
+   ],
+   "x": null,
+   "color": null,
+   "y_dim": null,
+   "valor": null,
+   "titulo": "Cantidad"
+  }
+ }
+}

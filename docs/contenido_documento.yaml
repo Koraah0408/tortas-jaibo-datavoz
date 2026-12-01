@@ -44,7 +44,10 @@ texto_interfaz: |
   gráficas de la conversación. «Mi semana» muestra además las <b>alertas automáticas</b>. En la barra lateral, <b>Revisar
   un archivo de ventas</b> simula la carga de un CSV o Excel: el Limpiador propone los cambios con ejemplos y botones
   <b>Aprobar y cargar</b> o <b>Cancelar</b>, y solo con la aprobación lo carga en una base de prueba de una conversación
-  nueva (nunca en el POS). La versión publicada en Streamlit Cloud pide contraseña y funciona en el celular. Las
+  nueva (nunca en el POS). Las preguntas de insumos («¿cuánto jamón para la semana?») muestran la tabla de cuentas
+  (tortas esperadas × gramos por torta). Los recordatorios traen el botón <b>Agregar a Google Calendar</b>. La
+  pestaña <b>Caja (prototipo)</b> toma un pedido dictado o escrito, arma el ticket con los precios del menú y lo cobra
+  en una caja de prueba aparte, nunca en el POS. La versión publicada en Streamlit Cloud pide contraseña y funciona en el celular. Las
   capturas usan la demostración con ventas simuladas.</p>
 
 capturas:

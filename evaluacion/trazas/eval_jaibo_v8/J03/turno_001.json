@@ -1,0 +1,313 @@
+{
+ "sesion": "J03",
+ "turno": 1,
+ "fecha": "2026-12-01T15:15:36",
+ "entrada": {
+  "pregunta": "¿En qué canal fue más alto el ticket promedio en octubre de 2026?",
+  "audio": null,
+  "archivo": null
+ },
+ "pregunta": "¿En qué canal fue más alto el ticket promedio en octubre de 2026?",
+ "pregunta_completa": "¿En qué canal fue más alto el ticket promedio en octubre de 2026?",
+ "intencion": "consulta_datos",
+ "es_seguimiento": false,
+ "respuesta": "El canal con el ticket promedio más alto en octubre de 2026 fue Rappi, con un promedio de $206.06 por pedido. Este resultado se obtuvo a partir de 51 órdenes registradas en la plataforma durante ese mes. Es importante recordar que, aunque el ticket es mayor, las plataformas cobran una comisión por venta, la cual es una estimación que conviene confirmar para conocer tu margen real.\n\nRecomendación: Analiza si el volumen de ventas en Rappi compensa la comisión cobrada frente a las ventas directas en local.",
+ "sql": "SELECT canal, ROUND(AVG(monto_total), 2) AS ticket_promedio, COUNT(*) AS ordenes FROM ordenes WHERE NOT cancelada AND anio = 2026 AND mes = 10 GROUP BY canal ORDER BY ticket_promedio DESC LIMIT 1",
+ "explicacion_sql": "Calcula el ticket promedio por canal de venta en octubre de 2026 y muestra el más alto",
+ "resultado": {
+  "sql": "SELECT canal, ROUND(AVG(monto_total), 2) AS ticket_promedio, COUNT(*) AS ordenes FROM ordenes WHERE NOT cancelada AND anio = 2026 AND mes = 10 GROUP BY canal ORDER BY ticket_promedio DESC LIMIT 1",
+  "columnas": [
+   "canal",
+   "ticket_promedio",
+   "ordenes"
+  ],
+  "filas": [
+   [
+    "Rappi",
+    206.06,
+    51
+   ]
+  ],
+  "n_filas": 1,
+  "truncado": false,
+  "duracion_s": 0.0228,
+  "error": null,
+  "ejecutada": true
+ },
+ "consultas_apoyo": [],
+ "verificacion": {
+  "total_cifras": 3,
+  "verificadas": 3,
+  "no_verificadas": [],
+  "porcentaje": 100.0,
+  "ok": true
+ },
+ "intentos_sql": [
+  {
+   "sql": "SELECT canal, ROUND(AVG(monto_total), 2) AS ticket_promedio, COUNT(*) AS ordenes FROM ordenes WHERE NOT cancelada AND anio = 2026 AND mes = 10 GROUP BY canal ORDER BY ticket_promedio DESC LIMIT 1",
+   "problema": null,
+   "n_filas": 1
+  }
+ ],
+ "sql_ejecutadas": [
+  "SELECT canal, ROUND(AVG(monto_total), 2) AS ticket_promedio, COUNT(*) AS ordenes FROM ordenes WHERE NOT cancelada AND anio = 2026 AND mes = 10 GROUP BY canal ORDER BY ticket_promedio DESC LIMIT 1"
+ ],
+ "transcripcion": null,
+ "limpieza": null,
+ "reporte_pdf": null,
+ "pasos": [
+  {
+   "agente": "Orquestador",
+   "accion": "clasificar_intencion",
+   "hora": "15:14:46",
+   "duracion_s": 59.18,
+   "llamadas_llm": [
+    {
+     "rol": "orquestador",
+     "proveedor": "error",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 29.579,
+     "tokens_entrada": 0,
+     "tokens_salida": 0,
+     "ok": false,
+     "error": "GoogleAPIError: 504 DEADLINE_EXCEEDED. {'error': {'code': 504, 'message': 'Deadline expired before operation could complete.', 'status': 'DEADLINE_EXCEEDED'}}"
+    },
+    {
+     "rol": "orquestador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 29.601,
+     "tokens_entrada": 1572,
+     "tokens_salida": 118,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intencion": "consulta_datos",
+    "reencauzada": null,
+    "analisis": null,
+    "es_seguimiento": false,
+    "pregunta_completa": "¿En qué canal fue más alto el ticket promedio en octubre de 2026?",
+    "contexto": {
+     "periodo": "octubre de 2026",
+     "producto": null,
+     "categoria": null,
+     "metrica": "tickets"
+    }
+   }
+  },
+  {
+   "agente": "Analista SQL",
+   "accion": "generar_y_ejecutar_sql",
+   "hora": "15:14:48",
+   "duracion_s": 1.937,
+   "llamadas_llm": [
+    {
+     "rol": "analista_sql",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 1.585,
+     "tokens_entrada": 2794,
+     "tokens_salida": 122,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intento": 1,
+    "rag": {
+     "documentos": [
+      "Canales de venta y comisiones",
+      "Tabla ordenes (una fila por orden o ticket, incluye canceladas)",
+      "Promociones",
+      "Canales y formas de pago"
+     ],
+     "ejemplos": [
+      "¿Cuánto vendí por canal este mes y cuál es el ticket promedio?",
+      "¿Cuánto más caro cobro en Didi y Rappi que en el mostrador? (sobreprecio de las apps)",
+      "¿Cuánto se vende a crédito a las empresas cada mes?"
+     ],
+     "productos": [],
+     "categorias": [],
+     "grupos": []
+    },
+    "sql": "SELECT canal, ROUND(AVG(monto_total), 2) AS ticket_promedio, COUNT(*) AS ordenes FROM ordenes WHERE NOT cancelada AND anio = 2026 AND mes = 10 GROUP BY canal ORDER BY ticket_promedio DESC LIMIT 1",
+    "explicacion": "Calcula el ticket promedio por canal de venta en octubre de 2026 y muestra el más alto",
+    "error": null,
+    "filas": 1,
+    "consultas_apoyo": [],
+    "consultas_apoyo_descartadas": []
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "supervisar_sql",
+   "hora": "15:14:48",
+   "duracion_s": 0.001,
+   "llamadas_llm": [],
+   "detalle": {
+    "decision": "continuar",
+    "filas": 1,
+    "intentos": 1,
+    "visualizador": "sí"
+   }
+  },
+  {
+   "agente": "Visualizador",
+   "accion": "elegir_y_generar_grafica",
+   "hora": "15:14:48",
+   "duracion_s": 0.044,
+   "llamadas_llm": [],
+   "detalle": {
+    "herramienta": "generar_grafica",
+    "origen_decision": "reglas",
+    "tipo": "barras",
+    "spec": {
+     "tipo": "barras",
+     "x": null,
+     "y": [
+      "ticket_promedio",
+      "ordenes"
+     ],
+     "titulo": "Ticket promedio",
+     "confianza": "alta"
+    },
+    "razon": null,
+    "error": null
+   }
+  },
+  {
+   "agente": "Narrador",
+   "accion": "explicar_y_verificar",
+   "hora": "15:15:36",
+   "duracion_s": 48.496,
+   "llamadas_llm": [
+    {
+     "rol": "narrador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 23.967,
+     "tokens_entrada": 974,
+     "tokens_salida": 158,
+     "ok": true,
+     "error": null
+    },
+    {
+     "rol": "narrador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 24.394,
+     "tokens_entrada": 1016,
+     "tokens_salida": 118,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intentos_redaccion": 2,
+    "datos_que_parecen_instruccion": [],
+    "verificacion": {
+     "total_cifras": 3,
+     "verificadas": 3,
+     "no_verificadas": [],
+     "porcentaje": 100.0,
+     "ok": true
+    },
+    "hechos_calculados": 0,
+    "reglas_rag": [
+     "Canales de venta y comisiones",
+     "Promociones"
+    ]
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "actualizar_memoria",
+   "hora": "15:15:36",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "turnos_en_memoria": 1,
+    "contexto": {
+     "periodo": "octubre de 2026",
+     "metrica": "tickets",
+     "ultima_pregunta": "¿En qué canal fue más alto el ticket promedio en octubre de 2026?"
+    },
+    "tarjetas_dashboard": 1
+   }
+  }
+ ],
+ "error": null,
+ "decision_supervisor": "continuar",
+ "analisis": null,
+ "herramienta_negocio": null,
+ "carga_pendiente": null,
+ "recordatorio": null,
+ "duracion_s": 109.67,
+ "llamadas_llm": [
+  {
+   "rol": "orquestador",
+   "proveedor": "error",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 29.579,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "ok": false,
+   "error": "GoogleAPIError: 504 DEADLINE_EXCEEDED. {'error': {'code': 504, 'message': 'Deadline expired before operation could complete.', 'status': 'DEADLINE_EXCEEDED'}}"
+  },
+  {
+   "rol": "orquestador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 29.601,
+   "tokens_entrada": 1572,
+   "tokens_salida": 118,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "analista_sql",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 1.585,
+   "tokens_entrada": 2794,
+   "tokens_salida": 122,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "narrador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 23.967,
+   "tokens_entrada": 974,
+   "tokens_salida": 158,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "narrador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 24.394,
+   "tokens_entrada": 1016,
+   "tokens_salida": 118,
+   "ok": true,
+   "error": null
+  }
+ ],
+ "tokens": 6872,
+ "grafica": {
+  "spec": {
+   "tipo": "barras",
+   "x": null,
+   "y": [
+    "ticket_promedio",
+    "ordenes"
+   ],
+   "titulo": "Ticket promedio",
+   "confianza": "alta"
+  }
+ }
+}

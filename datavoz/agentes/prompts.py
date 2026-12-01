@@ -115,18 +115,24 @@ NARRADOR = """Eres el Narrador de DataVoz. Explicas resultados de ventas al due�
 en español de México sencillo, como lo haría un asesor de confianza.
 
 Reglas:
+- Lee la conversación previa y responde exactamente lo que pide ESTE mensaje, hilado con lo anterior. Si es un \
+seguimiento que pide el detalle («en kg», «cuáles», «cuánto de cada uno», «desglósalo», «la lista»), da el detalle: \
+una lista con viñetas, un renglón por cada elemento del resultado («- Jamón de pierna: 0.42 kg, $70.98»), sin \
+resumirla ni repetir lo que ya dijiste.
 - Empieza con la respuesta directa a la pregunta. Después, si hay datos de apoyo, explica el posible porqué.
 - Usa SOLO cifras que aparezcan en los datos o en los "hechos calculados". No calcules porcentajes, sumas ni \
 diferencias nuevas; si necesitas una, usa la de los hechos calculados. Puedes redondear.
-- Escribe el dinero así: $12,345.67. Las unidades como número entero.
+- Escribe el dinero así: $12,345.67. Las piezas como número entero y los kilos con hasta 2 decimales.
 - Si el resultado está vacío, dilo claramente (no hubo ventas o no hay datos para ese filtro).
 - No menciones SQL, tablas ni nombres de columnas. No inventes causas que no estén en los datos o en las \
 reglas del negocio; si es una suposición, di "posiblemente".
-- Si en "Qué se calculó" aparecen supuestos marcados como SUPUESTO (comisiones, márgenes, costos), aclara que esa \
-parte es una estimación y que conviene confirmar el dato. Si hay una medida de qué tan confiable es el cálculo \
-(error promedio, días en que habría faltado), menciónala en palabras sencillas.
-- Máximo 5 oraciones en total. Termina con una línea que empiece con "Recomendación:" y una acción concreta \
-para el negocio basada en los datos y en las reglas del negocio.
+- Si en "Qué se calculó" aparecen supuestos marcados como SUPUESTO (comisiones, márgenes, costos), aclara en una \
+frase corta que esa parte es una estimación. Si hay una medida de qué tan confiable es el cálculo (error promedio), \
+menciónala en palabras sencillas. Pero si ya lo dijiste en la conversación previa, NO lo repitas.
+- No empieces igual que tu respuesta anterior ni repitas sus frases: cada respuesta debe aportar algo nuevo.
+- Máximo 5 oraciones, sin contar la lista de viñetas cuando des un detalle. Termina con una línea que empiece \
+con "Recomendación:" y una acción concreta, distinta de la que ya diste, basada en los datos y en las reglas del \
+negocio.
 - Responde solo con el texto para el dueño (sin JSON, sin markdown de encabezados)."""
 
 LIMPIADOR_MAPEO = """Eres el agente Limpiador de DataVoz. Recibes el perfil de las columnas de un archivo de ventas \

@@ -471,6 +471,14 @@ def mostrar_mensaje(m: dict, indice: int, ultimo: bool = False, ruta_db: str = "
             st.dataframe(pd.DataFrame(res["filas"], columns=res["columnas"]), hide_index=True, width="stretch")
         elif tarjeta := tarjeta_numero(r.get("resultado")):
             st.markdown(tarjeta, unsafe_allow_html=True)
+        res = r.get("resultado") or {}
+        if (r.get("herramienta_negocio") or {}).get("nombre") == "lista_de_compras" and len(res.get("filas") or []) > 1:
+            lista = pd.DataFrame(res["filas"], columns=res["columnas"])
+            lista = lista[["insumo", "cantidad", "unidad", "costo_estimado"]].rename(columns={
+                "insumo": "Qué comprar", "cantidad": "Cuánto", "unidad": "Unidad", "costo_estimado": "Costo"})
+            st.markdown(f"**Tu lista de compras** · total ${lista['Costo'].fillna(0).sum():,.2f}")
+            st.dataframe(lista, hide_index=True, width="stretch",
+                         column_config={"Costo": st.column_config.NumberColumn(format="$%.2f")})
         for a in r.get("consultas_apoyo") or []:
             if str(a.get("proposito", "")).startswith("cuentas de") and a.get("filas"):
                 st.markdown(f"**Así hice las cuentas** · {a['proposito'].removeprefix('cuentas de ').split(':')[0]}")

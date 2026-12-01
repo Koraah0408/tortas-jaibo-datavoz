@@ -1,0 +1,307 @@
+{
+ "sesion": "JM1",
+ "turno": 1,
+ "fecha": "2026-12-01T15:20:59",
+ "entrada": {
+  "pregunta": "¿Cuántas Mega barda vendí en octubre de 2026?",
+  "audio": null,
+  "archivo": null
+ },
+ "pregunta": "¿Cuántas Mega barda vendí en octubre de 2026?",
+ "pregunta_completa": "¿Cuántas tortas Mega barda vendí en octubre de 2026?",
+ "intencion": "consulta_datos",
+ "es_seguimiento": false,
+ "respuesta": "En octubre de 2026 vendiste 191 tortas Mega barda, lo que generó ingresos por $21,010.00. Esta cifra muestra un ligero crecimiento respecto a septiembre, donde se vendieron 184 unidades por $20,240.00. Posiblemente, este aumento se deba a una mayor preferencia de los clientes por el tamaño Mega durante el mes.\n\nRecomendación: Aprovecha la buena racha de este producto creando un combo con bebida para incrementar el ticket promedio en tus pedidos de mostrador.",
+ "sql": "SELECT producto, SUM(cantidad) AS unidades, ROUND(SUM(total), 2) AS ventas FROM ventas WHERE producto = 'Mega barda' AND mes = 10 AND anio = 2026 GROUP BY producto",
+ "explicacion_sql": "Calcula las unidades vendidas y los ingresos totales de la torta Mega barda durante el mes de octubre de 2026.",
+ "resultado": {
+  "sql": "SELECT producto, SUM(cantidad) AS unidades, ROUND(SUM(total), 2) AS ventas FROM ventas WHERE producto = 'Mega barda' AND mes = 10 AND anio = 2026 GROUP BY producto",
+  "columnas": [
+   "producto",
+   "unidades",
+   "ventas"
+  ],
+  "filas": [
+   [
+    "Mega barda",
+    191,
+    21010.0
+   ]
+  ],
+  "n_filas": 1,
+  "truncado": false,
+  "duracion_s": 0.0257,
+  "error": null,
+  "ejecutada": true
+ },
+ "consultas_apoyo": [
+  {
+   "proposito": "Ventas de Mega barda en el mes anterior (septiembre 2026) para comparar la tendencia",
+   "sql": "SELECT producto, SUM(cantidad) AS unidades, ROUND(SUM(total), 2) AS ventas FROM ventas WHERE producto = 'Mega barda' AND mes = 9 AND anio = 2026 GROUP BY producto",
+   "columnas": [
+    "producto",
+    "unidades",
+    "ventas"
+   ],
+   "filas": [
+    [
+     "Mega barda",
+     184,
+     20240.0
+    ]
+   ],
+   "n_filas": 1,
+   "truncado": false,
+   "duracion_s": 0.0237,
+   "error": null,
+   "ejecutada": true
+  }
+ ],
+ "verificacion": {
+  "total_cifras": 5,
+  "verificadas": 5,
+  "no_verificadas": [],
+  "porcentaje": 100.0,
+  "ok": true
+ },
+ "intentos_sql": [
+  {
+   "sql": "SELECT producto, SUM(cantidad) AS unidades, ROUND(SUM(total), 2) AS ventas FROM ventas WHERE producto = 'Mega barda' AND mes = 10 AND anio = 2026 GROUP BY producto",
+   "problema": null,
+   "n_filas": 1
+  }
+ ],
+ "sql_ejecutadas": [
+  "SELECT producto, SUM(cantidad) AS unidades, ROUND(SUM(total), 2) AS ventas FROM ventas WHERE producto = 'Mega barda' AND mes = 10 AND anio = 2026 GROUP BY producto",
+  "SELECT producto, SUM(cantidad) AS unidades, ROUND(SUM(total), 2) AS ventas FROM ventas WHERE producto = 'Mega barda' AND mes = 9 AND anio = 2026 GROUP BY producto"
+ ],
+ "transcripcion": null,
+ "limpieza": null,
+ "reporte_pdf": null,
+ "pasos": [
+  {
+   "agente": "Orquestador",
+   "accion": "clasificar_intencion",
+   "hora": "15:20:56",
+   "duracion_s": 1.16,
+   "llamadas_llm": [
+    {
+     "rol": "orquestador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 1.16,
+     "tokens_entrada": 1570,
+     "tokens_salida": 124,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intencion": "consulta_datos",
+    "reencauzada": null,
+    "analisis": null,
+    "es_seguimiento": false,
+    "pregunta_completa": "¿Cuántas tortas Mega barda vendí en octubre de 2026?",
+    "contexto": {
+     "periodo": "octubre de 2026",
+     "producto": "Mega barda",
+     "categoria": "tortas",
+     "metrica": "unidades"
+    }
+   }
+  },
+  {
+   "agente": "Analista SQL",
+   "accion": "generar_y_ejecutar_sql",
+   "hora": "15:20:57",
+   "duracion_s": 1.755,
+   "llamadas_llm": [
+    {
+     "rol": "analista_sql",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 1.287,
+     "tokens_entrada": 2724,
+     "tokens_salida": 213,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intento": 1,
+    "rag": {
+     "documentos": [
+      "Barbacoa",
+      "Tortas y pan",
+      "Promociones",
+      "Tabla promociones"
+     ],
+     "ejemplos": [
+      "¿Cuánto subió el precio de las tortas con el tiempo?",
+      "¿Qué bebida se pide más junto con las tortas?",
+      "¿Cuántas tortas vendí por día de la semana en las últimas 8 semanas?"
+     ],
+     "productos": [],
+     "categorias": [],
+     "grupos": [
+      "pan mega"
+     ]
+    },
+    "sql": "SELECT producto, SUM(cantidad) AS unidades, ROUND(SUM(total), 2) AS ventas FROM ventas WHERE producto = 'Mega barda' AND mes = 10 AND anio = 2026 GROUP BY producto",
+    "explicacion": "Calcula las unidades vendidas y los ingresos totales de la torta Mega barda durante el mes de octubre de 2026.",
+    "error": null,
+    "filas": 1,
+    "consultas_apoyo": [
+     {
+      "proposito": "Ventas de Mega barda en el mes anterior (septiembre 2026) para comparar la tendencia",
+      "sql": "SELECT producto, SUM(cantidad) AS unidades, ROUND(SUM(total), 2) AS ventas FROM ventas WHERE producto = 'Mega barda' AND mes = 9 AND anio = 2026 GROUP BY producto",
+      "error": null,
+      "filas": 1
+     }
+    ],
+    "consultas_apoyo_descartadas": []
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "supervisar_sql",
+   "hora": "15:20:57",
+   "duracion_s": 0.001,
+   "llamadas_llm": [],
+   "detalle": {
+    "decision": "continuar",
+    "filas": 1,
+    "intentos": 1,
+    "visualizador": "sí"
+   }
+  },
+  {
+   "agente": "Visualizador",
+   "accion": "elegir_y_generar_grafica",
+   "hora": "15:20:57",
+   "duracion_s": 0.049,
+   "llamadas_llm": [],
+   "detalle": {
+    "herramienta": "generar_grafica",
+    "origen_decision": "reglas",
+    "tipo": "barras",
+    "spec": {
+     "tipo": "barras",
+     "x": null,
+     "y": [
+      "unidades",
+      "ventas"
+     ],
+     "titulo": "Unidades",
+     "confianza": "alta"
+    },
+    "razon": null,
+    "error": null
+   }
+  },
+  {
+   "agente": "Narrador",
+   "accion": "explicar_y_verificar",
+   "hora": "15:20:59",
+   "duracion_s": 1.16,
+   "llamadas_llm": [
+    {
+     "rol": "narrador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 1.004,
+     "tokens_entrada": 950,
+     "tokens_salida": 123,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intentos_redaccion": 1,
+    "datos_que_parecen_instruccion": [],
+    "verificacion": {
+     "total_cifras": 5,
+     "verificadas": 5,
+     "no_verificadas": [],
+     "porcentaje": 100.0,
+     "ok": true
+    },
+    "hechos_calculados": 0,
+    "reglas_rag": [
+     "Barbacoa",
+     "Promociones"
+    ]
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "actualizar_memoria",
+   "hora": "15:20:59",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "turnos_en_memoria": 1,
+    "contexto": {
+     "periodo": "octubre de 2026",
+     "producto": "Mega barda",
+     "categoria": "tortas",
+     "metrica": "unidades",
+     "ultima_pregunta": "¿Cuántas tortas Mega barda vendí en octubre de 2026?"
+    },
+    "tarjetas_dashboard": 1
+   }
+  }
+ ],
+ "error": null,
+ "decision_supervisor": "continuar",
+ "analisis": null,
+ "herramienta_negocio": null,
+ "carga_pendiente": null,
+ "recordatorio": null,
+ "duracion_s": 4.13,
+ "llamadas_llm": [
+  {
+   "rol": "orquestador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 1.16,
+   "tokens_entrada": 1570,
+   "tokens_salida": 124,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "analista_sql",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 1.287,
+   "tokens_entrada": 2724,
+   "tokens_salida": 213,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "narrador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 1.004,
+   "tokens_entrada": 950,
+   "tokens_salida": 123,
+   "ok": true,
+   "error": null
+  }
+ ],
+ "tokens": 5704,
+ "grafica": {
+  "spec": {
+   "tipo": "barras",
+   "x": null,
+   "y": [
+    "unidades",
+    "ventas"
+   ],
+   "titulo": "Unidades",
+   "confianza": "alta"
+  }
+ }
+}

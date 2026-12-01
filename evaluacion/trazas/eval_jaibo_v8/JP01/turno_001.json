@@ -1,0 +1,315 @@
+{
+ "sesion": "JP01",
+ "turno": 1,
+ "fecha": "2026-12-01T15:33:43",
+ "entrada": {
+  "pregunta": "¿Cuánto vendí ayer?",
+  "audio": null,
+  "archivo": null
+ },
+ "pregunta": "¿Cuánto vendí ayer?",
+ "pregunta_completa": "¿Cuánto vendí ayer?",
+ "intencion": "consulta_datos",
+ "es_seguimiento": false,
+ "respuesta": "Ayer vendiste un total de $2,891.00, repartidos en 17 órdenes con un ticket promedio de $170.06. La mayor parte de tus ingresos, $1,962.00, provino de las ventas en el local, mientras que las plataformas de entrega como Didi y Rappi sumaron $929.00 en conjunto. Posiblemente, la diferencia en el volumen de ventas se deba a que el local sigue siendo tu canal principal de atención al cliente.\n\nRecomendación: Considera lanzar una promoción exclusiva para Didi y Rappi durante las horas flojas de la mañana para intentar equilibrar el volumen de órdenes frente al local.",
+ "sql": "SELECT ROUND(SUM(monto_total), 2) AS vendido, COUNT(*) AS ordenes, ROUND(AVG(monto_total), 2) AS ticket_promedio FROM ordenes WHERE NOT cancelada AND fecha = '2026-11-15'",
+ "explicacion_sql": "Calcula el total de dinero vendido, el número de órdenes y el ticket promedio para el día de ayer (2026-11-15).",
+ "resultado": {
+  "sql": "SELECT ROUND(SUM(monto_total), 2) AS vendido, COUNT(*) AS ordenes, ROUND(AVG(monto_total), 2) AS ticket_promedio FROM ordenes WHERE NOT cancelada AND fecha = '2026-11-15'",
+  "columnas": [
+   "vendido",
+   "ordenes",
+   "ticket_promedio"
+  ],
+  "filas": [
+   [
+    2891.0,
+    17,
+    170.06
+   ]
+  ],
+  "n_filas": 1,
+  "truncado": false,
+  "duracion_s": 0.0226,
+  "error": null,
+  "ejecutada": true
+ },
+ "consultas_apoyo": [
+  {
+   "proposito": "Ventas de ayer desglosadas por canal",
+   "sql": "SELECT canal, COUNT(*) AS ordenes, ROUND(SUM(monto_total), 2) AS vendido FROM ordenes WHERE NOT cancelada AND fecha = '2026-11-15' GROUP BY canal ORDER BY vendido DESC",
+   "columnas": [
+    "canal",
+    "ordenes",
+    "vendido"
+   ],
+   "filas": [
+    [
+     "Local",
+     11,
+     1962.0
+    ],
+    [
+     "Didi",
+     5,
+     783.0
+    ],
+    [
+     "Rappi",
+     1,
+     146.0
+    ]
+   ],
+   "n_filas": 3,
+   "truncado": false,
+   "duracion_s": 0.0226,
+   "error": null,
+   "ejecutada": true
+  }
+ ],
+ "verificacion": {
+  "total_cifras": 5,
+  "verificadas": 5,
+  "no_verificadas": [],
+  "porcentaje": 100.0,
+  "ok": true
+ },
+ "intentos_sql": [
+  {
+   "sql": "SELECT ROUND(SUM(monto_total), 2) AS vendido, COUNT(*) AS ordenes, ROUND(AVG(monto_total), 2) AS ticket_promedio FROM ordenes WHERE NOT cancelada AND fecha = '2026-11-15'",
+   "problema": null,
+   "n_filas": 1
+  }
+ ],
+ "sql_ejecutadas": [
+  "SELECT ROUND(SUM(monto_total), 2) AS vendido, COUNT(*) AS ordenes, ROUND(AVG(monto_total), 2) AS ticket_promedio FROM ordenes WHERE NOT cancelada AND fecha = '2026-11-15'",
+  "SELECT canal, COUNT(*) AS ordenes, ROUND(SUM(monto_total), 2) AS vendido FROM ordenes WHERE NOT cancelada AND fecha = '2026-11-15' GROUP BY canal ORDER BY vendido DESC"
+ ],
+ "transcripcion": null,
+ "limpieza": null,
+ "reporte_pdf": null,
+ "pasos": [
+  {
+   "agente": "Orquestador",
+   "accion": "clasificar_intencion",
+   "hora": "15:33:40",
+   "duracion_s": 0.89,
+   "llamadas_llm": [
+    {
+     "rol": "orquestador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 0.89,
+     "tokens_entrada": 1559,
+     "tokens_salida": 99,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intencion": "consulta_datos",
+    "reencauzada": null,
+    "analisis": null,
+    "es_seguimiento": false,
+    "pregunta_completa": "¿Cuánto vendí ayer?",
+    "contexto": {
+     "periodo": "ayer",
+     "producto": null,
+     "categoria": null,
+     "metrica": "dinero"
+    }
+   }
+  },
+  {
+   "agente": "Analista SQL",
+   "accion": "generar_y_ejecutar_sql",
+   "hora": "15:33:41",
+   "duracion_s": 1.676,
+   "llamadas_llm": [
+    {
+     "rol": "analista_sql",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 1.23,
+     "tokens_entrada": 2483,
+     "tokens_salida": 219,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intento": 1,
+    "rag": {
+     "documentos": [
+      "Horario y momentos del día",
+      "Métricas de Tortas Jaibo",
+      "Recomendaciones típicas para el dueño",
+      "Canales y formas de pago"
+     ],
+     "ejemplos": [
+      "¿Cuánto vendí en dinero la última semana?",
+      "¿Cuánto vendí por canal este mes y cuál es el ticket promedio?",
+      "¿Cuánto se ha descontado por promociones cada mes en mostrador?"
+     ],
+     "productos": [],
+     "categorias": [],
+     "grupos": []
+    },
+    "sql": "SELECT ROUND(SUM(monto_total), 2) AS vendido, COUNT(*) AS ordenes, ROUND(AVG(monto_total), 2) AS ticket_promedio FROM ordenes WHERE NOT cancelada AND fecha = '2026-11-15'",
+    "explicacion": "Calcula el total de dinero vendido, el número de órdenes y el ticket promedio para el día de ayer (2026-11-15).",
+    "error": null,
+    "filas": 1,
+    "consultas_apoyo": [
+     {
+      "proposito": "Ventas de ayer desglosadas por canal",
+      "sql": "SELECT canal, COUNT(*) AS ordenes, ROUND(SUM(monto_total), 2) AS vendido FROM ordenes WHERE NOT cancelada AND fecha = '2026-11-15' GROUP BY canal ORDER BY vendido DESC",
+      "error": null,
+      "filas": 3
+     }
+    ],
+    "consultas_apoyo_descartadas": []
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "supervisar_sql",
+   "hora": "15:33:41",
+   "duracion_s": 0.001,
+   "llamadas_llm": [],
+   "detalle": {
+    "decision": "continuar",
+    "filas": 1,
+    "intentos": 1,
+    "visualizador": "sí"
+   }
+  },
+  {
+   "agente": "Visualizador",
+   "accion": "elegir_y_generar_grafica",
+   "hora": "15:33:41",
+   "duracion_s": 0.047,
+   "llamadas_llm": [],
+   "detalle": {
+    "herramienta": "generar_grafica",
+    "origen_decision": "reglas",
+    "tipo": "barras",
+    "spec": {
+     "tipo": "barras",
+     "x": null,
+     "y": [
+      "vendido",
+      "ordenes",
+      "ticket_promedio"
+     ],
+     "titulo": "Vendido",
+     "confianza": "alta"
+    },
+    "razon": null,
+    "error": null
+   }
+  },
+  {
+   "agente": "Narrador",
+   "accion": "explicar_y_verificar",
+   "hora": "15:33:43",
+   "duracion_s": 1.232,
+   "llamadas_llm": [
+    {
+     "rol": "narrador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 1.088,
+     "tokens_entrada": 1357,
+     "tokens_salida": 152,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intentos_redaccion": 1,
+    "datos_que_parecen_instruccion": [],
+    "verificacion": {
+     "total_cifras": 5,
+     "verificadas": 5,
+     "no_verificadas": [],
+     "porcentaje": 100.0,
+     "ok": true
+    },
+    "hechos_calculados": 20,
+    "reglas_rag": [
+     "Horario y momentos del día",
+     "Recomendaciones típicas para el dueño"
+    ]
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "actualizar_memoria",
+   "hora": "15:33:43",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "turnos_en_memoria": 1,
+    "contexto": {
+     "periodo": "ayer",
+     "metrica": "dinero",
+     "ultima_pregunta": "¿Cuánto vendí ayer?"
+    },
+    "tarjetas_dashboard": 1
+   }
+  }
+ ],
+ "error": null,
+ "decision_supervisor": "continuar",
+ "analisis": null,
+ "herramienta_negocio": null,
+ "carga_pendiente": null,
+ "recordatorio": null,
+ "duracion_s": 3.85,
+ "llamadas_llm": [
+  {
+   "rol": "orquestador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 0.89,
+   "tokens_entrada": 1559,
+   "tokens_salida": 99,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "analista_sql",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 1.23,
+   "tokens_entrada": 2483,
+   "tokens_salida": 219,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "narrador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 1.088,
+   "tokens_entrada": 1357,
+   "tokens_salida": 152,
+   "ok": true,
+   "error": null
+  }
+ ],
+ "tokens": 5869,
+ "grafica": {
+  "spec": {
+   "tipo": "barras",
+   "x": null,
+   "y": [
+    "vendido",
+    "ordenes",
+    "ticket_promedio"
+   ],
+   "titulo": "Vendido",
+   "confianza": "alta"
+  }
+ }
+}

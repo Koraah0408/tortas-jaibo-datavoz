@@ -81,7 +81,7 @@ flowchart LR
 | **Visualizador** | Qué gráfica comunica mejor el resultado (barras, líneas, pastel, mapa de calor, indicador, tabla) | `generar_grafica` |
 | **Narrador** | Cómo explicar el hallazgo en lenguaje sencillo y qué recomendar; se autocorrige si menciona cifras que no están en los datos | `buscar_diccionario` (RAG), `exportar_reporte` |
 
-### Herramientas (12)
+### Herramientas (14)
 
 | Herramienta | Función |
 |---|---|
@@ -91,12 +91,14 @@ flowchart LR
 | `generar_grafica` | Gráficas Plotly interactivas para el chat y el dashboard (y PNG para el PDF) |
 | `transcribir_voz` | Nota de voz → texto con Whisper local (`faster-whisper`) |
 | `exportar_reporte` | PDF con las preguntas, gráficas, conclusiones y alertas de la sesión |
+| `crear_recordatorio` | «Recuérdame en mi calendario hacer la compra el sábado a las 7»: arma el evento (fecha, hora, aviso 30 min antes y, si antes se pidió una lista de compras, lo que hay que comprar) y da un botón que abre **Google Calendar** con todo lleno, más un `.ics` para otros calendarios. No necesita permisos de Google. |
 | `detectar_alertas` | (nivel ideal) avisos automáticos en «Mi semana» y al inicio: productos o canales que bajan fuerte, semana floja contra la anterior, pedidos corregidos de más, bebidas por acabarse (y, en la tienda, faltantes de inventario). |
 | `pronosticar_pan` | (Jaibo) Pan normal y Mega a comprar por día: promedio del mismo día de la semana en las últimas 8 semanas abiertas, ajuste de quincena y margen de seguridad. **Mide su propio error**: repite el método en cada día de las últimas 8 semanas con los datos previos, lo compara con «copiar la semana pasada» y muestra cuántos días habría faltado pan con márgenes de 0 a 30 % |
 | `rentabilidad_canales` | (Jaibo) Venta, ticket, sobreprecio de las apps contra mostrador, comisión e ingreso después de comisión por canal, y la **comisión máxima que cubre el sobreprecio** (no depende de suponer la comisión) |
 | `combinaciones_frecuentes` | (Jaibo) Pares de productos que se piden juntos, su afinidad (*lift*), si ya son promoción, y los horarios más flojos |
 | `simular_promocion` | (Jaibo) Para un combo a un precio: descuento que se regalaría a quien ya lo pide y cuántos combos extra por semana hacen falta para no perder, según el margen |
 | `lista_de_compras` | (Jaibo) Pan a comprar para los días pedidos (pronóstico) × precio por pieza: el que fija el dueño o el **precio de referencia de Chedraui Ciudad del Carmen** (catálogo público de su tienda en línea, simulación de carrito con el CP 24180; se guarda 7 días en `data/jaibo/precios.json`). Incluye gasto total, costo del margen de seguridad y bebidas que se acaban según el inventario del POS |
+| `lista_de_compras` por insumo | «¿Cuánto jamón compro para toda la semana?» o, después del pan, «¿y cuánto jamón?»: tortas esperadas de cada tipo × gramos de la receta = kilos o paquetes, con la tabla de cuentas visible en la respuesta. |
 
 Las comisiones, el margen de seguridad y los costos por producto salen de `data/jaibo/costos.yaml`, que no se sube a
 git (plantilla en `conocimiento/jaibo/costos.ejemplo.yaml`). Lo que no ha confirmado el dueño se marca como
@@ -243,7 +245,11 @@ la app. Está pensada para que el dueño no se pierda:
 - la pestaña **Mi semana**, con los indicadores contra la semana anterior y 4 gráficas: ventas por día,
   por canal, lo más vendido y órdenes por hora;
 - respuestas con la recomendación destacada y la marca «cifras verificadas»;
-- un tablero que se arma solo, conversaciones guardadas, preguntas por voz y reporte PDF.
+- un tablero que se arma solo, conversaciones guardadas, preguntas por voz y reporte PDF;
+- **Caja (prototipo)**: dictas o escribes un pedido («dos mega barda, una coca y unos tacos para llevar»), arma el
+  ticket con los precios del menú, calcula el cambio y, al tocar *Cobrar*, lo registra en una **caja de prueba
+  aparte** (`data/jaibo/caja_prototipo.duckdb`), nunca en el POS;
+- recordatorios con botón **Agregar a Google Calendar**.
 
 Los datos y las trazas de los agentes quedan en *Detalles técnicos*, en la barra lateral. Las ventas vienen del
 POS; además, **Revisar un archivo de ventas** (barra lateral) simula la carga de un CSV o Excel: el Limpiador

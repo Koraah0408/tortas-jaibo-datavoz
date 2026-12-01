@@ -51,8 +51,16 @@ def narrador(estado: EstadoDataVoz) -> dict:
     reglas = buscar_diccionario_tool.invoke({"consulta": pregunta, "tipos": ["regla"], "k": 2,
                                              "dominio": datos.get("dominio") or "abarrotes"})
 
+    previos = []
+    for t in (estado.get("historial") or [])[-3:]:  # para hilar y no repetir lo que ya se dijo
+        if t.get("pregunta"):
+            previos.append(f"- Dueño: {t['pregunta']}")
+        if t.get("respuesta"):
+            previos.append(f"  Tú respondiste: {' '.join(str(t['respuesta']).split())[:500]}")
     bloques = [f"Negocio: {datos.get('negocio') or 'pequeño negocio'}.",
-               f"Pregunta del dueño: {pregunta}",
+               "Conversación previa:\n" + ("\n".join(previos) or "(es la primera pregunta)"),
+               f"Mensaje actual del dueño: {estado.get('pregunta') or pregunta}",
+               f"Pregunta completa (interpretada): {pregunta}",
                f"Qué se calculó: {estado.get('explicacion_sql') or '-'}",
                "Resultado principal" + (" (VACÍO: no hubo datos)" if not resultado.get("filas") else "") + ":\n" +
                tabla_markdown(resultado.get("columnas") or [], resultado.get("filas") or [], 25)]

@@ -1,0 +1,363 @@
+{
+ "sesion": "J07",
+ "turno": 1,
+ "fecha": "2026-12-01T15:18:59",
+ "entrada": {
+  "pregunta": "Compara cuánto vendí en Didi contra Rappi en septiembre y octubre de 2026",
+  "audio": null,
+  "archivo": null
+ },
+ "pregunta": "Compara cuánto vendí en Didi contra Rappi en septiembre y octubre de 2026",
+ "pregunta_completa": "Compara cuánto vendí en Didi contra Rappi en septiembre y octubre de 2026",
+ "intencion": "consulta_datos",
+ "es_seguimiento": false,
+ "respuesta": "En septiembre y octubre, Didi superó a Rappi tanto en ventas como en número de órdenes, alcanzando su punto máximo en octubre con $23,224 en 132 órdenes. Aunque Rappi tiene un volumen menor, sus clientes gastan más por ticket, con un promedio de $197.51 frente a los $176.84 de Didi. Además, los clientes de Rappi suelen pedir más extras, con un promedio de $21.15 comparado con los $8.48 de Didi. Posiblemente, el mayor volumen en Didi se deba a una base de usuarios más activa, mientras que Rappi atrae a clientes que buscan una experiencia más completa.\n\nRecomendación: Crea una promoción exclusiva para Didi que incentive la compra de extras, aprovechando que su ticket promedio es menor, para intentar igualar el valor que ya recibes por Rappi.",
+ "sql": "SELECT canal, anio, mes, nombre_mes, ROUND(SUM(monto_total), 2) AS ventas, COUNT(id_orden) AS ordenes FROM ordenes WHERE NOT cancelada AND canal IN ('Didi', 'Rappi') AND anio = 2026 AND mes IN (9, 10) GROUP BY canal, anio, mes, nombre_mes ORDER BY mes, canal",
+ "explicacion_sql": "Compara las ventas totales y el número de órdenes entre Didi y Rappi durante septiembre y octubre de 2026.",
+ "resultado": {
+  "sql": "SELECT canal, anio, mes, nombre_mes, ROUND(SUM(monto_total), 2) AS ventas, COUNT(id_orden) AS ordenes FROM ordenes WHERE NOT cancelada AND canal IN ('Didi', 'Rappi') AND anio = 2026 AND mes IN (9, 10) GROUP BY canal, anio, mes, nombre_mes ORDER BY mes, canal",
+  "columnas": [
+   "canal",
+   "anio",
+   "mes",
+   "nombre_mes",
+   "ventas",
+   "ordenes"
+  ],
+  "filas": [
+   [
+    "Didi",
+    2026,
+    9,
+    "septiembre",
+    17979.0,
+    101
+   ],
+   [
+    "Rappi",
+    2026,
+    9,
+    "septiembre",
+    9044.0,
+    48
+   ],
+   [
+    "Didi",
+    2026,
+    10,
+    "octubre",
+    23224.0,
+    132
+   ],
+   [
+    "Rappi",
+    2026,
+    10,
+    "octubre",
+    10509.0,
+    51
+   ]
+  ],
+  "n_filas": 4,
+  "truncado": false,
+  "duracion_s": 0.0258,
+  "error": null,
+  "ejecutada": true
+ },
+ "consultas_apoyo": [
+  {
+   "proposito": "Ver el ticket promedio y extras por canal en ese mismo periodo",
+   "sql": "SELECT canal, ROUND(AVG(monto_total), 2) AS ticket_promedio, ROUND(AVG(extras), 2) AS extras_promedio FROM ordenes WHERE NOT cancelada AND canal IN ('Didi', 'Rappi') AND anio = 2026 AND mes IN (9, 10) GROUP BY canal",
+   "columnas": [
+    "canal",
+    "ticket_promedio",
+    "extras_promedio"
+   ],
+   "filas": [
+    [
+     "Didi",
+     176.84,
+     8.48
+    ],
+    [
+     "Rappi",
+     197.51,
+     21.15
+    ]
+   ],
+   "n_filas": 2,
+   "truncado": false,
+   "duracion_s": 0.0299,
+   "error": null,
+   "ejecutada": true
+  }
+ ],
+ "verificacion": {
+  "total_cifras": 6,
+  "verificadas": 6,
+  "no_verificadas": [],
+  "porcentaje": 100.0,
+  "ok": true
+ },
+ "intentos_sql": [
+  {
+   "sql": "SELECT canal, anio, mes, nombre_mes, ROUND(SUM(monto_total), 2) AS ventas, COUNT(id_orden) AS ordenes FROM ordenes WHERE NOT cancelada AND canal IN ('Didi', 'Rappi') AND anio = 2026 AND mes IN (9, 10) GROUP BY canal, anio, mes, nombre_mes ORDER BY mes, canal",
+   "problema": null,
+   "n_filas": 4
+  }
+ ],
+ "sql_ejecutadas": [
+  "SELECT canal, anio, mes, nombre_mes, ROUND(SUM(monto_total), 2) AS ventas, COUNT(id_orden) AS ordenes FROM ordenes WHERE NOT cancelada AND canal IN ('Didi', 'Rappi') AND anio = 2026 AND mes IN (9, 10) GROUP BY canal, anio, mes, nombre_mes ORDER BY mes, canal",
+  "SELECT canal, ROUND(AVG(monto_total), 2) AS ticket_promedio, ROUND(AVG(extras), 2) AS extras_promedio FROM ordenes WHERE NOT cancelada AND canal IN ('Didi', 'Rappi') AND anio = 2026 AND mes IN (9, 10) GROUP BY canal"
+ ],
+ "transcripcion": null,
+ "limpieza": null,
+ "reporte_pdf": null,
+ "pasos": [
+  {
+   "agente": "Orquestador",
+   "accion": "clasificar_intencion",
+   "hora": "15:17:52",
+   "duracion_s": 0.953,
+   "llamadas_llm": [
+    {
+     "rol": "orquestador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 0.953,
+     "tokens_entrada": 1574,
+     "tokens_salida": 130,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intencion": "consulta_datos",
+    "reencauzada": null,
+    "analisis": null,
+    "es_seguimiento": false,
+    "pregunta_completa": "Compara cuánto vendí en Didi contra Rappi en septiembre y octubre de 2026",
+    "contexto": {
+     "periodo": "septiembre y octubre de 2026",
+     "producto": null,
+     "categoria": "Didi, Rappi",
+     "metrica": "dinero"
+    }
+   }
+  },
+  {
+   "agente": "Analista SQL",
+   "accion": "generar_y_ejecutar_sql",
+   "hora": "15:17:53",
+   "duracion_s": 1.608,
+   "llamadas_llm": [
+    {
+     "rol": "analista_sql",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 1.117,
+     "tokens_entrada": 2435,
+     "tokens_salida": 244,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intento": 1,
+    "rag": {
+     "documentos": [
+      "Recomendaciones típicas para el dueño",
+      "Platillo del día",
+      "Canales y formas de pago",
+      "Horario y momentos del día"
+     ],
+     "ejemplos": [
+      "¿Cuánto más caro cobro en Didi y Rappi que en el mostrador? (sobreprecio de las apps)",
+      "¿Cuánto vendí en dinero la última semana?",
+      "¿Qué productos se venden más en Rappi?"
+     ],
+     "productos": [],
+     "categorias": [],
+     "grupos": []
+    },
+    "sql": "SELECT canal, anio, mes, nombre_mes, ROUND(SUM(monto_total), 2) AS ventas, COUNT(id_orden) AS ordenes FROM ordenes WHERE NOT cancelada AND canal IN ('Didi', 'Rappi') AND anio = 2026 AND mes IN (9, 10) GROUP BY canal, anio, mes, nombre_mes ORDER BY mes, canal",
+    "explicacion": "Compara las ventas totales y el número de órdenes entre Didi y Rappi durante septiembre y octubre de 2026.",
+    "error": null,
+    "filas": 4,
+    "consultas_apoyo": [
+     {
+      "proposito": "Ver el ticket promedio y extras por canal en ese mismo periodo",
+      "sql": "SELECT canal, ROUND(AVG(monto_total), 2) AS ticket_promedio, ROUND(AVG(extras), 2) AS extras_promedio FROM ordenes WHERE NOT cancelada AND canal IN ('Didi', 'Rappi') AND anio = 2026 AND mes IN (9, 10) GROUP BY canal",
+      "error": null,
+      "filas": 2
+     }
+    ],
+    "consultas_apoyo_descartadas": []
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "supervisar_sql",
+   "hora": "15:17:53",
+   "duracion_s": 0.001,
+   "llamadas_llm": [],
+   "detalle": {
+    "decision": "continuar",
+    "filas": 4,
+    "intentos": 1,
+    "visualizador": "sí"
+   }
+  },
+  {
+   "agente": "Visualizador",
+   "accion": "elegir_y_generar_grafica",
+   "hora": "15:18:43",
+   "duracion_s": 50.167,
+   "llamadas_llm": [
+    {
+     "rol": "visualizador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 50.109,
+     "tokens_entrada": 741,
+     "tokens_salida": 97,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "herramienta": "generar_grafica",
+    "origen_decision": "llm",
+    "tipo": "barras",
+    "spec": {
+     "tipo": "barras",
+     "x": "nombre_mes",
+     "y": [
+      "ventas"
+     ],
+     "color": "canal",
+     "y_dim": null,
+     "valor": null,
+     "titulo": "Ventas por canal: Didi vs Rappi"
+    },
+    "razon": "Las barras agrupadas permiten comparar fácilmente el desempeño de ambos canales de entrega mes a mes.",
+    "error": null
+   }
+  },
+  {
+   "agente": "Narrador",
+   "accion": "explicar_y_verificar",
+   "hora": "15:18:59",
+   "duracion_s": 15.632,
+   "llamadas_llm": [
+    {
+     "rol": "narrador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 15.471,
+     "tokens_entrada": 1744,
+     "tokens_salida": 197,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intentos_redaccion": 1,
+    "datos_que_parecen_instruccion": [],
+    "verificacion": {
+     "total_cifras": 6,
+     "verificadas": 6,
+     "no_verificadas": [],
+     "porcentaje": 100.0,
+     "ok": true
+    },
+    "hechos_calculados": 34,
+    "reglas_rag": [
+     "Recomendaciones típicas para el dueño",
+     "Platillo del día"
+    ]
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "actualizar_memoria",
+   "hora": "15:18:59",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "turnos_en_memoria": 1,
+    "contexto": {
+     "periodo": "septiembre y octubre de 2026",
+     "categoria": "Didi, Rappi",
+     "metrica": "dinero",
+     "ultima_pregunta": "Compara cuánto vendí en Didi contra Rappi en septiembre y octubre de 2026"
+    },
+    "tarjetas_dashboard": 1
+   }
+  }
+ ],
+ "error": null,
+ "decision_supervisor": "continuar",
+ "analisis": null,
+ "herramienta_negocio": null,
+ "carga_pendiente": null,
+ "recordatorio": null,
+ "duracion_s": 68.37,
+ "llamadas_llm": [
+  {
+   "rol": "orquestador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 0.953,
+   "tokens_entrada": 1574,
+   "tokens_salida": 130,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "analista_sql",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 1.117,
+   "tokens_entrada": 2435,
+   "tokens_salida": 244,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "visualizador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 50.109,
+   "tokens_entrada": 741,
+   "tokens_salida": 97,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "narrador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 15.471,
+   "tokens_entrada": 1744,
+   "tokens_salida": 197,
+   "ok": true,
+   "error": null
+  }
+ ],
+ "tokens": 7162,
+ "grafica": {
+  "spec": {
+   "tipo": "barras",
+   "x": "nombre_mes",
+   "y": [
+    "ventas"
+   ],
+   "color": "canal",
+   "y_dim": null,
+   "valor": null,
+   "titulo": "Ventas por canal: Didi vs Rappi",
+   "razon": "Las barras agrupadas permiten comparar fácilmente el desempeño de ambos canales de entrega mes a mes."
+  }
+ }
+}

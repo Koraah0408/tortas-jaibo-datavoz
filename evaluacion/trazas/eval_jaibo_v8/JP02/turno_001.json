@@ -1,0 +1,361 @@
+{
+ "sesion": "JP02",
+ "turno": 1,
+ "fecha": "2026-12-01T15:34:55",
+ "entrada": {
+  "pregunta": "¿Qué producto se vendió más el mes pasado?",
+  "audio": null,
+  "archivo": null
+ },
+ "pregunta": "¿Qué producto se vendió más el mes pasado?",
+ "pregunta_completa": "¿Qué producto se vendió más el mes pasado?",
+ "intencion": "consulta_datos",
+ "es_seguimiento": false,
+ "respuesta": "El producto más vendido el mes pasado fue la Mega barda, con 191 unidades y ventas por $21,010.00. Este platillo mantiene su liderazgo, ya que en el mes anterior también ocupó el primer lugar con 184 unidades. Es notable que la Barda normal subió su demanda, pasando de 141 a 183 unidades vendidas. Posiblemente, los clientes están prefiriendo nuestras opciones de tortas tradicionales sobre los tacos y bocoles.\n\nRecomendación: Asegura tener siempre suficiente inventario de insumos para la Mega barda y la Barda normal, ya que representan la mayor parte de tus ingresos.",
+ "sql": "SELECT producto, SUM(cantidad) AS unidades, ROUND(SUM(total), 2) AS ventas FROM ventas WHERE mes = 10 AND categoria <> 'Interno' GROUP BY producto ORDER BY unidades DESC LIMIT 5",
+ "explicacion_sql": "Obtiene los productos con mayor cantidad de unidades vendidas durante el mes pasado (octubre, mes 10), excluyendo los registros internos.",
+ "resultado": {
+  "sql": "SELECT producto, SUM(cantidad) AS unidades, ROUND(SUM(total), 2) AS ventas FROM ventas WHERE mes = 10 AND categoria <> 'Interno' GROUP BY producto ORDER BY unidades DESC LIMIT 5",
+  "columnas": [
+   "producto",
+   "unidades",
+   "ventas"
+  ],
+  "filas": [
+   [
+    "Mega barda",
+    191,
+    21010.0
+   ],
+   [
+    "Barda normal",
+    183,
+    17385.0
+   ],
+   [
+    "Tacos de barbacoa",
+    156,
+    4680.0
+   ],
+   [
+    "Bocoles",
+    146,
+    3212.0
+   ],
+   [
+    "Gordita",
+    133,
+    3724.0
+   ]
+  ],
+  "n_filas": 5,
+  "truncado": false,
+  "duracion_s": 0.025,
+  "error": null,
+  "ejecutada": true
+ },
+ "consultas_apoyo": [
+  {
+   "proposito": "Ver ventas del mismo producto en el mes antepasado para comparar tendencia",
+   "sql": "SELECT producto, SUM(cantidad) AS unidades FROM ventas WHERE mes = 9 AND categoria <> 'Interno' GROUP BY producto ORDER BY unidades DESC LIMIT 5",
+   "columnas": [
+    "producto",
+    "unidades"
+   ],
+   "filas": [
+    [
+     "Mega barda",
+     184
+    ],
+    [
+     "Tacos de barbacoa",
+     166
+    ],
+    [
+     "Bocoles",
+     156
+    ],
+    [
+     "Barda normal",
+     141
+    ],
+    [
+     "Gordita",
+     134
+    ]
+   ],
+   "n_filas": 5,
+   "truncado": false,
+   "duracion_s": 0.0248,
+   "error": null,
+   "ejecutada": true
+  }
+ ],
+ "verificacion": {
+  "total_cifras": 5,
+  "verificadas": 5,
+  "no_verificadas": [],
+  "porcentaje": 100.0,
+  "ok": true
+ },
+ "intentos_sql": [
+  {
+   "sql": "SELECT producto, SUM(cantidad) AS unidades, ROUND(SUM(total), 2) AS ventas FROM ventas WHERE mes = 10 AND categoria <> 'Interno' GROUP BY producto ORDER BY unidades DESC LIMIT 5",
+   "problema": null,
+   "n_filas": 5
+  }
+ ],
+ "sql_ejecutadas": [
+  "SELECT producto, SUM(cantidad) AS unidades, ROUND(SUM(total), 2) AS ventas FROM ventas WHERE mes = 10 AND categoria <> 'Interno' GROUP BY producto ORDER BY unidades DESC LIMIT 5",
+  "SELECT producto, SUM(cantidad) AS unidades FROM ventas WHERE mes = 9 AND categoria <> 'Interno' GROUP BY producto ORDER BY unidades DESC LIMIT 5"
+ ],
+ "transcripcion": null,
+ "limpieza": null,
+ "reporte_pdf": null,
+ "pasos": [
+  {
+   "agente": "Orquestador",
+   "accion": "clasificar_intencion",
+   "hora": "15:34:51",
+   "duracion_s": 57.996,
+   "llamadas_llm": [
+    {
+     "rol": "orquestador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 57.996,
+     "tokens_entrada": 1564,
+     "tokens_salida": 106,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intencion": "consulta_datos",
+    "reencauzada": null,
+    "analisis": null,
+    "es_seguimiento": false,
+    "pregunta_completa": "¿Qué producto se vendió más el mes pasado?",
+    "contexto": {
+     "periodo": "mes pasado",
+     "producto": null,
+     "categoria": null,
+     "metrica": "unidades"
+    }
+   }
+  },
+  {
+   "agente": "Analista SQL",
+   "accion": "generar_y_ejecutar_sql",
+   "hora": "15:34:53",
+   "duracion_s": 1.706,
+   "llamadas_llm": [
+    {
+     "rol": "analista_sql",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 1.23,
+     "tokens_entrada": 2326,
+     "tokens_salida": 186,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intento": 1,
+    "rag": {
+     "documentos": [
+      "Horario y momentos del día",
+      "Tabla promociones",
+      "Rentabilidad",
+      "Tabla productos (catálogo)"
+     ],
+     "ejemplos": [
+      "¿Qué platillo del día se vende más cada día de la semana?",
+      "¿Qué productos se venden más en Rappi?",
+      "¿Cuánto subió el precio de las tortas con el tiempo?"
+     ],
+     "productos": [],
+     "categorias": [],
+     "grupos": []
+    },
+    "sql": "SELECT producto, SUM(cantidad) AS unidades, ROUND(SUM(total), 2) AS ventas FROM ventas WHERE mes = 10 AND categoria <> 'Interno' GROUP BY producto ORDER BY unidades DESC LIMIT 5",
+    "explicacion": "Obtiene los productos con mayor cantidad de unidades vendidas durante el mes pasado (octubre, mes 10), excluyendo los registros internos.",
+    "error": null,
+    "filas": 5,
+    "consultas_apoyo": [
+     {
+      "proposito": "Ver ventas del mismo producto en el mes antepasado para comparar tendencia",
+      "sql": "SELECT producto, SUM(cantidad) AS unidades FROM ventas WHERE mes = 9 AND categoria <> 'Interno' GROUP BY producto ORDER BY unidades DESC LIMIT 5",
+      "error": null,
+      "filas": 5
+     }
+    ],
+    "consultas_apoyo_descartadas": []
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "supervisar_sql",
+   "hora": "15:34:53",
+   "duracion_s": 0.001,
+   "llamadas_llm": [],
+   "detalle": {
+    "decision": "continuar",
+    "filas": 5,
+    "intentos": 1,
+    "visualizador": "sí"
+   }
+  },
+  {
+   "agente": "Visualizador",
+   "accion": "elegir_y_generar_grafica",
+   "hora": "15:34:54",
+   "duracion_s": 1.028,
+   "llamadas_llm": [
+    {
+     "rol": "visualizador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 0.981,
+     "tokens_entrada": 670,
+     "tokens_salida": 95,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "herramienta": "generar_grafica",
+    "origen_decision": "llm",
+    "tipo": "barras_horizontales",
+    "spec": {
+     "tipo": "barras_horizontales",
+     "x": "producto",
+     "y": [
+      "unidades"
+     ],
+     "color": null,
+     "y_dim": null,
+     "valor": null,
+     "titulo": "Productos más vendidos el mes pasado"
+    },
+    "razon": "Las barras horizontales permiten comparar fácilmente el volumen de ventas entre los productos con nombres descriptivos.",
+    "error": null
+   }
+  },
+  {
+   "agente": "Narrador",
+   "accion": "explicar_y_verificar",
+   "hora": "15:34:55",
+   "duracion_s": 1.085,
+   "llamadas_llm": [
+    {
+     "rol": "narrador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 0.934,
+     "tokens_entrada": 1497,
+     "tokens_salida": 146,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intentos_redaccion": 1,
+    "datos_que_parecen_instruccion": [],
+    "verificacion": {
+     "total_cifras": 5,
+     "verificadas": 5,
+     "no_verificadas": [],
+     "porcentaje": 100.0,
+     "ok": true
+    },
+    "hechos_calculados": 27,
+    "reglas_rag": [
+     "Horario y momentos del día",
+     "Rentabilidad"
+    ]
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "actualizar_memoria",
+   "hora": "15:34:55",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "turnos_en_memoria": 1,
+    "contexto": {
+     "periodo": "mes pasado",
+     "metrica": "unidades",
+     "ultima_pregunta": "¿Qué producto se vendió más el mes pasado?"
+    },
+    "tarjetas_dashboard": 1
+   }
+  }
+ ],
+ "error": null,
+ "decision_supervisor": "continuar",
+ "analisis": null,
+ "herramienta_negocio": null,
+ "carga_pendiente": null,
+ "recordatorio": null,
+ "duracion_s": 61.82,
+ "llamadas_llm": [
+  {
+   "rol": "orquestador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 57.996,
+   "tokens_entrada": 1564,
+   "tokens_salida": 106,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "analista_sql",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 1.23,
+   "tokens_entrada": 2326,
+   "tokens_salida": 186,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "visualizador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 0.981,
+   "tokens_entrada": 670,
+   "tokens_salida": 95,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "narrador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 0.934,
+   "tokens_entrada": 1497,
+   "tokens_salida": 146,
+   "ok": true,
+   "error": null
+  }
+ ],
+ "tokens": 6590,
+ "grafica": {
+  "spec": {
+   "tipo": "barras_horizontales",
+   "x": "producto",
+   "y": [
+    "unidades"
+   ],
+   "color": null,
+   "y_dim": null,
+   "valor": null,
+   "titulo": "Productos más vendidos el mes pasado",
+   "razon": "Las barras horizontales permiten comparar fácilmente el volumen de ventas entre los productos con nombres descriptivos."
+  }
+ }
+}

@@ -1,0 +1,234 @@
+{
+ "sesion": "J04",
+ "turno": 1,
+ "fecha": "2026-12-01T15:15:51",
+ "entrada": {
+  "pregunta": "¿Cuántos pedidos se tuvieron que corregir en septiembre de 2026?",
+  "audio": null,
+  "archivo": null
+ },
+ "pregunta": "¿Cuántos pedidos se tuvieron que corregir en septiembre de 2026?",
+ "pregunta_completa": "¿Cuántos pedidos se tuvieron que corregir en septiembre de 2026?",
+ "intencion": "consulta_datos",
+ "es_seguimiento": false,
+ "respuesta": "En septiembre de 2026 se tuvieron que corregir 23 pedidos en total. Esta cifra representa las órdenes que presentaron algún inconveniente y requirieron ajustes en el sistema. Posiblemente, esto se deba a errores en la captura de los pedidos o cambios de último momento por parte de los clientes. Es importante mantener este número bajo para evitar desperdicios y asegurar la satisfacción de quienes nos visitan o piden a domicilio.\n\nRecomendación: Revisa con el equipo de cocina y mostrador cuáles fueron los motivos específicos de estas 23 correcciones para evitar que se repitan los mismos errores el próximo mes.",
+ "sql": "SELECT COUNT(*) AS corregidas FROM ordenes WHERE anio = 2026 AND mes = 9 AND cancelada",
+ "explicacion_sql": "Cuenta el número de órdenes canceladas (corregidas) en septiembre de 2026.",
+ "resultado": {
+  "sql": "SELECT COUNT(*) AS corregidas FROM ordenes WHERE anio = 2026 AND mes = 9 AND cancelada",
+  "columnas": [
+   "corregidas"
+  ],
+  "filas": [
+   [
+    23
+   ]
+  ],
+  "n_filas": 1,
+  "truncado": false,
+  "duracion_s": 0.0273,
+  "error": null,
+  "ejecutada": true
+ },
+ "consultas_apoyo": [],
+ "verificacion": {
+  "total_cifras": 3,
+  "verificadas": 3,
+  "no_verificadas": [],
+  "porcentaje": 100.0,
+  "ok": true
+ },
+ "intentos_sql": [
+  {
+   "sql": "SELECT COUNT(*) AS corregidas FROM ordenes WHERE anio = 2026 AND mes = 9 AND cancelada",
+   "problema": null,
+   "n_filas": 1
+  }
+ ],
+ "sql_ejecutadas": [
+  "SELECT COUNT(*) AS corregidas FROM ordenes WHERE anio = 2026 AND mes = 9 AND cancelada"
+ ],
+ "transcripcion": null,
+ "limpieza": null,
+ "reporte_pdf": null,
+ "pasos": [
+  {
+   "agente": "Orquestador",
+   "accion": "clasificar_intencion",
+   "hora": "15:15:48",
+   "duracion_s": 1.332,
+   "llamadas_llm": [
+    {
+     "rol": "orquestador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 1.331,
+     "tokens_entrada": 1571,
+     "tokens_salida": 118,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intencion": "consulta_datos",
+    "reencauzada": "limpieza_datos sin archivo en Jaibo → consulta_datos",
+    "analisis": null,
+    "es_seguimiento": false,
+    "pregunta_completa": "¿Cuántos pedidos se tuvieron que corregir en septiembre de 2026?",
+    "contexto": {
+     "periodo": "septiembre de 2026",
+     "producto": null,
+     "categoria": null,
+     "metrica": "otra"
+    }
+   }
+  },
+  {
+   "agente": "Analista SQL",
+   "accion": "generar_y_ejecutar_sql",
+   "hora": "15:15:49",
+   "duracion_s": 1.464,
+   "llamadas_llm": [
+    {
+     "rol": "analista_sql",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 1.002,
+     "tokens_entrada": 2417,
+     "tokens_salida": 85,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intento": 1,
+    "rag": {
+     "documentos": [
+      "Columnas de calendario en ventas y ordenes",
+      "Recomendaciones típicas para el dueño",
+      "Platillo del día",
+      "Barbacoa"
+     ],
+     "ejemplos": [
+      "¿Cuántas órdenes se corrigieron (canceladas por modificación) cada mes?",
+      "¿Cuánto se vende a crédito a las empresas cada mes?",
+      "¿Cuánto vendí por canal este mes y cuál es el ticket promedio?"
+     ],
+     "productos": [],
+     "categorias": [],
+     "grupos": []
+    },
+    "sql": "SELECT COUNT(*) AS corregidas FROM ordenes WHERE anio = 2026 AND mes = 9 AND cancelada",
+    "explicacion": "Cuenta el número de órdenes canceladas (corregidas) en septiembre de 2026.",
+    "error": null,
+    "filas": 1,
+    "consultas_apoyo": [],
+    "consultas_apoyo_descartadas": []
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "supervisar_sql",
+   "hora": "15:15:49",
+   "duracion_s": 0.001,
+   "llamadas_llm": [],
+   "detalle": {
+    "decision": "continuar",
+    "filas": 1,
+    "intentos": 1,
+    "visualizador": "no: la respuesta es un solo número"
+   }
+  },
+  {
+   "agente": "Narrador",
+   "accion": "explicar_y_verificar",
+   "hora": "15:15:51",
+   "duracion_s": 1.753,
+   "llamadas_llm": [
+    {
+     "rol": "narrador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 1.575,
+     "tokens_entrada": 815,
+     "tokens_salida": 131,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intentos_redaccion": 1,
+    "datos_que_parecen_instruccion": [],
+    "verificacion": {
+     "total_cifras": 3,
+     "verificadas": 3,
+     "no_verificadas": [],
+     "porcentaje": 100.0,
+     "ok": true
+    },
+    "hechos_calculados": 0,
+    "reglas_rag": [
+     "Recomendaciones típicas para el dueño",
+     "Platillo del día"
+    ]
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "actualizar_memoria",
+   "hora": "15:15:51",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "turnos_en_memoria": 1,
+    "contexto": {
+     "periodo": "septiembre de 2026",
+     "metrica": "otra",
+     "ultima_pregunta": "¿Cuántos pedidos se tuvieron que corregir en septiembre de 2026?"
+    },
+    "tarjetas_dashboard": 0
+   }
+  }
+ ],
+ "error": null,
+ "decision_supervisor": "continuar",
+ "analisis": null,
+ "herramienta_negocio": null,
+ "carga_pendiente": null,
+ "recordatorio": null,
+ "duracion_s": 4.56,
+ "llamadas_llm": [
+  {
+   "rol": "orquestador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 1.331,
+   "tokens_entrada": 1571,
+   "tokens_salida": 118,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "analista_sql",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 1.002,
+   "tokens_entrada": 2417,
+   "tokens_salida": 85,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "narrador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 1.575,
+   "tokens_entrada": 815,
+   "tokens_salida": 131,
+   "ok": true,
+   "error": null
+  }
+ ],
+ "tokens": 5137,
+ "grafica": null
+}
