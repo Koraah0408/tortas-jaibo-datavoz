@@ -30,7 +30,7 @@ _RECHAZA = re.compile(r"^\s*(no|cancela|cancelar|mejor no|detente|alto)\b")
 CLAVES_RESPUESTA = ["pregunta", "pregunta_completa", "intencion", "es_seguimiento", "respuesta", "sql",
                     "explicacion_sql", "resultado", "consultas_apoyo", "grafica", "verificacion", "intentos_sql",
                     "sql_ejecutadas", "transcripcion", "limpieza", "reporte_pdf", "pasos", "error",
-                    "decision_supervisor", "analisis", "herramienta_negocio", "carga_pendiente"]
+                    "decision_supervisor", "analisis", "herramienta_negocio", "carga_pendiente", "recordatorio"]
 
 
 class SesionDataVoz:

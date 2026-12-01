@@ -29,7 +29,7 @@ from .agentes.asesor_negocio import asesor_negocio, ruta_asesor
 from .agentes.base import EstadoDataVoz
 from .agentes.limpiador import limpiador
 from .agentes.narrador import narrador
-from .agentes.orquestador import (actualizar_memoria, exportar, orquestar, responder, ruta_inicio,
+from .agentes.orquestador import (actualizar_memoria, exportar, orquestar, recordatorio, responder, ruta_inicio,
                                   ruta_intencion, ruta_supervisor, supervisar, transcribir)
 from .agentes.visualizador import visualizador
 
@@ -46,11 +46,13 @@ def construir_grafo(checkpointer=None):
     g.add_node("narrador", narrador)
     g.add_node("responder", responder)
     g.add_node("exportar", exportar)
+    g.add_node("recordatorio", recordatorio)
     g.add_node("memoria", actualizar_memoria)
 
     g.add_conditional_edges(START, ruta_inicio, ["limpiador", "transcribir", "orquestador"])
     g.add_edge("transcribir", "orquestador")
-    g.add_conditional_edges("orquestador", ruta_intencion, ["analista_sql", "asesor_negocio", "exportar", "responder"])
+    g.add_conditional_edges("orquestador", ruta_intencion,
+                            ["analista_sql", "asesor_negocio", "exportar", "recordatorio", "responder"])
     g.add_conditional_edges("asesor_negocio", ruta_asesor, ["visualizador", "narrador", "responder"])
     g.add_edge("analista_sql", "supervisor")
     g.add_conditional_edges("supervisor", ruta_supervisor, ["analista_sql", "responder", "visualizador", "narrador"])
@@ -59,5 +61,6 @@ def construir_grafo(checkpointer=None):
     g.add_edge("limpiador", "memoria")
     g.add_edge("responder", "memoria")
     g.add_edge("exportar", "memoria")
+    g.add_edge("recordatorio", "memoria")
     g.add_edge("memoria", END)
     return g.compile(checkpointer=checkpointer if checkpointer is not None else InMemorySaver())

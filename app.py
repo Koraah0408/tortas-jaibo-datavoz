@@ -481,6 +481,15 @@ def mostrar_mensaje(m: dict, indice: int, ultimo: bool = False, ruta_db: str = "
             st.markdown(estilos.recomendacion(reco), unsafe_allow_html=True)
         if nota:
             st.caption(sin_latex(nota))
+        rec = r.get("recordatorio")
+        if rec:
+            c1, c2 = st.columns(2)
+            c1.link_button("Agregar a Google Calendar", rec["url_google"], icon=":material/event:", type="primary",
+                           width="stretch")
+            if Path(rec["ics"]).exists():
+                c2.download_button("Descargar el evento (.ics)", Path(rec["ics"]).read_bytes(),
+                                   file_name=Path(rec["ics"]).name, mime="text/calendar", icon=":material/download:",
+                                   width="stretch", key=f"ics_{indice}")
         pdf = r.get("reporte_pdf")
         if pdf and Path(pdf).exists():
             st.download_button("Descargar el PDF", Path(pdf).read_bytes(), file_name=Path(pdf).name,

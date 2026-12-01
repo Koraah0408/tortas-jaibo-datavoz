@@ -11,6 +11,7 @@ from ..basedatos import resumen_ventas
 from ..config import obtener_config
 from ..herramientas import detectar_alertas_tool, exportar_reporte_tool, transcribir_voz_tool
 from ..llm import ErrorLLM, invocar_llm
+from ..herramientas.recordatorio import es_recordatorio
 from ..seguridad import es_intencion_peligrosa
 from ..utilidades import normalizar
 from . import prompts
@@ -114,6 +115,9 @@ def orquestar(estado: EstadoDataVoz) -> dict:
     if es_intencion_peligrosa(pregunta):
         return {"intencion": "peligrosa", "pregunta_completa": pregunta, "respuesta_directa": RESPUESTA_PELIGROSA,
                 "_detalle": {"motivo": "patrón de intención peligrosa detectado antes del LLM"}}
+    if es_recordatorio(pregunta):  # «recuérdame en mi calendario…»: no hace falta consultar datos
+        return {"intencion": "recordatorio", "pregunta_completa": pregunta,
+                "_detalle": {"motivo": "petición de recordatorio en el calendario detectada por patrón"}}
     # Respuesta a una aclaración pendiente («en dinero») → se completa la pregunta anterior
     historial = estado.get("historial") or []
     if historial and historial[-1].get("intencion") == "aclaracion" and len(pregunta.split()) <= 6:
@@ -177,7 +181,19 @@ def ruta_intencion(estado: EstadoDataVoz) -> str:
         return "asesor_negocio" if estado.get("analisis") in ANALISIS else "analista_sql"
     if intencion == "reporte":
         return "exportar"
+    if intencion == "recordatorio":
+        return "recordatorio"
     return "responder"
+
+
+@nodo("Orquestador", "crear_recordatorio")
+def recordatorio(estado: EstadoDataVoz) -> dict:
+    """Evento para Google Calendar (enlace que lo abre lleno + archivo .ics); usa la lista de compras anterior."""
+    from ..herramientas.recordatorio import crear_recordatorio, texto_recordatorio
+    from .asesor_negocio import hoy_local
+    r = crear_recordatorio(estado.get("pregunta") or "", hoy_local(), estado.get("historial") or [])
+    return {"recordatorio": r, "respuesta": texto_recordatorio(r),
+            "_detalle": {"herramienta": "crear_recordatorio", **{k: r[k] for k in ("titulo", "inicio", "fin")}}}
 
 
 @nodo("Orquestador", "supervisar_sql")

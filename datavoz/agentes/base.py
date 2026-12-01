@@ -39,6 +39,7 @@ class EstadoDataVoz(TypedDict, total=False):
     verificacion: dict | None
     limpieza: dict | None
     reporte_pdf: str | None
+    recordatorio: dict | None
     pasos: list[dict]
     sql_ejecutadas: list[str]
     error: str | None
@@ -55,7 +56,7 @@ CAMPOS_TURNO = {
     "pregunta_completa": "", "es_seguimiento": False, "contexto_turno": {}, "respuesta_directa": None, "analisis": None, "herramienta_negocio": None,
     "contexto_rag": {}, "sql": None, "explicacion_sql": "", "intentos_sql": [], "resultado": None,
     "consultas_apoyo": [], "retroalimentacion": None, "decision_supervisor": "", "grafica": None,
-    "respuesta": "", "verificacion": None, "limpieza": None, "reporte_pdf": None, "pasos": [],
+    "respuesta": "", "verificacion": None, "limpieza": None, "reporte_pdf": None, "recordatorio": None, "pasos": [],
     "sql_ejecutadas": [], "error": None,
 }
 
