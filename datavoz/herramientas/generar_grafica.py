@@ -21,6 +21,8 @@ COLUMNAS_TIEMPO = ["fecha", "mes", "nombre_mes", "semana", "inicio_semana", "dia
 ORDEN_DIAS = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"]
 ORDEN_MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre",
                "octubre", "noviembre", "diciembre"]
+DIAS_LEGIBLES = {"lunes": "Lunes", "martes": "Martes", "miercoles": "Miércoles", "miércoles": "Miércoles",
+                 "jueves": "Jueves", "viernes": "Viernes", "sabado": "Sábado", "sábado": "Sábado", "domingo": "Domingo"}
 # Paleta de Tortas Jaibo (rojo de la marca primero). Validada con el verificador de paletas: banda de luminosidad,
 # croma, separación para daltonismo (protan/deutan) entre colores vecinos y contraste >= 3:1 sobre fondo blanco.
 PALETA = ["#C8102E", "#2F6FA8", "#C08414", "#7A4FA0", "#3F8F2F", "#C2577F"]
@@ -75,7 +77,23 @@ def preparar_datos(df: pd.DataFrame, spec: dict) -> tuple[pd.DataFrame, dict]:
     elif x in ("fecha", "semana", "hora_del_dia", "dia", "trimestre", "inicio_semana"):
         df = df.sort_values(x)
     color = spec.get("color") if spec.get("color") in cols else None
+    for col in {x, color} - {None}:
+        df[col] = _etiquetas_legibles(df[col], col, muchas=df[col].nunique() > 6)
     return df, {**spec, "x": x, "y": y, "color": color}
+
+
+def _etiquetas_legibles(serie: pd.Series, col: str, muchas: bool = False) -> pd.Series:
+    """Texto que entiende el dueño en el eje: «Miércoles», «Sep» o «Septiembre», «14 h» (todas las marcas visibles)."""
+    if col == "dia_semana":
+        return serie.map(lambda v: DIAS_LEGIBLES.get(str(v).lower(), str(v).capitalize()))
+    if col in ("nombre_mes", "mes"):
+        def mes(v):
+            nombre = ORDEN_MESES[int(v) - 1] if col == "mes" and str(v).isdigit() and 1 <= int(v) <= 12 else str(v)
+            return nombre[:3].capitalize() if muchas else nombre.capitalize()
+        return serie.map(mes)
+    if col == "hora_del_dia":
+        return serie.map(lambda v: f"{int(v)} h" if str(v).replace(".0", "").isdigit() else str(v))
+    return serie
 
 
 def _etiqueta(col: str | None) -> str:
@@ -115,9 +133,9 @@ def generar_figura(df: pd.DataFrame, spec: dict) -> go.Figure | None:
         col = col[0] if isinstance(col, list) else col
         col = col if col in df.columns else num[0]
         valor = float(df.iloc[0][col])
-        es_dinero = any(s in col.lower() for s in ("total", "venta", "importe", "ingreso", "ganancia", "monto", "ticket_prom"))
+        dinero = es_dinero(col) or "importe" in col.lower()
         fig = go.Figure(go.Indicator(mode="number", value=valor,
-                                     number={"prefix": "$" if es_dinero else "", "valueformat": ",.2f" if valor % 1 else ",.0f"},
+                                     number={"prefix": "$" if dinero else "", "valueformat": ",.2f" if valor % 1 else ",.0f"},
                                      title={"text": f"{titulo}<br><span style='font-size:0.8em;color:gray'>{_etiqueta(col)}</span>"}))
         fig.update_layout(height=260, margin=dict(l=20, r=20, t=60, b=20), font=dict(family=FUENTE, color=TINTA),
                           paper_bgcolor="rgba(0,0,0,0)")
@@ -127,6 +145,10 @@ def generar_figura(df: pd.DataFrame, spec: dict) -> go.Figure | None:
     datos, spec = preparar_datos(df, spec)
     datos, spec = _nombres_legibles(datos, spec)
     x, y, color = spec["x"], spec["y"], spec.get("color")
+    if (tipo == "barras" and x and not color and x not in COLUMNAS_TIEMPO and x in datos.columns
+            and not pd.api.types.is_numeric_dtype(datos[x])
+            and (datos[x].nunique() > 8 or datos[x].astype(str).str.len().max() > 14)):
+        tipo = "barras_horizontales"
     if tipo == "mapa_calor":
         dims = [c for c in datos.columns if c not in columnas_numericas(datos) or c in ("hora_del_dia", "mes", "semana")]
         fila = spec.get("y_dim") or next((c for c in dims if c != x and c not in ("num_dia_semana",)), None)
@@ -190,10 +212,16 @@ def estilizar(fig: go.Figure, tipo: str, titulo: str = "", x: str | None = None,
         etiqueta = formato.replace("VAL", "x" if horizontal else "y")
         fig.update_traces(marker_cornerradius=4, marker_line_width=0, hovertemplate=f"%{{{'y' if horizontal else 'x'}}}: "
                           + etiqueta + "<extra>%{fullData.name}</extra>")
+        series = sum(1 for t in fig.data if getattr(t, "type", "") == "bar")
+        grandes = any(abs(float(v)) >= 10000 for t in fig.data if getattr(t, "type", "") == "bar"
+                      for v in (t.x if horizontal else t.y) if v is not None and not isinstance(v, str))
+        if (series > 1 or n_barras > 8) and grandes and not horizontal:  # barras angostas: «$114k» sí cabe
+            etiqueta = ("$" if dinero else "") + "%{y:.3s}"
         if n_barras <= 16:  # pocas barras: el valor se lee directo, sin adivinar con el eje
             fig.update_traces(texttemplate=etiqueta, textposition="outside", cliponaxis=False,
                               textfont=dict(size=12, color=TINTA))
-        fig.update_layout(bargap=0.32, bargroupgap=0.08, uniformtext_minsize=10, uniformtext_mode="hide")
+        fig.update_layout(bargap=0.32, bargroupgap=0.08)
+        fig.update_xaxes(tickangle=0)
         # espacio para que el valor escrito afuera de la barra más larga no se corte
         valores = [float(v) for t in fig.data if getattr(t, "type", "") == "bar"
                    for v in (t.x if horizontal else t.y) if v is not None and not isinstance(v, str)]
@@ -207,7 +235,8 @@ def estilizar(fig: go.Figure, tipo: str, titulo: str = "", x: str | None = None,
         fig.update_traces(line_width=2.4, marker_size=8, hovertemplate="%{x}: " + formato.replace("VAL", "y")
                           + "<extra>%{fullData.name}</extra>")
     elif tipo == "pastel":
-        fig.update_traces(textinfo="percent+label", marker=dict(line=dict(color="#FFFFFF", width=2)),
+        fig.update_traces(textinfo="percent+label", texttemplate="%{label}<br>%{percent:.1%}",
+                          marker=dict(line=dict(color="#FFFFFF", width=2)),
                           hovertemplate="%{label}: " + formato.replace("VAL", "value") + " (%{percent})<extra></extra>")
         fig.update_layout(showlegend=False)
     elif tipo == "mapa_calor":

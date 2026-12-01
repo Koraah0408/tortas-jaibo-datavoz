@@ -73,7 +73,9 @@ class SesionDataVoz:
     def _invocar(self, entrada: dict, al_avanzar=None) -> dict:
         """Ejecuta un turno. ``al_avanzar(nodo, paso)`` se llama cada vez que termina un agente."""
         entrada = {**CAMPOS_TURNO, **entrada}
-        if not self._iniciado:
+        # Primer turno, o un turno anterior se interrumpió antes de guardar nada (p. ej. el usuario mandó otra
+        # pregunta mientras se procesaba la primera): se vuelve a poner la memoria inicial.
+        if not self._iniciado or not self.grafo.get_state(self.config).values.get("datos"):
             entrada.update(self._iniciales)
             self._iniciado = True
         self.turno += 1
@@ -170,6 +172,8 @@ class SesionDataVoz:
         if not self._iniciado:
             return dict(self._iniciales)
         valores = self.grafo.get_state(self.config).values
+        if not valores.get("datos"):  # turno interrumpido antes de guardarse
+            return dict(self._iniciales)
         return {k: valores.get(k) for k in ("historial", "contexto", "datos", "dashboard", "carga_pendiente")}
 
     def quitar_del_dashboard(self, id_tarjeta: str) -> None:

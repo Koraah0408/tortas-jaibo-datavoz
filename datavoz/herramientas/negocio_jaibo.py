@@ -799,8 +799,10 @@ def lista_de_compras(ruta_db: str, fechas: list | None = None, margen: float | N
                        + (" Avisos: " + " ".join(avisos) if avisos else ""))
     return _resultado("Lista de compras" if not pedidos else f"Cuánto comprar de {', '.join(nombres)}",
                       ["insumo", "cantidad", "unidad", "precio_unitario", "costo_estimado", "precio_de"],
-                      filas, explicacion, supuestos + avisos, apoyo + pron["apoyo"][:1],
+                      filas, explicacion, supuestos + avisos,
+                      apoyo + (pron["apoyo"][:1] if not pedidos or {"pan_normal", "pan_mega"} & set(pedidos) else []),
                       {"fechas": pron["parametros"]["fechas"], "margen": pron["parametros"]["margen"],
                        "precios": {k: precio_de[k] for k in precio_de}, "insumos": pedidos or None}, registro,
+                      {"tipo": "ninguna"} if len(filas) <= 1 else  # un solo insumo: la respuesta y sus cuentas bastan
                       {"tipo": "barras_horizontales", "x": "insumo", "y": ["costo_estimado"],
                        "titulo": "En qué se va el dinero de la compra"})

@@ -112,3 +112,11 @@ def test_respuesta_con_formato_invalido_se_reintenta(base_ejemplo, oraculo, tmp_
     assert decisiones == ["reintentar", "continuar"]
     assert "JSON" in r["intentos_sql"][0]["problema"]
     assert r["resultado"]["filas"][0][0] == "Cervezas y vinos"
+
+
+def test_turno_interrumpido_no_deja_la_conversacion_sin_datos(base_ejemplo, oraculo, tmp_path):
+    s = SesionDataVoz(dir_trazas=tmp_path)
+    s._iniciado = True  # como si el primer turno se hubiera cortado antes de guardarse
+    assert s.estado()["datos"]["ruta_db"] == base_ejemplo
+    r = s.preguntar("¿Cuánto vendí en total en diciembre?")
+    assert r["resultado"]["filas"][0][0] == 78203.5

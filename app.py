@@ -217,7 +217,7 @@ def _alertas(ruta_db: str, version: float) -> list[dict]:
 
 
 def alertas_de(ruta_db: str) -> list[dict]:
-    return _alertas(ruta_db, Path(ruta_db).stat().st_mtime) if Path(ruta_db).exists() else []
+    return _alertas(ruta_db, Path(ruta_db).stat().st_mtime) if ruta_db and Path(ruta_db).is_file() else []
 
 
 def mostrar_alertas(alertas: list[dict]) -> None:
@@ -269,7 +269,11 @@ def sugerencias_para(r: dict, ruta_db: str) -> list[str]:
                 "¿Qué pasa si compro con 20% de margen?"]
     if nombre == "lista_de_compras":
         otra = "¿Y solo para mañana?" if len(par.get("fechas") or []) > 2 else "¿Y para toda la semana?"
-        return [otra, "¿Cuánto pan compro para el sábado?", "¿Qué día de la semana se venden más tortas?"]
+        insumos = par.get("insumos") or []
+        if insumos:
+            siguiente = "¿Y de queso?" if "jamon" in insumos else "¿Y cuánto jamón?"
+            return [siguiente, otra, "Recuérdame en mi calendario hacer la compra"]
+        return [otra, "¿Y cuánto jamón necesito?", "Recuérdame en mi calendario hacer la compra"]
     if nombre == "rentabilidad_canales":
         return ["Si Rappi me cobra 30% de comisión, ¿me conviene?", "¿Qué productos se piden más en Didi?",
                 "¿Qué promoción nueva me recomiendas?"]
@@ -433,6 +437,20 @@ def mostrar_detalles(r: dict) -> None:
             st.caption("Respuesta de una conversación guardada.")
 
 
+def tarjeta_numero(resultado: dict | None) -> str | None:
+    """Un solo número (sin gráfica): tarjeta grande con su nombre en palabras del dueño."""
+    from datavoz.herramientas.generar_grafica import es_dinero
+    res = resultado or {}
+    filas, cols = res.get("filas") or [], res.get("columnas") or []
+    if len(filas) != 1 or len(cols) != 1 or not isinstance(filas[0][0], (int, float)):
+        return None
+    col, valor = cols[0], float(filas[0][0])
+    dinero = es_dinero(col)
+    texto = (f"${valor:,.2f}" if valor % 1 else f"${valor:,.0f}") if dinero else (
+        f"{valor:,.2f}" if valor % 1 else f"{valor:,.0f}")
+    return estilos.kpis([("dinero" if dinero else "grafica", col.replace("_", " ").capitalize(), texto, None)])
+
+
 def mostrar_mensaje(m: dict, indice: int, ultimo: bool = False, ruta_db: str = "") -> None:
     with st.chat_message(m["rol"], avatar=AVATAR_USUARIO if m["rol"] == "user" else AVATAR_ASISTENTE):
         st.markdown(estilos.marca_mensaje(m["rol"]), unsafe_allow_html=True)
@@ -451,6 +469,14 @@ def mostrar_mensaje(m: dict, indice: int, ultimo: bool = False, ruta_db: str = "
         elif (grafica.get("spec") or {}).get("tipo") == "tabla" and (r.get("resultado") or {}).get("columnas"):
             res = r["resultado"]
             st.dataframe(pd.DataFrame(res["filas"], columns=res["columnas"]), hide_index=True, width="stretch")
+        elif tarjeta := tarjeta_numero(r.get("resultado")):
+            st.markdown(tarjeta, unsafe_allow_html=True)
+        for a in r.get("consultas_apoyo") or []:
+            if str(a.get("proposito", "")).startswith("cuentas de") and a.get("filas"):
+                st.markdown(f"**Así hice las cuentas** · {a['proposito'].removeprefix('cuentas de ').split(':')[0]}")
+                st.dataframe(pd.DataFrame(a["filas"], columns=["Torta", "Tortas esperadas", "Gramos por torta",
+                                                               "Gramos en total"]),
+                             hide_index=True, width="stretch")
         if reco:
             st.markdown(estilos.recomendacion(reco), unsafe_allow_html=True)
         if nota:
@@ -633,13 +659,14 @@ with st.sidebar:
                          icon=":material/check_circle:")
                 st.rerun()
 
-    # Archivo (simulación del agente Limpiador con confirmación del dueño)
-    st.markdown(estilos.seccion("datos", "Revisar un archivo de ventas"), unsafe_allow_html=True)
-    archivo = st.file_uploader("CSV o Excel de ventas", type=["csv", "xlsx", "xls"], label_visibility="collapsed",
-                               key=f"subir_{sesion.sesion_id}")
-    st.markdown('<div class="jb-nota"><b>Simulación:</b> el Limpiador revisa el archivo y te dice qué va a corregir; '
-                'solo si lo apruebas lo carga en una base de prueba de una conversación nueva. Nunca toca tu POS.</div>',
-                unsafe_allow_html=True)
+    # Herramientas: archivo (simulación del Limpiador con confirmación del dueño), reporte y PDF
+    st.markdown(estilos.seccion("reporte", "Herramientas"), unsafe_allow_html=True)
+    with st.expander("Revisar un archivo de ventas", icon=":material/upload_file:"):
+        archivo = st.file_uploader("CSV o Excel de ventas", type=["csv", "xlsx", "xls"], label_visibility="collapsed",
+                                   key=f"subir_{sesion.sesion_id}")
+        st.markdown('<div class="jb-nota"><b>Simulación:</b> el Limpiador revisa el archivo y te dice qué va a '
+                    'corregir; solo si lo apruebas lo carga en una base de prueba de una conversación nueva. Nunca '
+                    'toca tu POS.</div>', unsafe_allow_html=True)
     if archivo is not None and st.session_state.get("archivo_firma") != (archivo.name, archivo.size):
         st.session_state.archivo_firma = (archivo.name, archivo.size)
         destino = Path(tempfile.gettempdir()) / "datavoz_archivos" / f"{datetime.now():%Y%m%d%H%M%S}" / Path(archivo.name).name
@@ -651,8 +678,6 @@ with st.sidebar:
         registrar_respuesta(r, f"Revisa mi archivo «{Path(archivo.name).name}»")
         st.rerun()
 
-    # Reporte
-    st.markdown(estilos.seccion("reporte", "Reporte"), unsafe_allow_html=True)
     if st.button("Crear reporte PDF de la conversación", icon=":material/picture_as_pdf:", width="stretch"):
         r = ejecutar(sesion.preguntar, "Genera el reporte PDF de la sesión", etiqueta="Armando tu reporte…")
         registrar_respuesta(r, "Genera el reporte PDF de la conversación")
@@ -701,14 +726,15 @@ elif st.session_state.get("pendiente_audio"):
 memoria = sesion.estado()
 datos = memoria.get("datos") or {}
 ruta_db = datos.get("ruta_db") or ""
-ruta_panel = fuente_jaibo()[0] if datos.get("archivo_subido") else ruta_db  # «Mi semana» y alertas: el POS
+# «Mi semana», alertas y reportes: siempre el POS (aunque la conversación use un archivo de prueba o no tenga datos)
+ruta_panel = ruta_db if ruta_db and not datos.get("archivo_subido") else fuente_jaibo()[0]
 
 # ----------------------------- Contenido principal -------------------------
 st.markdown(estilos.encabezado('¡Hola! ¿Qué quieres <span class="rojo">decidir</span> hoy?',
                                f"Ventas registradas hasta el {fecha_larga((datos.get('resumen') or {}).get('hasta'))}",
                                "Demostración · ventas simuladas" if es_demo else "Copia del POS · solo lectura",
                                demo=es_demo), unsafe_allow_html=True)
-k = kpis_de(ruta_panel) if Path(ruta_panel).exists() else {}
+k = kpis_de(ruta_panel) if Path(ruta_panel).is_file() else {}
 alertas = alertas_de(ruta_panel)
 if datos.get("archivo_subido"):
     st.markdown(estilos.chip("datos", f"Esta conversación usa el archivo de prueba <b>{datos.get('origen')}</b> "
@@ -757,7 +783,7 @@ with pestanas[1]:
             ("pan", "Tortas vendidas en 7 días", formato_numero(k["tortas"]), cambio(k["tortas"], k["tortas_prev"])),
         ]), unsafe_allow_html=True)
     mostrar_alertas(alertas)
-    figuras = graficas_semana(semana_de(ruta_panel)) if Path(ruta_panel).exists() else []
+    figuras = graficas_semana(semana_de(ruta_panel)) if Path(ruta_panel).is_file() else []
     for par in range(0, len(figuras), 2):
         columnas = st.columns(2)
         for j, fig in enumerate(figuras[par:par + 2]):
