@@ -17,7 +17,8 @@ from zoneinfo import ZoneInfo
 from ..config import obtener_config
 from ..herramientas import HERRAMIENTAS_NEGOCIO
 from ..herramientas.limpiar_datos import DIAS_SEMANA
-from ..herramientas.negocio_jaibo import ErrorAnalisis, _consulta, fechas_de_pregunta, productos_de, resolver_producto
+from ..herramientas.negocio_jaibo import (ErrorAnalisis, _consulta, fechas_de_pregunta, insumos_de_pregunta,
+                                          productos_de, resolver_producto)
 from ..herramientas.reporte_ventas import periodo_de_pregunta
 from ..llm import ErrorLLM, invocar_llm
 from ..seguridad import neutralizar
@@ -121,8 +122,10 @@ def elegir(analisis: str, pregunta: str, propuesta: dict, productos: list[str], 
                 if 0 <= (d - hoy).days <= 31:
                     fechas.append(d)
         if analisis == "compras":
+            insumos = insumos_de_pregunta(original) or insumos_de_pregunta(pregunta)
             return "lista_de_compras", {"fechas": [f.isoformat() for f in fechas] or None,
-                                        "margen": _fraccion(p.get("margen"), 0.5), "hoy": hoy.isoformat()}
+                                        "margen": _fraccion(p.get("margen"), 0.5), "hoy": hoy.isoformat(),
+                                        "insumos": insumos or None}
         semanas = _numero(p.get("semanas"))
         return "pronosticar_pan", {"fechas": [f.isoformat() for f in fechas] or None,
                                    "semanas": int(semanas) if semanas and 4 <= semanas <= 12 else 8,

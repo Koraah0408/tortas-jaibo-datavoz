@@ -36,6 +36,7 @@ comisiones de las apps, cuánto queda después de comisiones, qué tan caros son
 - "promociones": proponer o evaluar promociones o combos, qué productos se piden juntos, si conviene un combo a \
 cierto precio, qué promoción hacer en los horarios flojos.
 - "compras": hacer la lista de compras, cuánto va a gastar en pan, cuánto cuesta el pan (en Chedraui o en general), \
+cuánto comprar de un insumo de las tortas (jamón, queso, carne, chorizo, frijol, tomate, cebolla, aguacate, crema), \
 qué tiene que comprar para mañana o para la semana, qué bebidas se le están acabando.
 - "reporte_ventas": el reporte, resumen o corte de ventas de un día o periodo que ya pasó, sobre todo si pide el PDF («reporte de ventas del 18», «dame el reporte de ayer», «resumen de la semana en PDF», «¿cuánto vendí el 18 de todo?»). Solo si pide el reporte, resumen, corte, el PDF o «de todo»: «¿cuánto vendí ayer?» o «¿cuánto cobré en octubre?» son consultas normales (un solo número, "analisis": null).
 Las preguntas que solo DESCRIBEN lo que ya pasó son consultas normales con "analisis": null, aunque mencionen pan, \

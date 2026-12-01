@@ -599,6 +599,39 @@ def _bebidas_por_acabarse(ruta_db: str, dias_a_cubrir: int, registro: list[str])
     return sorted(filas, key=lambda f: f[3])[:8]
 
 
+# Cómo llama el dueño a cada insumo (claves de «ingredientes.productos» en costos.yaml)
+SINONIMOS_INSUMO = {
+    "pan_normal": [r"\bpan normal\b", r"\btelera\b(?! doble)"],
+    "pan_mega": [r"\bpan mega\b", r"\btelera doble\b"],
+    "jamon": [r"\bjamon"],
+    "queso_fresco": [r"\bqueso fresco\b"],
+    "queso_amarillo": [r"\bqueso amarillo\b", r"\bqueso americano\b"],
+    "chorizo": [r"\bchorizo"],
+    "frijol": [r"\bfrijol"],
+    "tomate": [r"\btomate", r"\bjitomate"],
+    "cebolla": [r"\bcebolla"],
+    "aguacate": [r"\baguacate"],
+    "media_crema": [r"\bcrema\b", r"\bmedia crema\b"],
+    "aderezo": [r"\bmayonesa\b", r"\baderezo\b"],
+    "carne_res": [r"\bcarne de res\b", r"\bres para deshebrar\b", r"\bdeshebrad"],
+    "carne_cerdo": [r"\bcerdo\b", r"\bpuerco\b", r"\bpulpa\b", r"\bcarne de pierna\b"],
+    "carne_barbacoa": [r"\b(carne|res) (para|de) (la )?barbacoa\b", r"\bchambarete\b"],
+}
+GENERICOS_INSUMO = {"queso": ["queso_fresco", "queso_amarillo"], "carne": ["carne_res", "carne_cerdo", "carne_barbacoa"],
+                    "pan": ["pan_normal", "pan_mega"]}
+
+
+def insumos_de_pregunta(pregunta: str) -> list[str]:
+    """Insumos que nombra la pregunta («¿cuánto jamón compro?» → ['jamon']); vacío si pide la lista completa."""
+    t = normalizar(pregunta)
+    encontrados = [k for k, patrones in SINONIMOS_INSUMO.items() if any(re.search(p, t) for p in patrones)]
+    for generico, claves in GENERICOS_INSUMO.items():
+        especificos = [k for k in claves if k in encontrados]
+        if re.search(rf"\b{generico}s?\b", t) and not especificos:
+            encontrados += claves
+    return list(dict.fromkeys(encontrados))
+
+
 def _receta_de(producto: str) -> str | None:
     n = normalizar(producto)
     return next((r for r in ("barda", "pierna", "mixta", "barbacoa") if r in n), None)
@@ -622,8 +655,11 @@ def _tortas_por_producto(ruta_db: str, piezas: dict, registro: list[str]) -> dic
 
 
 def lista_de_compras(ruta_db: str, fechas: list | None = None, margen: float | None = None, hoy: date | None = None,
-                     forzar_precios: bool = False) -> dict:
-    """Pan e ingredientes de las tortas para los días pedidos (mañana si no se dice) y cuánto se va a gastar."""
+                     forzar_precios: bool = False, insumos: list[str] | None = None) -> dict:
+    """Pan e ingredientes de las tortas para los días pedidos (mañana si no se dice) y cuánto se va a gastar.
+
+    ``insumos``: solo esos (claves de costos.yaml, p. ej. ['jamon']); la respuesta trae también las cuentas: tortas
+    esperadas de cada tipo × gramos por torta."""
     from ..conectores.precios import TIENDA, ErrorPrecios, precios_insumos
 
     pron = pronosticar_pan(ruta_db, fechas, margen=margen, hoy=hoy)
@@ -641,14 +677,26 @@ def lista_de_compras(ruta_db: str, fechas: list | None = None, margen: float | N
 
     # gramos de cada ingrediente según las tortas que se esperan de cada tipo
     gramos: dict[str, float] = {}
+    cuentas: dict[str, list[list]] = {}  # por insumo: [producto, tortas esperadas, gramos por torta, gramos]
     if recetas:
         megas = set(productos_de_grupo("pan mega", productos_de(ruta_db)))
         for producto, tortas in _tortas_por_producto(ruta_db, piezas, registro).items():
             receta = recetas.get(_receta_de(producto) or "", {})
             for clave, g in receta.items():
-                gramos[clave] = gramos.get(clave, 0) + tortas * float(g) * (factor_mega if producto in megas else 1)
+                por_torta = float(g) * (factor_mega if producto in megas else 1)
+                gramos[clave] = gramos.get(clave, 0) + tortas * por_torta
+                if tortas:
+                    cuentas.setdefault(clave, []).append([producto, _r(tortas, 1), _r(por_torta, 1),
+                                                          _r(tortas * por_torta, 0)])
+    pedidos = [k for k in (insumos or []) if k in gramos or k in ("pan_normal", "pan_mega")]
+    if insumos and not pedidos:
+        conocidos = ", ".join(sorted({(productos_ingr.get(k) or {}).get("nombre", k) for k in gramos}))
+        raise ErrorAnalisis(f"No tengo receta para ese insumo. Los que sé calcular son: pan normal, pan mega, {conocidos}.")
+    if pedidos:  # solo se buscan precios de lo que se pidió
+        gramos = {k: v for k, v in gramos.items() if k in pedidos}
 
-    por_buscar = {k: compras[k]["buscar"] for k in ("pan_normal", "pan_mega") if compras[k]["precio_por_pieza"] is None}
+    por_buscar = {k: compras[k]["buscar"] for k in ("pan_normal", "pan_mega")
+                  if compras[k]["precio_por_pieza"] is None and (not pedidos or k in pedidos)}
     por_buscar.update({k: productos_ingr[k]["chedraui"] for k in gramos if (productos_ingr.get(k) or {}).get("chedraui")})
     info, avisos = None, []
     if por_buscar:
@@ -667,6 +715,9 @@ def lista_de_compras(ruta_db: str, fechas: list | None = None, margen: float | N
 
     filas, precio_de = [], {}
     for clave, nombre in (("pan_normal", "Pan normal (telera)"), ("pan_mega", "Pan Mega (telera doble)")):
+        if pedidos and clave not in pedidos:
+            precio_de[clave] = None
+            continue
         manual, producto = compras[clave]["precio_por_pieza"], tienda.get(clave) or {}
         if manual is not None:
             precio, origen = manual, "precio que indicó el dueño"
@@ -720,7 +771,14 @@ def lista_de_compras(ruta_db: str, fechas: list | None = None, margen: float | N
                         ["días que cubre la compra", dias]]},
              {"proposito": "pan a comprar por día", "columnas": ["dia", "pan_normal", "pan_mega", "costo_estimado"],
               "filas": por_dia}]
-    if bebidas:
+    for clave in [k for k in pedidos if k in cuentas]:
+        nombre = (productos_ingr.get(clave) or {}).get("nombre", clave)
+        total_g = sum(f[3] for f in cuentas[clave])
+        apoyo.insert(0, {"proposito": f"cuentas de {nombre}: tortas esperadas × gramos por torta",
+                         "columnas": ["torta", "tortas_esperadas", "gramos_por_torta", "gramos"],
+                         "filas": cuentas[clave] + [["TOTAL", _r(sum(f[1] for f in cuentas[clave]), 1), None,
+                                                     _r(total_g, 0)]]})
+    if bebidas and not pedidos:
         apoyo.append({"proposito": f"bebidas que no alcanzan para {max(dias, 3)} días según el inventario del POS",
                       "columnas": ["bebida", "en_inventario", "venta_diaria", "dias_que_alcanza", "comprar"],
                       "filas": bebidas})
@@ -730,10 +788,19 @@ def lista_de_compras(ruta_db: str, fechas: list | None = None, margen: float | N
                    "que se vende en paquete se redondea a paquetes completos. "
                    + ("Las bebidas se comparan contra lo que se vende al día en las últimas 4 semanas. " if bebidas else "")
                    + "Supuestos: " + "; ".join(supuestos) + "." + (" Avisos: " + " ".join(avisos) if avisos else ""))
-    return _resultado("Lista de compras",
+    if pedidos:
+        nombres = [(productos_ingr.get(k) or {}).get("nombre", {"pan_normal": "pan normal", "pan_mega": "pan Mega"}.get(k, k))
+                   for k in pedidos]
+        explicacion = (f"Cuánto comprar de {', '.join(nombres)} para {dias} día(s): primero se pronostican las tortas de "
+                       "cada tipo (promedio del mismo día de la semana más el margen de seguridad, repartidas según lo "
+                       "que se vendió en 8 semanas); luego, para cada tipo de torta, tortas esperadas × gramos de la receta "
+                       f"(las Mega llevan {factor_mega:g} veces más), se suman y se redondean a kilos o a paquetes "
+                       "completos. Las cuentas van en la tabla de apoyo. Supuestos: " + "; ".join(supuestos) + "."
+                       + (" Avisos: " + " ".join(avisos) if avisos else ""))
+    return _resultado("Lista de compras" if not pedidos else f"Cuánto comprar de {', '.join(nombres)}",
                       ["insumo", "cantidad", "unidad", "precio_unitario", "costo_estimado", "precio_de"],
                       filas, explicacion, supuestos + avisos, apoyo + pron["apoyo"][:1],
                       {"fechas": pron["parametros"]["fechas"], "margen": pron["parametros"]["margen"],
-                       "precios": {k: precio_de[k] for k in precio_de}}, registro,
+                       "precios": {k: precio_de[k] for k in precio_de}, "insumos": pedidos or None}, registro,
                       {"tipo": "barras_horizontales", "x": "insumo", "y": ["costo_estimado"],
                        "titulo": "En qué se va el dinero de la compra"})

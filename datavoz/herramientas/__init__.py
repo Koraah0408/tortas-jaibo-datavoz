@@ -113,10 +113,11 @@ simular_promocion_tool = StructuredTool.from_function(_simular_promocion, name="
 
 
 def _lista_de_compras(ruta_db: str, fechas: list[str] | None = None, margen: float | None = None,
-                      hoy: str | None = None) -> dict:
+                      hoy: str | None = None, insumos: list[str] | None = None) -> dict:
     """Pan a comprar y gasto estimado (precio de Chedraui Ciudad del Carmen o el del dueño) y bebidas por acabarse."""
     from datetime import date
-    return negocio_jaibo.lista_de_compras(ruta_db, fechas, margen, date.fromisoformat(hoy) if hoy else None)
+    return negocio_jaibo.lista_de_compras(ruta_db, fechas, margen, date.fromisoformat(hoy) if hoy else None,
+                                          insumos=insumos)
 
 
 lista_de_compras_tool = StructuredTool.from_function(_lista_de_compras, name="lista_de_compras")

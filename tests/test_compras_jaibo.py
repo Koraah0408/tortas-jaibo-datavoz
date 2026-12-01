@@ -145,3 +145,37 @@ def test_presentacion_del_paquete_sale_del_nombre():
     assert precios.presentacion_kg("Queso Fresco Zwan 360g") == 0.36
     assert precios.presentacion_kg("Media Crema Alpura 250ml") == 0.25
     assert precios.presentacion_kg("Telera") is None
+
+
+def test_un_solo_insumo_con_sus_cuentas(db, sin_red, tmp_path, monkeypatch):
+    _costos(tmp_path, monkeypatch, ingredientes=INGREDIENTES)
+    r = nj.lista_de_compras(db, ["2026-05-02"], hoy=HOY, insumos=["queso_fresco"])
+    assert [f[0] for f in r["filas"]] == ["Queso fresco"] and r["parametros"]["insumos"] == ["queso_fresco"]
+    cuentas = next(a for a in r["apoyo"] if a["proposito"].startswith("cuentas de Queso fresco"))
+    total = cuentas["filas"][-1]
+    assert total[0] == "TOTAL" and total[3] == pytest.approx(sum(f[3] for f in cuentas["filas"][:-1]), abs=1)
+    # solo se buscan los precios de lo que se pidió (ni pan ni tomate)
+    assert all("Telera" not in n and "Tomate Saladet por kg" not in n for nombres, _ in sin_red for n in nombres)
+
+
+def test_insumo_sin_receta_avisa(db, sin_red, tmp_path, monkeypatch):
+    _costos(tmp_path, monkeypatch, ingredientes=INGREDIENTES)
+    with pytest.raises(nj.ErrorAnalisis):
+        nj.lista_de_compras(db, ["2026-05-02"], hoy=HOY, insumos=["chorizo"])
+
+
+@pytest.mark.parametrize("pregunta, insumos", [
+    ("¿Cuánto jamón compro para toda la semana?", ["jamon"]),
+    ("¿Y de queso?", ["queso_fresco", "queso_amarillo"]),
+    ("¿Cuánta carne necesito el sábado?", ["carne_res", "carne_cerdo", "carne_barbacoa"]),
+    ("Hazme la lista de compras", []),
+])
+def test_reconoce_insumos_en_la_pregunta(pregunta, insumos):
+    assert nj.insumos_de_pregunta(pregunta) == insumos
+
+
+def test_seguimiento_y_cuanto_jamon_usa_el_dia_de_la_pregunta_anterior():
+    # el dueño escribió «¿Y cuánto jamón?»; el Orquestador lo reescribió con el día de la pregunta anterior
+    h, p = elegir("compras", "¿Cuánto jamón debo comprar para mañana?", {}, ["Mega barda"], date(2026, 11, 18),
+                  original="¿Y cuánto jamón?")
+    assert h == "lista_de_compras" and p["fechas"] == ["2026-11-19"] and p["insumos"] == ["jamon"]
