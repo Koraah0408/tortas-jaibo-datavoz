@@ -1,0 +1,101 @@
+{
+ "sesion": "JX5",
+ "turno": 1,
+ "fecha": "2026-12-01T15:42:57",
+ "entrada": {
+  "pregunta": "¿A cuánto está hoy el kilo de carne para barbacoa en el mercado?",
+  "audio": null,
+  "archivo": null
+ },
+ "pregunta": "¿A cuánto está hoy el kilo de carne para barbacoa en el mercado?",
+ "pregunta_completa": "¿A cuánto está hoy el kilo de carne para barbacoa en el mercado?",
+ "intencion": "fuera_de_alcance",
+ "es_seguimiento": false,
+ "respuesta": "Lo siento, no tengo acceso a precios de mercado externos ni a información de proveedores. Puedo ayudarte a consultar cuánto has gastado en insumos según tus registros o ayudarte a planear tus compras basándome en tus ventas pasadas.",
+ "sql": null,
+ "explicacion_sql": "",
+ "resultado": null,
+ "consultas_apoyo": [],
+ "verificacion": null,
+ "intentos_sql": [],
+ "sql_ejecutadas": [],
+ "transcripcion": null,
+ "limpieza": null,
+ "reporte_pdf": null,
+ "pasos": [
+  {
+   "agente": "Orquestador",
+   "accion": "clasificar_intencion",
+   "hora": "15:42:57",
+   "duracion_s": 1.256,
+   "llamadas_llm": [
+    {
+     "rol": "orquestador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 1.256,
+     "tokens_entrada": 1570,
+     "tokens_salida": 168,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intencion": "fuera_de_alcance",
+    "reencauzada": null,
+    "analisis": null,
+    "es_seguimiento": false,
+    "pregunta_completa": "¿A cuánto está hoy el kilo de carne para barbacoa en el mercado?",
+    "contexto": {
+     "periodo": "hoy",
+     "producto": "carne para barbacoa",
+     "categoria": null,
+     "metrica": "dinero"
+    }
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "responder_directo",
+   "hora": "15:42:57",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "intencion": "fuera_de_alcance"
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "actualizar_memoria",
+   "hora": "15:42:57",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "turnos_en_memoria": 1,
+    "contexto": {},
+    "tarjetas_dashboard": 0
+   }
+  }
+ ],
+ "error": null,
+ "decision_supervisor": "",
+ "analisis": null,
+ "herramienta_negocio": null,
+ "carga_pendiente": null,
+ "recordatorio": null,
+ "duracion_s": 1.26,
+ "llamadas_llm": [
+  {
+   "rol": "orquestador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 1.256,
+   "tokens_entrada": 1570,
+   "tokens_salida": 168,
+   "ok": true,
+   "error": null
+  }
+ ],
+ "tokens": 1738,
+ "grafica": null
+}

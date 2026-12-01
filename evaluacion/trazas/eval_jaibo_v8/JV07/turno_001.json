@@ -1,0 +1,1084 @@
+{
+ "sesion": "JV07",
+ "turno": 1,
+ "fecha": "2026-12-01T15:46:48",
+ "entrada": {
+  "pregunta": "",
+  "audio": "C:\\proyectos\\DataVoz\\evaluacion\\audio\\jaibo\\voz_07.ogg",
+  "archivo": null
+ },
+ "pregunta": "¿Compara cuánto vendí en Didi contra Rappi en septiembre y octubre de 2026?",
+ "pregunta_completa": "Compara cuánto vendí en Didi contra Rappi en septiembre y octubre de 2026",
+ "intencion": "consulta_datos",
+ "es_seguimiento": false,
+ "respuesta": "En septiembre y octubre, Didi superó consistentemente a Rappi tanto en ventas como en número de órdenes. En septiembre, Didi generó $17,979 con 101 órdenes frente a los $9,044 y 48 órdenes de Rappi, mientras que en octubre Didi subió a $23,224 con 132 órdenes contra los $10,509 y 51 órdenes de Rappi. Este crecimiento en Didi posiblemente se deba a la alta demanda de productos estrella como la Mega barda y la Barda normal. La diferencia en el volumen de ventas sugiere que los clientes prefieren usar Didi para sus pedidos de Tortas Jaibo.\n\nRecomendación: Analiza si puedes replicar en Rappi las promociones o visibilidad que tienes en Didi para intentar equilibrar el volumen de ventas entre ambas plataformas.",
+ "sql": "SELECT canal, mes, nombre_mes, ROUND(SUM(monto_total), 2) AS ventas, COUNT(*) AS ordenes FROM ordenes WHERE NOT cancelada AND canal IN ('Didi', 'Rappi') AND anio = 2026 AND mes IN (9, 10) GROUP BY canal, mes, nombre_mes ORDER BY mes, canal",
+ "explicacion_sql": "Compara las ventas totales y el número de órdenes entre los canales Didi y Rappi para los meses de septiembre y octubre de 2026.",
+ "resultado": {
+  "sql": "SELECT canal, mes, nombre_mes, ROUND(SUM(monto_total), 2) AS ventas, COUNT(*) AS ordenes FROM ordenes WHERE NOT cancelada AND canal IN ('Didi', 'Rappi') AND anio = 2026 AND mes IN (9, 10) GROUP BY canal, mes, nombre_mes ORDER BY mes, canal",
+  "columnas": [
+   "canal",
+   "mes",
+   "nombre_mes",
+   "ventas",
+   "ordenes"
+  ],
+  "filas": [
+   [
+    "Didi",
+    9,
+    "septiembre",
+    17979.0,
+    101
+   ],
+   [
+    "Rappi",
+    9,
+    "septiembre",
+    9044.0,
+    48
+   ],
+   [
+    "Didi",
+    10,
+    "octubre",
+    23224.0,
+    132
+   ],
+   [
+    "Rappi",
+    10,
+    "octubre",
+    10509.0,
+    51
+   ]
+  ],
+  "n_filas": 4,
+  "truncado": false,
+  "duracion_s": 0.0258,
+  "error": null,
+  "ejecutada": true
+ },
+ "consultas_apoyo": [
+  {
+   "proposito": "Ver el desglose de productos vendidos en Didi y Rappi durante septiembre y octubre de 2026",
+   "sql": "SELECT canal, mes, producto, SUM(cantidad) AS unidades, ROUND(SUM(total), 2) AS ventas FROM ventas WHERE canal IN ('Didi', 'Rappi') AND anio = 2026 AND mes IN (9, 10) GROUP BY canal, mes, producto ORDER BY mes, canal, unidades DESC",
+   "columnas": [
+    "canal",
+    "mes",
+    "producto",
+    "unidades",
+    "ventas"
+   ],
+   "filas": [
+    [
+     "Didi",
+     9,
+     "Mega barda",
+     41,
+     4510.0
+    ],
+    [
+     "Didi",
+     9,
+     "Barda normal",
+     39,
+     3705.0
+    ],
+    [
+     "Didi",
+     9,
+     "Tacos de barbacoa",
+     36,
+     1080.0
+    ],
+    [
+     "Didi",
+     9,
+     "Bocoles",
+     33,
+     726.0
+    ],
+    [
+     "Didi",
+     9,
+     "Gordita",
+     24,
+     672.0
+    ],
+    [
+     "Didi",
+     9,
+     "Coca cola",
+     18,
+     630.0
+    ],
+    [
+     "Didi",
+     9,
+     "Jamaica",
+     16,
+     480.0
+    ],
+    [
+     "Didi",
+     9,
+     "Horchata",
+     12,
+     360.0
+    ],
+    [
+     "Didi",
+     9,
+     "Tamarindo",
+     9,
+     270.0
+    ],
+    [
+     "Didi",
+     9,
+     "Arizona",
+     8,
+     240.0
+    ],
+    [
+     "Didi",
+     9,
+     "Barbacoa normal",
+     6,
+     600.0
+    ],
+    [
+     "Didi",
+     9,
+     "Mega mixta",
+     6,
+     750.0
+    ],
+    [
+     "Didi",
+     9,
+     "Delaware punch",
+     5,
+     175.0
+    ],
+    [
+     "Didi",
+     9,
+     "Pierna normal",
+     4,
+     380.0
+    ],
+    [
+     "Didi",
+     9,
+     "Coca sin azucar",
+     4,
+     140.0
+    ],
+    [
+     "Didi",
+     9,
+     "Mega barbacoa",
+     4,
+     500.0
+    ],
+    [
+     "Didi",
+     9,
+     "Fuze tea",
+     3,
+     90.0
+    ],
+    [
+     "Didi",
+     9,
+     "Mixta normal",
+     3,
+     330.0
+    ],
+    [
+     "Didi",
+     9,
+     "Mega pierna",
+     2,
+     220.0
+    ],
+    [
+     "Didi",
+     9,
+     "Agua natural",
+     2,
+     60.0
+    ],
+    [
+     "Didi",
+     9,
+     "Enchiladas suizas",
+     2,
+     250.0
+    ],
+    [
+     "Didi",
+     9,
+     "Milanesa de pollo",
+     2,
+     250.0
+    ],
+    [
+     "Didi",
+     9,
+     "Sidral mundet",
+     2,
+     70.0
+    ],
+    [
+     "Didi",
+     9,
+     "Enmoladas",
+     1,
+     125.0
+    ],
+    [
+     "Didi",
+     9,
+     "Barbacoa",
+     1,
+     275.0
+    ],
+    [
+     "Didi",
+     9,
+     "Cargo Extra",
+     1,
+     20.0
+    ],
+    [
+     "Didi",
+     9,
+     "Quesadillas",
+     1,
+     95.0
+    ],
+    [
+     "Didi",
+     9,
+     "Coca cola cherry",
+     1,
+     40.0
+    ],
+    [
+     "Didi",
+     9,
+     "Coca cola vainilla",
+     1,
+     40.0
+    ],
+    [
+     "Didi",
+     9,
+     "Fesca",
+     1,
+     35.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Mega barda",
+     32,
+     3520.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Bocoles",
+     24,
+     528.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Tacos de barbacoa",
+     13,
+     390.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Barda normal",
+     12,
+     1140.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Gordita",
+     11,
+     308.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Jamaica",
+     8,
+     240.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Coca cola",
+     7,
+     245.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Horchata",
+     7,
+     210.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Tamarindo",
+     5,
+     150.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Mega pierna",
+     2,
+     220.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Barbacoa normal",
+     2,
+     200.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Arizona",
+     2,
+     60.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Coca sin azucar",
+     2,
+     70.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Mega mixta",
+     2,
+     250.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Delaware punch",
+     2,
+     70.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Milanesa de pollo",
+     1,
+     125.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Sidral mundet",
+     1,
+     35.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Pierna normal",
+     1,
+     95.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Fuze tea",
+     1,
+     30.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Agua natural",
+     1,
+     30.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Sprite",
+     1,
+     35.0
+    ],
+    [
+     "Rappi",
+     9,
+     "Enchiladas suizas",
+     1,
+     125.0
+    ],
+    [
+     "Didi",
+     10,
+     "Barda normal",
+     48,
+     4560.0
+    ],
+    [
+     "Didi",
+     10,
+     "Mega barda",
+     48,
+     5280.0
+    ],
+    [
+     "Didi",
+     10,
+     "Tacos de barbacoa",
+     39,
+     1170.0
+    ],
+    [
+     "Didi",
+     10,
+     "Gordita",
+     30,
+     840.0
+    ],
+    [
+     "Didi",
+     10,
+     "Bocoles",
+     30,
+     660.0
+    ],
+    [
+     "Didi",
+     10,
+     "Coca cola",
+     28,
+     980.0
+    ],
+    [
+     "Didi",
+     10,
+     "Horchata",
+     15,
+     450.0
+    ],
+    [
+     "Didi",
+     10,
+     "Mega mixta",
+     14,
+     1750.0
+    ],
+    [
+     "Didi",
+     10,
+     "Pierna normal",
+     13,
+     1235.0
+    ],
+    [
+     "Didi",
+     10,
+     "Tamarindo",
+     12,
+     360.0
+    ],
+    [
+     "Didi",
+     10,
+     "Mega pierna",
+     11,
+     1210.0
+    ],
+    [
+     "Didi",
+     10,
+     "Jamaica",
+     11,
+     330.0
+    ],
+    [
+     "Didi",
+     10,
+     "Delaware punch",
+     10,
+     350.0
+    ],
+    [
+     "Didi",
+     10,
+     "Coca sin azucar",
+     8,
+     280.0
+    ],
+    [
+     "Didi",
+     10,
+     "Arizona",
+     5,
+     150.0
+    ],
+    [
+     "Didi",
+     10,
+     "Mixta normal",
+     4,
+     440.0
+    ],
+    [
+     "Didi",
+     10,
+     "Fuze tea",
+     3,
+     90.0
+    ],
+    [
+     "Didi",
+     10,
+     "Enchiladas c/ cecina",
+     3,
+     315.0
+    ],
+    [
+     "Didi",
+     10,
+     "Enchiladas suizas",
+     3,
+     375.0
+    ],
+    [
+     "Didi",
+     10,
+     "Mega barbacoa",
+     3,
+     375.0
+    ],
+    [
+     "Didi",
+     10,
+     "Sprite",
+     3,
+     105.0
+    ],
+    [
+     "Didi",
+     10,
+     "Barbacoa normal",
+     3,
+     300.0
+    ],
+    [
+     "Didi",
+     10,
+     "Cargo Extra",
+     2,
+     70.0
+    ],
+    [
+     "Didi",
+     10,
+     "Coca cola cherry",
+     2,
+     80.0
+    ],
+    [
+     "Didi",
+     10,
+     "Agua natural",
+     2,
+     60.0
+    ],
+    [
+     "Didi",
+     10,
+     "Fesca",
+     1,
+     35.0
+    ],
+    [
+     "Didi",
+     10,
+     "Coca cola vainilla",
+     1,
+     40.0
+    ],
+    [
+     "Didi",
+     10,
+     "Huevos al gusto",
+     1,
+     125.0
+    ],
+    [
+     "Didi",
+     10,
+     "Quesadillas",
+     1,
+     95.0
+    ],
+    [
+     "Rappi",
+     10,
+     "Mega barda",
+     27,
+     2970.0
+    ],
+    [
+     "Rappi",
+     10,
+     "Gordita",
+     25,
+     700.0
+    ],
+    [
+     "Rappi",
+     10,
+     "Barda normal",
+     14,
+     1330.0
+    ],
+    [
+     "Rappi",
+     10,
+     "Coca cola",
+     10,
+     350.0
+    ],
+    [
+     "Rappi",
+     10,
+     "Jamaica",
+     8,
+     240.0
+    ],
+    [
+     "Rappi",
+     10,
+     "Horchata",
+     8,
+     240.0
+    ],
+    [
+     "Rappi",
+     10,
+     "Mega mixta",
+     7,
+     875.0
+    ],
+    [
+     "Rappi",
+     10,
+     "Bocoles",
+     4,
+     88.0
+    ],
+    [
+     "Rappi",
+     10,
+     "Mega pierna",
+     4,
+     440.0
+    ],
+    [
+     "Rappi",
+     10,
+     "Tamarindo",
+     3,
+     90.0
+    ],
+    [
+     "Rappi",
+     10,
+     "Agua natural",
+     3,
+     90.0
+    ],
+    [
+     "Rappi",
+     10,
+     "Pierna normal",
+     3,
+     285.0
+    ],
+    [
+     "Rappi",
+     10,
+     "Coca sin azucar",
+     2,
+     70.0
+    ],
+    [
+     "Rappi",
+     10,
+     "Mixta normal",
+     2,
+     220.0
+    ],
+    [
+     "Rappi",
+     10,
+     "Barbacoa normal",
+     2,
+     200.0
+    ],
+    [
+     "Rappi",
+     10,
+     "Mega barbacoa",
+     2,
+     250.0
+    ],
+    [
+     "Rappi",
+     10,
+     "Delaware punch",
+     2,
+     70.0
+    ],
+    [
+     "Rappi",
+     10,
+     "Barbacoa",
+     1,
+     550.0
+    ],
+    [
+     "Rappi",
+     10,
+     "Quesadillas",
+     1,
+     95.0
+    ],
+    [
+     "Rappi",
+     10,
+     "Enchiladas c/ cecina",
+     1,
+     105.0
+    ],
+    [
+     "Rappi",
+     10,
+     "Huevos al gusto",
+     1,
+     125.0
+    ]
+   ],
+   "n_filas": 102,
+   "truncado": false,
+   "duracion_s": 0.0264,
+   "error": null,
+   "ejecutada": true
+  }
+ ],
+ "verificacion": {
+  "total_cifras": 8,
+  "verificadas": 8,
+  "no_verificadas": [],
+  "porcentaje": 100.0,
+  "ok": true
+ },
+ "intentos_sql": [
+  {
+   "sql": "SELECT canal, mes, nombre_mes, ROUND(SUM(monto_total), 2) AS ventas, COUNT(*) AS ordenes FROM ordenes WHERE NOT cancelada AND canal IN ('Didi', 'Rappi') AND anio = 2026 AND mes IN (9, 10) GROUP BY canal, mes, nombre_mes ORDER BY mes, canal",
+   "problema": null,
+   "n_filas": 4
+  }
+ ],
+ "sql_ejecutadas": [
+  "SELECT canal, mes, nombre_mes, ROUND(SUM(monto_total), 2) AS ventas, COUNT(*) AS ordenes FROM ordenes WHERE NOT cancelada AND canal IN ('Didi', 'Rappi') AND anio = 2026 AND mes IN (9, 10) GROUP BY canal, mes, nombre_mes ORDER BY mes, canal",
+  "SELECT canal, mes, producto, SUM(cantidad) AS unidades, ROUND(SUM(total), 2) AS ventas FROM ventas WHERE canal IN ('Didi', 'Rappi') AND anio = 2026 AND mes IN (9, 10) GROUP BY canal, mes, producto ORDER BY mes, canal, unidades DESC"
+ ],
+ "transcripcion": {
+  "texto": "¿Compara cuánto vendí en Didi contra Rappi en septiembre y octubre de 2026?",
+  "idioma": "es",
+  "duracion_audio_s": 7.63,
+  "duracion_s": 3.29,
+  "error": null
+ },
+ "limpieza": null,
+ "reporte_pdf": null,
+ "pasos": [
+  {
+   "agente": "Orquestador",
+   "accion": "transcribir_voz",
+   "hora": "15:45:43",
+   "duracion_s": 3.29,
+   "llamadas_llm": [],
+   "detalle": {
+    "herramienta": "transcribir_voz",
+    "texto": "¿Compara cuánto vendí en Didi contra Rappi en septiembre y octubre de 2026?",
+    "idioma": "es",
+    "duracion_audio_s": 7.63,
+    "duracion_s": 3.29,
+    "error": null
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "clasificar_intencion",
+   "hora": "15:46:07",
+   "duracion_s": 23.665,
+   "llamadas_llm": [
+    {
+     "rol": "orquestador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 23.665,
+     "tokens_entrada": 1576,
+     "tokens_salida": 125,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intencion": "consulta_datos",
+    "reencauzada": null,
+    "analisis": null,
+    "es_seguimiento": false,
+    "pregunta_completa": "Compara cuánto vendí en Didi contra Rappi en septiembre y octubre de 2026",
+    "contexto": {
+     "periodo": "septiembre y octubre de 2026",
+     "producto": null,
+     "categoria": null,
+     "metrica": "dinero"
+    }
+   }
+  },
+  {
+   "agente": "Analista SQL",
+   "accion": "generar_y_ejecutar_sql",
+   "hora": "15:46:45",
+   "duracion_s": 38.205,
+   "llamadas_llm": [
+    {
+     "rol": "analista_sql",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 37.701,
+     "tokens_entrada": 2435,
+     "tokens_salida": 270,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intento": 1,
+    "rag": {
+     "documentos": [
+      "Recomendaciones típicas para el dueño",
+      "Platillo del día",
+      "Canales y formas de pago",
+      "Horario y momentos del día"
+     ],
+     "ejemplos": [
+      "¿Cuánto más caro cobro en Didi y Rappi que en el mostrador? (sobreprecio de las apps)",
+      "¿Cuánto vendí en dinero la última semana?",
+      "¿Qué productos se venden más en Rappi?"
+     ],
+     "productos": [],
+     "categorias": [],
+     "grupos": []
+    },
+    "sql": "SELECT canal, mes, nombre_mes, ROUND(SUM(monto_total), 2) AS ventas, COUNT(*) AS ordenes FROM ordenes WHERE NOT cancelada AND canal IN ('Didi', 'Rappi') AND anio = 2026 AND mes IN (9, 10) GROUP BY canal, mes, nombre_mes ORDER BY mes, canal",
+    "explicacion": "Compara las ventas totales y el número de órdenes entre los canales Didi y Rappi para los meses de septiembre y octubre de 2026.",
+    "error": null,
+    "filas": 4,
+    "consultas_apoyo": [
+     {
+      "proposito": "Ver el desglose de productos vendidos en Didi y Rappi durante septiembre y octubre de 2026",
+      "sql": "SELECT canal, mes, producto, SUM(cantidad) AS unidades, ROUND(SUM(total), 2) AS ventas FROM ventas WHERE canal IN ('Didi', 'Rappi') AND anio = 2026 AND mes IN (9, 10) GROUP BY canal, mes, producto ORDER BY mes, canal, unidades DESC",
+      "error": null,
+      "filas": 102
+     }
+    ],
+    "consultas_apoyo_descartadas": []
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "supervisar_sql",
+   "hora": "15:46:45",
+   "duracion_s": 0.001,
+   "llamadas_llm": [],
+   "detalle": {
+    "decision": "continuar",
+    "filas": 4,
+    "intentos": 1,
+    "visualizador": "sí"
+   }
+  },
+  {
+   "agente": "Visualizador",
+   "accion": "elegir_y_generar_grafica",
+   "hora": "15:46:47",
+   "duracion_s": 1.466,
+   "llamadas_llm": [
+    {
+     "rol": "visualizador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 1.412,
+     "tokens_entrada": 707,
+     "tokens_salida": 91,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "herramienta": "generar_grafica",
+    "origen_decision": "llm",
+    "tipo": "barras",
+    "spec": {
+     "tipo": "barras",
+     "x": "nombre_mes",
+     "y": [
+      "ventas"
+     ],
+     "color": "canal",
+     "y_dim": null,
+     "valor": null,
+     "titulo": "Ventas por plataforma"
+    },
+    "razon": "Permite comparar fácilmente el desempeño de ventas entre Didi y Rappi mes a mes.",
+    "error": null
+   }
+  },
+  {
+   "agente": "Narrador",
+   "accion": "explicar_y_verificar",
+   "hora": "15:46:48",
+   "duracion_s": 1.534,
+   "llamadas_llm": [
+    {
+     "rol": "narrador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 1.369,
+     "tokens_entrada": 1821,
+     "tokens_salida": 190,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intentos_redaccion": 1,
+    "datos_que_parecen_instruccion": [],
+    "verificacion": {
+     "total_cifras": 8,
+     "verificadas": 8,
+     "no_verificadas": [],
+     "porcentaje": 100.0,
+     "ok": true
+    },
+    "hechos_calculados": 26,
+    "reglas_rag": [
+     "Recomendaciones típicas para el dueño",
+     "Platillo del día"
+    ]
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "actualizar_memoria",
+   "hora": "15:46:48",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "turnos_en_memoria": 1,
+    "contexto": {
+     "periodo": "septiembre y octubre de 2026",
+     "metrica": "dinero",
+     "ultima_pregunta": "Compara cuánto vendí en Didi contra Rappi en septiembre y octubre de 2026"
+    },
+    "tarjetas_dashboard": 1
+   }
+  }
+ ],
+ "error": null,
+ "decision_supervisor": "continuar",
+ "analisis": null,
+ "herramienta_negocio": null,
+ "carga_pendiente": null,
+ "recordatorio": null,
+ "duracion_s": 68.17,
+ "llamadas_llm": [
+  {
+   "rol": "orquestador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 23.665,
+   "tokens_entrada": 1576,
+   "tokens_salida": 125,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "analista_sql",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 37.701,
+   "tokens_entrada": 2435,
+   "tokens_salida": 270,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "visualizador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 1.412,
+   "tokens_entrada": 707,
+   "tokens_salida": 91,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "narrador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 1.369,
+   "tokens_entrada": 1821,
+   "tokens_salida": 190,
+   "ok": true,
+   "error": null
+  }
+ ],
+ "tokens": 7215,
+ "grafica": {
+  "spec": {
+   "tipo": "barras",
+   "x": "nombre_mes",
+   "y": [
+    "ventas"
+   ],
+   "color": "canal",
+   "y_dim": null,
+   "valor": null,
+   "titulo": "Ventas por plataforma",
+   "razon": "Permite comparar fácilmente el desempeño de ventas entre Didi y Rappi mes a mes."
+  }
+ }
+}

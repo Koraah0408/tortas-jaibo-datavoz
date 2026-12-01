@@ -1,0 +1,407 @@
+{
+ "sesion": "JV06",
+ "turno": 1,
+ "fecha": "2026-12-01T15:45:30",
+ "entrada": {
+  "pregunta": "",
+  "audio": "C:\\proyectos\\DataVoz\\evaluacion\\audio\\jaibo\\voz_06.ogg",
+  "archivo": null
+ },
+ "pregunta": "¿Qué día de la semana tengo más ventas?",
+ "pregunta_completa": "¿Qué día de la semana tengo más ventas?",
+ "intencion": "consulta_datos",
+ "es_seguimiento": false,
+ "respuesta": "El día que más ventas registra Tortas Jaibo es el domingo, alcanzando un total de $141,401 con 842 tickets. Este día también destaca por tener el promedio de venta más alto, con $3,142.24 por jornada. Posiblemente, el aumento en la afluencia durante el fin de semana se deba a que las familias buscan opciones de comida preparada para descansar. En contraste, el lunes es el día con menor movimiento, lo cual es consistente con que el negocio ha tenido días de cierre o baja actividad al inicio de la semana.\n\nRecomendación: Asegúrate de tener suficiente personal y stock de insumos los domingos para cubrir la alta demanda y evitar perder ventas por falta de producto.",
+ "sql": "SELECT dia_semana, num_dia_semana, ROUND(SUM(monto_total), 2) AS ventas, COUNT(DISTINCT id_orden) AS tickets FROM ordenes WHERE NOT cancelada GROUP BY dia_semana, num_dia_semana ORDER BY num_dia_semana",
+ "explicacion_sql": "Muestra las ventas totales y el número de tickets agrupados por día de la semana, ordenados cronológicamente de lunes a domingo.",
+ "resultado": {
+  "sql": "SELECT dia_semana, num_dia_semana, ROUND(SUM(monto_total), 2) AS ventas, COUNT(DISTINCT id_orden) AS tickets FROM ordenes WHERE NOT cancelada GROUP BY dia_semana, num_dia_semana ORDER BY num_dia_semana",
+  "columnas": [
+   "dia_semana",
+   "num_dia_semana",
+   "ventas",
+   "tickets"
+  ],
+  "filas": [
+   [
+    "lunes",
+    1,
+    81610.0,
+    461
+   ],
+   [
+    "martes",
+    2,
+    127560.0,
+    698
+   ],
+   [
+    "miercoles",
+    3,
+    136824.0,
+    773
+   ],
+   [
+    "jueves",
+    4,
+    126028.0,
+    717
+   ],
+   [
+    "viernes",
+    5,
+    135313.0,
+    761
+   ],
+   [
+    "sabado",
+    6,
+    133460.0,
+    745
+   ],
+   [
+    "domingo",
+    7,
+    141401.0,
+    842
+   ]
+  ],
+  "n_filas": 7,
+  "truncado": false,
+  "duracion_s": 0.0351,
+  "error": null,
+  "ejecutada": true
+ },
+ "consultas_apoyo": [
+  {
+   "proposito": "Ver el promedio de ventas por día de la semana normalizando por la cantidad de veces que aparece cada día en el periodo.",
+   "sql": "WITH conteo_dias AS (SELECT dia_semana, num_dia_semana, COUNT(DISTINCT fecha) AS total_dias FROM ordenes WHERE NOT cancelada GROUP BY dia_semana, num_dia_semana), ventas_dias AS (SELECT dia_semana, SUM(monto_total) AS total_ventas FROM ordenes WHERE NOT cancelada GROUP BY dia_semana) SELECT v.dia_semana, ROUND(v.total_ventas / c.total_dias, 2) AS venta_promedio_por_dia FROM ventas_dias v JOIN conteo_dias c ON v.dia_semana = c.dia_semana ORDER BY c.num_dia_semana",
+   "columnas": [
+    "dia_semana",
+    "venta_promedio_por_dia"
+   ],
+   "filas": [
+    [
+     "lunes",
+     2814.14
+    ],
+    [
+     "martes",
+     2834.67
+    ],
+    [
+     "miercoles",
+     3040.53
+    ],
+    [
+     "jueves",
+     2800.62
+    ],
+    [
+     "viernes",
+     3006.96
+    ],
+    [
+     "sabado",
+     2965.78
+    ],
+    [
+     "domingo",
+     3142.24
+    ]
+   ],
+   "n_filas": 7,
+   "truncado": false,
+   "duracion_s": 0.0283,
+   "error": null,
+   "ejecutada": true
+  }
+ ],
+ "verificacion": {
+  "total_cifras": 3,
+  "verificadas": 3,
+  "no_verificadas": [],
+  "porcentaje": 100.0,
+  "ok": true
+ },
+ "intentos_sql": [
+  {
+   "sql": "SELECT dia_semana, num_dia_semana, ROUND(SUM(monto_total), 2) AS ventas, COUNT(DISTINCT id_orden) AS tickets FROM ordenes WHERE NOT cancelada GROUP BY dia_semana, num_dia_semana ORDER BY num_dia_semana",
+   "problema": null,
+   "n_filas": 7
+  }
+ ],
+ "sql_ejecutadas": [
+  "SELECT dia_semana, num_dia_semana, ROUND(SUM(monto_total), 2) AS ventas, COUNT(DISTINCT id_orden) AS tickets FROM ordenes WHERE NOT cancelada GROUP BY dia_semana, num_dia_semana ORDER BY num_dia_semana",
+  "WITH conteo_dias AS (SELECT dia_semana, num_dia_semana, COUNT(DISTINCT fecha) AS total_dias FROM ordenes WHERE NOT cancelada GROUP BY dia_semana, num_dia_semana), ventas_dias AS (SELECT dia_semana, SUM(monto_total) AS total_ventas FROM ordenes WHERE NOT cancelada GROUP BY dia_semana) SELECT v.dia_semana, ROUND(v.total_ventas / c.total_dias, 2) AS venta_promedio_por_dia FROM ventas_dias v JOIN conteo_dias c ON v.dia_semana = c.dia_semana ORDER BY c.num_dia_semana"
+ ],
+ "transcripcion": {
+  "texto": "¿Qué día de la semana tengo más ventas?",
+  "idioma": "es",
+  "duracion_audio_s": 2.89,
+  "duracion_s": 2.82,
+  "error": null
+ },
+ "limpieza": null,
+ "reporte_pdf": null,
+ "pasos": [
+  {
+   "agente": "Orquestador",
+   "accion": "transcribir_voz",
+   "hora": "15:45:22",
+   "duracion_s": 2.819,
+   "llamadas_llm": [],
+   "detalle": {
+    "herramienta": "transcribir_voz",
+    "texto": "¿Qué día de la semana tengo más ventas?",
+    "idioma": "es",
+    "duracion_audio_s": 2.89,
+    "duracion_s": 2.82,
+    "error": null
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "clasificar_intencion",
+   "hora": "15:45:23",
+   "duracion_s": 0.811,
+   "llamadas_llm": [
+    {
+     "rol": "orquestador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 0.811,
+     "tokens_entrada": 1563,
+     "tokens_salida": 102,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intencion": "consulta_datos",
+    "reencauzada": null,
+    "analisis": null,
+    "es_seguimiento": false,
+    "pregunta_completa": "¿Qué día de la semana tengo más ventas?",
+    "contexto": {
+     "periodo": null,
+     "producto": null,
+     "categoria": null,
+     "metrica": "ventas"
+    }
+   }
+  },
+  {
+   "agente": "Analista SQL",
+   "accion": "generar_y_ejecutar_sql",
+   "hora": "15:45:25",
+   "duracion_s": 1.801,
+   "llamadas_llm": [
+    {
+     "rol": "analista_sql",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 1.285,
+     "tokens_entrada": 2492,
+     "tokens_salida": 346,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intento": 1,
+    "rag": {
+     "documentos": [
+      "Horario y momentos del día",
+      "Platillo del día",
+      "Compra y preparación de pan",
+      "Columnas de calendario en ventas y ordenes"
+     ],
+     "ejemplos": [
+      "¿Qué platillo del día se vende más cada día de la semana?",
+      "¿Cuántos tacos de barbacoa se venden en promedio por día entre semana y en fin de semana?",
+      "¿Qué productos se venden más en Rappi?"
+     ],
+     "productos": [],
+     "categorias": [],
+     "grupos": []
+    },
+    "sql": "SELECT dia_semana, num_dia_semana, ROUND(SUM(monto_total), 2) AS ventas, COUNT(DISTINCT id_orden) AS tickets FROM ordenes WHERE NOT cancelada GROUP BY dia_semana, num_dia_semana ORDER BY num_dia_semana",
+    "explicacion": "Muestra las ventas totales y el número de tickets agrupados por día de la semana, ordenados cronológicamente de lunes a domingo.",
+    "error": null,
+    "filas": 7,
+    "consultas_apoyo": [
+     {
+      "proposito": "Ver el promedio de ventas por día de la semana normalizando por la cantidad de veces que aparece cada día en el periodo.",
+      "sql": "WITH conteo_dias AS (SELECT dia_semana, num_dia_semana, COUNT(DISTINCT fecha) AS total_dias FROM ordenes WHERE NOT cancelada GROUP BY dia_semana, num_dia_semana), ventas_dias AS (SELECT dia_semana, SUM(monto_total) AS total_ventas FROM ordenes WHERE NOT cancelada GROUP BY dia_semana) SELECT v.dia_semana, ROUND(v.total_ventas / c.total_dias, 2) AS venta_promedio_por_dia FROM ventas_dias v JOIN conteo_dias c ON v.dia_semana = c.dia_semana ORDER BY c.num_dia_semana",
+      "error": null,
+      "filas": 7
+     }
+    ],
+    "consultas_apoyo_descartadas": []
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "supervisar_sql",
+   "hora": "15:45:25",
+   "duracion_s": 0.001,
+   "llamadas_llm": [],
+   "detalle": {
+    "decision": "continuar",
+    "filas": 7,
+    "intentos": 1,
+    "visualizador": "sí"
+   }
+  },
+  {
+   "agente": "Visualizador",
+   "accion": "elegir_y_generar_grafica",
+   "hora": "15:45:26",
+   "duracion_s": 1.241,
+   "llamadas_llm": [
+    {
+     "rol": "visualizador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 1.189,
+     "tokens_entrada": 746,
+     "tokens_salida": 100,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "herramienta": "generar_grafica",
+    "origen_decision": "llm",
+    "tipo": "barras",
+    "spec": {
+     "tipo": "barras",
+     "x": "dia_semana",
+     "y": [
+      "ventas"
+     ],
+     "color": null,
+     "y_dim": null,
+     "valor": null,
+     "titulo": "Ventas por día de la semana"
+    },
+    "razon": "Las barras permiten comparar fácilmente el rendimiento de ventas entre los siete días de la semana para identificar el día con mayor volumen.",
+    "error": null
+   }
+  },
+  {
+   "agente": "Narrador",
+   "accion": "explicar_y_verificar",
+   "hora": "15:45:30",
+   "duracion_s": 3.327,
+   "llamadas_llm": [
+    {
+     "rol": "narrador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 3.158,
+     "tokens_entrada": 1814,
+     "tokens_salida": 158,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intentos_redaccion": 1,
+    "datos_que_parecen_instruccion": [],
+    "verificacion": {
+     "total_cifras": 3,
+     "verificadas": 3,
+     "no_verificadas": [],
+     "porcentaje": 100.0,
+     "ok": true
+    },
+    "hechos_calculados": 33,
+    "reglas_rag": [
+     "Horario y momentos del día",
+     "Platillo del día"
+    ]
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "actualizar_memoria",
+   "hora": "15:45:30",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "turnos_en_memoria": 1,
+    "contexto": {
+     "metrica": "ventas",
+     "ultima_pregunta": "¿Qué día de la semana tengo más ventas?"
+    },
+    "tarjetas_dashboard": 1
+   }
+  }
+ ],
+ "error": null,
+ "decision_supervisor": "continuar",
+ "analisis": null,
+ "herramienta_negocio": null,
+ "carga_pendiente": null,
+ "recordatorio": null,
+ "duracion_s": 10.01,
+ "llamadas_llm": [
+  {
+   "rol": "orquestador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 0.811,
+   "tokens_entrada": 1563,
+   "tokens_salida": 102,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "analista_sql",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 1.285,
+   "tokens_entrada": 2492,
+   "tokens_salida": 346,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "visualizador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 1.189,
+   "tokens_entrada": 746,
+   "tokens_salida": 100,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "narrador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 3.158,
+   "tokens_entrada": 1814,
+   "tokens_salida": 158,
+   "ok": true,
+   "error": null
+  }
+ ],
+ "tokens": 7321,
+ "grafica": {
+  "spec": {
+   "tipo": "barras",
+   "x": "dia_semana",
+   "y": [
+    "ventas"
+   ],
+   "color": null,
+   "y_dim": null,
+   "valor": null,
+   "titulo": "Ventas por día de la semana",
+   "razon": "Las barras permiten comparar fácilmente el rendimiento de ventas entre los siete días de la semana para identificar el día con mayor volumen."
+  }
+ }
+}

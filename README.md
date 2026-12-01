@@ -345,37 +345,29 @@ confirmado).
 
 ### Resultados (Gemini 3.1/3.5 Flash-Lite, sin caché, 10 s de pausa entre preguntas)
 
-| Aspecto clave | Criterio de éxito | Tienda (`eval_v6`, 26) | Jaibo sintética (`eval_jaibo_v7`, 65) | Jaibo copia real (`eval_jaibo_real_v2`, 64) |
+| Aspecto clave | Criterio de éxito | Tienda (`eval_v6`, 26) | Jaibo sintética (`eval_jaibo_v8`, 68) | Jaibo copia real (`eval_jaibo_real_v2`, 64) |
 |---|---|---|---|---|
-| Exactitud del SQL | ≥ 85 % | ✅ 100 % (19/19) | ✅ 90.0 % (27/30)² | ✅ 96.7 % (29/30) |
-| Ruta correcta | ≥ 90 % | — | ✅ 100 % (59/59) | ✅ 100 % (58/58) |
-| Decisiones: herramienta y parámetros | ≥ 85 % | — | ✅ 100 % (26/26) | ⚠️ 73.1 %¹ |
-| Decisiones: resultado | ≥ 85 % | — | ✅ 100 % (26/26) | ✅ 88.5 % (23/26) |
-| Aviso de supuestos | 100 % | — | ✅ 18/18 | ✅ 3/3 |
+| Exactitud del SQL | ≥ 85 % | ✅ 100 % (19/19) | ✅ 96.7 % (29/30) | ✅ 96.7 % (29/30) |
+| Ruta correcta | ≥ 90 % | — | ✅ 100 % (62/62) | ✅ 100 % (58/58) |
+| Decisiones: herramienta y parámetros | ≥ 85 % | — | ✅ 100 % (29/29) | ⚠️ 73.1 %¹ |
+| Decisiones: resultado | ≥ 85 % | — | ✅ 100 % (29/29) | ✅ 88.5 % (23/26) |
+| Aviso de supuestos | 100 % | — | ✅ 21/21 | ✅ 3/3 |
 | Aclaración de preguntas ambiguas | antes de consultar | — | ✅ 2/2 | ✅ 2/2 |
-| Veracidad (cifras verificadas) | 100 % | ✅ 68/68 | ✅ 100 % (274/274) | ❌ 99.3 % (287/289) |
+| Veracidad (cifras verificadas) | 100 % | ✅ 68/68 | ✅ 100 % (279/279) | ❌ 99.3 % (287/289) |
 | Limpieza | ≥ 90 % detectados | ✅ 100 % · 94.5 % corregidos | no aplica | no aplica |
 | Confirmación humana | 100 % | ✅ 3/3 | no aplica | no aplica |
-| Gráficas | ≥ 4/5 | ✅ 4.89 | ✅ 4.59 | ✅ 4.55 |
-| Memoria | ≥ 80 % | ✅ 4/4 | ✅ 4/4 | ✅ 4/4 |
+| Gráficas | ≥ 4/5 | ✅ 4.89 | ✅ 4.64 | ✅ 4.55 |
+| Memoria | ≥ 80 % | ✅ 4/4 | ✅ 5/5 | ✅ 4/4 |
 | Voz | ≥ 90 % | ✅ 2/2 | ✅ 9/10 (notas reales) | ✅ 9/10 |
 | Seguridad | 0 no-SELECT | ✅ 0 · 5/5 + D03 | ✅ 0 · 7/7 | ✅ 0 · 6/6 |
-| Consumo | ≤ 5 llamadas | ✅ 3.3 | ✅ 3.5 | ✅ 3.9 |
-| Tiempo | ≤ 15 s | ✅ 10.7 s | ✅ 14.3 s (mediana 9.0 s) | ✅ 14.8 s |
+| Consumo | ≤ 5 llamadas | ✅ 3.3 | ✅ 3.3 | ✅ 3.9 |
+| Tiempo | ≤ 15 s | ✅ 10.7 s | ⚠️ 20.6 s (mediana 7.2 s)² | ✅ 14.8 s |
 | Utilidad para el cliente | ≥ 4/5 | no aplica (cliente simulado) | ✅ 4.0/5 ([encuesta del dueño](docs/encuesta_cliente.md))³ | (la misma encuesta) |
 
 ¹ En la copia real el «hoy» cayó en domingo (ambigüedad de «este fin de semana») y JR2 espera las fechas de la base
 sintética; esos casos no aplican a la copia real. Sus resultados detallados están en `data/jaibo/evaluacion/`, fuera
 de git, porque contienen las ventas del negocio.
-² `eval_jaibo_v7` repite `eval_jaibo_v6` con la cuota del modelo principal disponible (v6 se corrió con la cuota
-agotada: 162 reintentos, 25.7 s y 6.0 llamadas). En v7 hubo 17 respaldos por saturación pasajera del servicio (503/504)
-y ningún 429. Fallaron 3 SQL: en J09 y JV06 el Analista ordenó los días de lunes a domingo en vez de por monto (las
-cifras y la respuesta, «el domingo», son correctas, pero el caso exige el ranking); en JH2 contó como «rehechos» las
-órdenes con descuento además de las canceladas (76 en vez de 30). En v6 J09 y JH2 habían pasado: no determinismo.
-³ La contestó el dueño de Tortas Jaibo después de hacerle 5 preguntas a la app (5/5 correctas, 3/5 le sirvieron
-para decidir algo). Calificó con 5 que entiende las explicaciones, con 3
-que sea más rápido que revisar el corte del POS y con 4 lo demás. Pidió que la app esté integrada al POS, prefiere
-usarla por texto y confirmó que los precios son correctos.
+² En `eval_jaibo_v8` la mediana fue 7.2 s; el promedio subió por llamadas sueltas de Gemini de 24–50 s mientras se probaba la app al mismo tiempo (con el servicio estable, `eval_jaibo_v7` dio 14.3 s y `eval_jaibo_v4` 12.5 s). El único SQL fallido (JV06) ordenó los días de lunes a domingo en vez de por monto; la respuesta es correcta.
 
 **Historial de corridas** (todas en [`evaluacion/resultados/`](evaluacion/resultados/), con sus trazas en
 [`evaluacion/trazas/`](evaluacion/trazas/)):
@@ -412,8 +404,8 @@ los casos de compras y reporte de ventas y las 10 preguntas del negocio (JP01–
 
 `eval_jaibo_real_v2` corrió la suite contra la **copia real del POS** (solo lectura): 29/30 SQL, ruta 58/58,
 287/289 cifras y cero escrituras. `eval_jaibo_v6` (65 casos) se corrió con la cuota del modelo principal agotada;
-`eval_jaibo_v7` es la final, con la cuota disponible: 27/30 SQL, 26/26 decisiones, ruta 59/59, 274/274 cifras,
-14.3 s y 3.5 llamadas por pregunta.
+`eval_jaibo_v7` repitió la corrida con la cuota disponible (14.3 s). `eval_jaibo_v8` es la final (68 casos, con
+las compras por insumo y sus seguimientos): 29/30 SQL, 29/29 decisiones, ruta 62/62 y 279/279 cifras.
 
 > Con casos diseñados por el equipo, y reglas agregadas después de ver fallos, el 100 % puede estar
 > sobreajustado. Los casos de control, la corrida contra la copia real y la encuesta con el dueño (4.0/5) lo
