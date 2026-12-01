@@ -13,7 +13,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import plotly.express as px
 
-from ..utilidades import formato_numero
+from ..utilidades import formato_numero, normalizar
 
 TIPOS = ["barras", "barras_horizontales", "lineas", "pastel", "mapa_calor", "indicador", "tabla", "ninguna"]
 COLUMNAS_TIEMPO = ["fecha", "mes", "nombre_mes", "semana", "inicio_semana", "dia", "hora_del_dia", "trimestre",
@@ -136,7 +136,8 @@ def generar_figura(df: pd.DataFrame, spec: dict) -> go.Figure | None:
         dinero = es_dinero(col) or "importe" in col.lower()
         fig = go.Figure(go.Indicator(mode="number", value=valor,
                                      number={"prefix": "$" if dinero else "", "valueformat": ",.2f" if valor % 1 else ",.0f"},
-                                     title={"text": f"{titulo}<br><span style='font-size:0.8em;color:gray'>{_etiqueta(col)}</span>"}))
+                                     title={"text": titulo if normalizar(titulo) == normalizar(_etiqueta(col)) else
+                                            f"{titulo}<br><span style='font-size:0.8em;color:gray'>{_etiqueta(col)}</span>"}))
         fig.update_layout(height=260, margin=dict(l=20, r=20, t=60, b=20), font=dict(family=FUENTE, color=TINTA),
                           paper_bgcolor="rgba(0,0,0,0)")
         fig.update_traces(number_font=dict(color=PALETA[0], size=46))

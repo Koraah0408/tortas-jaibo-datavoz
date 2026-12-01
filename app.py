@@ -523,6 +523,82 @@ def mostrar_mensaje(m: dict, indice: int, ultimo: bool = False, ruta_db: str = "
                 chips(sugerencias_para(r, ruta_db), f"seguir_{indice}")
 
 
+def pestana_caja(ruta_db: str) -> None:
+    """Prototipo de caja por voz: dictar el pedido → ticket → cobrar en una caja de PRUEBA (nunca en el POS)."""
+    from datavoz import caja
+    st.markdown(estilos.titulo_tarjeta("carrito", "Caja por voz (prototipo)"), unsafe_allow_html=True)
+    st.markdown(estilos.chip("aviso", "<b>Simulación:</b> los pedidos se cobran en una caja de prueba aparte. Tu punto "
+                                      "de venta real no se toca.", demo=True), unsafe_allow_html=True)
+    carta = caja.menu(ruta_db) if ruta_db and Path(ruta_db).is_file() else {}
+    if not carta:
+        st.info("No encontré el menú en la copia de ventas.")
+        return
+    c1, c2 = st.columns([3, 1])
+    texto = c1.text_input("Pedido", placeholder="Ej.: dos mega barda, una coca y unos tacos para llevar",
+                          key=f"caja_texto_{st.session_state.get('caja_n', 0)}", label_visibility="collapsed")
+    audio = c2.audio_input("Dictar", key=f"caja_audio_{st.session_state.get('caja_n', 0)}", label_visibility="collapsed")
+    if audio is not None and st.session_state.get("caja_audio_firma") != hash(audio.getvalue()):
+        st.session_state.caja_audio_firma = hash(audio.getvalue())
+        from datavoz.herramientas.transcribir_voz import transcribir_voz
+        ruta_audio = Path(tempfile.gettempdir()) / "datavoz_caja.wav"
+        ruta_audio.write_bytes(audio.getvalue())
+        with st.spinner("Escuchando el pedido…"):
+            st.session_state.caja_dictado = transcribir_voz(ruta_audio).get("texto", "")
+    dictado = st.session_state.get("caja_dictado")
+    pedido_texto = texto or dictado or ""
+    if dictado and not texto:
+        st.caption(f":material/mic: Entendí: «{dictado}»")
+    if not pedido_texto:
+        with st.expander("Ver el menú y los precios", icon=":material/restaurant_menu:"):
+            st.dataframe(pd.DataFrame(sorted(carta.items()), columns=["Producto", "Precio"]), hide_index=True,
+                         width="stretch", height=300)
+    else:
+        pedido = caja.interpretar(pedido_texto, carta)
+        if pedido.no_entendido:
+            st.warning("No encontré en el menú: " + ", ".join(f"«{x}»" for x in pedido.no_entendido))
+        if pedido.renglones:
+            ticket = st.data_editor(pd.DataFrame(pedido.renglones).rename(columns={
+                "producto": "Producto", "cantidad": "Cantidad", "precio": "Precio", "importe": "Importe"}),
+                hide_index=True, width="stretch", key=f"caja_ticket_{hash(pedido_texto)}",
+                disabled=["Producto", "Precio", "Importe"],
+                column_config={"Cantidad": st.column_config.NumberColumn(min_value=0, max_value=50, step=1),
+                               "Precio": st.column_config.NumberColumn(format="$%.2f"),
+                               "Importe": st.column_config.NumberColumn(format="$%.2f")})
+            pedido.renglones = [{"producto": f.Producto, "cantidad": int(f.Cantidad), "precio": float(f.Precio),
+                                 "importe": round(int(f.Cantidad) * float(f.Precio), 2)}
+                                for f in ticket.itertuples() if int(f.Cantidad) > 0]
+            c1, c2, c3 = st.columns(3)
+            pedido.tipo_orden = c1.radio("Orden", ["Para Aquí", "Para Llevar"], horizontal=True,
+                                         index=1 if pedido.tipo_orden == "Para Llevar" else 0)
+            forma = c2.selectbox("Forma de pago", caja.FORMAS_DE_PAGO,
+                                 index=caja.FORMAS_DE_PAGO.index(pedido.metodo_pago) if pedido.metodo_pago else 0)
+            c3.metric("Total", f"${pedido.total:,.2f}")
+            falta = 0.0
+            if forma == "Efectivo":
+                paga = st.number_input("Paga con", min_value=0.0, step=50.0, value=float(pedido.total),
+                                       key=f"caja_paga_{st.session_state.get('caja_n', 0)}_{pedido.total}")
+                falta = round(pedido.total - paga, 2)
+                if falta > 0:
+                    st.warning(f"Faltan ${falta:,.2f} para cubrir el total.")
+                else:
+                    st.caption(f"Cambio: **${-falta:,.2f}**")
+            if st.button(f"Cobrar ${pedido.total:,.2f}", icon=":material/payments:", type="primary",
+                         disabled=not pedido.renglones or falta > 0):
+                numero = caja.cobrar(pedido, forma)
+                st.session_state.caja_dictado = None
+                st.session_state.caja_n = st.session_state.get("caja_n", 0) + 1
+                st.toast(f"Pedido {numero} cobrado (caja de prueba): ${pedido.total:,.2f}", icon=":material/check_circle:")
+                st.rerun()
+    hoy = caja.pedidos_de_hoy()
+    if hoy:
+        st.markdown(f"**Cobrados hoy en la caja de prueba:** {len(hoy)} pedido{'s' if len(hoy) != 1 else ''} · "
+                    f"${sum(h['total'] for h in hoy):,.2f}")
+        st.dataframe(pd.DataFrame(hoy).rename(columns={"pedido_no": "No.", "hora": "Hora", "pedido": "Pedido",
+                                                       "total": "Total", "pago": "Pago", "tipo": "Orden"}),
+                     hide_index=True, width="stretch",
+                     column_config={"Total": st.column_config.NumberColumn(format="$%.2f")})
+
+
 def pestana_reportes(ruta_db: str) -> None:
     """Reportes financieros diarios que el POS manda por Gmail: cifras de caja, PDF y enlace al correo."""
     import plotly.express as px
@@ -757,7 +833,8 @@ if k:  # una sola línea discreta; el detalle vive en «Mi semana»
 
 tecnico = bool(st.session_state.get("modo_tecnico"))
 nombres = [":material/forum: Preguntar", ":material/calendar_month: Mi semana", ":material/mail: Reportes",
-           f":material/dashboard: Mi tablero ({len(memoria.get('dashboard') or [])})"]
+           f":material/dashboard: Mi tablero ({len(memoria.get('dashboard') or [])})",
+           ":material/point_of_sale: Caja (prototipo)"]
 if tecnico:
     nombres += [":material/table_chart: Datos", ":material/account_tree: Trazas"]
 pestanas = st.tabs(nombres)
@@ -822,8 +899,11 @@ with pestanas[3]:
                 sesion.quitar_del_dashboard(t["id"])
                 st.rerun()
 
+with pestanas[4]:
+    pestana_caja(ruta_panel)
+
 if tecnico:
-    with pestanas[4]:
+    with pestanas[5]:
         st.markdown(estilos.titulo_tarjeta("datos", f"Origen: {datos.get('origen')}"), unsafe_allow_html=True)
         st.caption(f"Tablas disponibles: {', '.join(datos.get('tablas') or [])}")
         vista = ejecutar_select("SELECT * EXCLUDE (anio, nombre_mes, dia, num_dia_semana, semana, trimestre, "
@@ -832,7 +912,7 @@ if tecnico:
         if vista.ok:
             st.markdown("##### Últimas ventas")
             st.dataframe(vista.a_dataframe(), hide_index=True, width="stretch", height=380)
-    with pestanas[5]:
+    with pestanas[6]:
         r = st.session_state.get("ultimo")
         if not r:
             st.info("Aquí verás el recorrido de los agentes en la última pregunta.", icon=":material/account_tree:")
