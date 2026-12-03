@@ -174,24 +174,24 @@ def semana_de(ruta_db: str) -> dict:
 
 def graficas_semana(d: dict) -> list:
     import plotly.express as px
-    from datavoz.herramientas.generar_grafica import PALETA, estilizar
+    from datavoz.herramientas.generar_grafica import COMPARACION, SERIE, estilizar
     figuras = []
     if not d["por_dia"].empty:
         df = d["por_dia"].assign(dia=lambda x: x["dia_semana"].map(DIAS_CORTOS))
         fig = px.bar(df, x="dia", y="vendido", color="periodo", barmode="group",
                      category_orders={"dia": list(DIAS_CORTOS.values()), "periodo": ["Esta semana", "Semana anterior"]},
-                     color_discrete_map={"Esta semana": PALETA[0], "Semana anterior": "#D8C49A"})
+                     color_discrete_map={"Esta semana": SERIE, "Semana anterior": COMPARACION})
         figuras.append(estilizar(fig, "barras", "Ventas por día contra la semana anterior", "dia", ["vendido"], 340))
         figuras[-1].update_traces(texttemplate=None, selector=dict(name="Semana anterior"))
     if not d["canales"].empty:
-        fig = px.bar(d["canales"], y="canal", x="vendido", orientation="h", color_discrete_sequence=PALETA)
+        fig = px.bar(d["canales"], y="canal", x="vendido", orientation="h", color_discrete_sequence=[SERIE])
         figuras.append(estilizar(fig, "barras_horizontales", "Ventas por canal", "canal", ["vendido"], 340))
     if not d["productos"].empty:
-        fig = px.bar(d["productos"], y="producto", x="unidades", orientation="h", color_discrete_sequence=[PALETA[1]])
+        fig = px.bar(d["productos"], y="producto", x="unidades", orientation="h", color_discrete_sequence=[SERIE])
         figuras.append(estilizar(fig, "barras_horizontales", "Lo más vendido (piezas)", "producto", ["unidades"], 340))
     if not d["horas"].empty:
         df = d["horas"].assign(hora=lambda x: x["hora_del_dia"].map(lambda h: f"{int(h)} h"))
-        fig = px.bar(df, x="hora", y="ordenes", color_discrete_sequence=[PALETA[2]])
+        fig = px.bar(df, x="hora", y="ordenes", color_discrete_sequence=[SERIE])
         figuras.append(estilizar(fig, "barras", "Órdenes por hora del día", "hora", ["ordenes"], 340))
     return figuras
 
@@ -451,6 +451,34 @@ def tarjeta_numero(resultado: dict | None) -> str | None:
     return estilos.kpis([("dinero" if dinero else "grafica", col.replace("_", " ").capitalize(), texto, None)])
 
 
+def cantidad_legible(cantidad, unidad) -> str:
+    """Kilos y litros con 2 decimales; piezas y paquetes enteros (sin «3.0000»)."""
+    if cantidad is None or pd.isna(cantidad):
+        return "—"
+    c = float(cantidad)
+    if str(unidad or "").lower() in ("kg", "kilo", "kilos", "l", "litro", "litros"):
+        return f"{c:,.2f}"
+    return f"{c:,.0f}" if c == int(c) else f"{c:,.2f}"
+
+
+def sin_vinetas(texto: str) -> str:
+    """Quita la lista con viñetas (y su frase de entrada «…:») cuando la misma lista se muestra como tabla."""
+    lineas = (texto or "").splitlines()
+    vinetas = [i for i, l in enumerate(lineas) if re.match(r"\s*[-*•]\s+", l)]
+    if len(vinetas) < 3:
+        return texto
+    quitar = set(vinetas)
+    previa = next((i for i in range(vinetas[0] - 1, -1, -1) if lineas[i].strip()), None)
+    if previa is not None and lineas[previa].rstrip().endswith(":"):
+        quitar.add(previa)
+    return "\n".join(l for i, l in enumerate(lineas) if i not in quitar).strip()
+
+
+def alto_tabla(renglones: int) -> int:
+    """Alto para que la tabla muestre todos sus renglones sin barra de desplazamiento interna (máx. 20)."""
+    return 38 + 35 * min(renglones, 20)
+
+
 def mostrar_mensaje(m: dict, indice: int, ultimo: bool = False, ruta_db: str = "") -> None:
     with st.chat_message(m["rol"], avatar=AVATAR_USUARIO if m["rol"] == "user" else AVATAR_ASISTENTE):
         st.markdown(estilos.marca_mensaje(m["rol"]), unsafe_allow_html=True)
@@ -461,23 +489,28 @@ def mostrar_mensaje(m: dict, indice: int, ultimo: bool = False, ruta_db: str = "
             return
         r = m.get("r") or {}
         cuerpo, reco, nota = separar_recomendacion(m["texto"])
-        st.markdown(sin_latex(cuerpo))
+        res = r.get("resultado") or {}
+        es_lista = ((r.get("herramienta_negocio") or {}).get("nombre") == "lista_de_compras"
+                    and len(res.get("filas") or []) > 1)
+        st.markdown(sin_latex(sin_vinetas(cuerpo) if es_lista else cuerpo))  # la tabla de abajo trae cada renglón
         grafica = r.get("grafica") or {}
-        fig = figura_desde_json(grafica.get("figura_json"))
-        if fig is not None:
+        fig = None if es_lista else figura_desde_json(grafica.get("figura_json"))  # la tabla ya lo dice todo
+        if es_lista:
+            pass
+        elif fig is not None:
             st.plotly_chart(fig, width="stretch", key=f"graf_{indice}", config=CONFIG_GRAFICA)
         elif (grafica.get("spec") or {}).get("tipo") == "tabla" and (r.get("resultado") or {}).get("columnas"):
             res = r["resultado"]
             st.dataframe(pd.DataFrame(res["filas"], columns=res["columnas"]), hide_index=True, width="stretch")
         elif tarjeta := tarjeta_numero(r.get("resultado")):
             st.markdown(tarjeta, unsafe_allow_html=True)
-        res = r.get("resultado") or {}
-        if (r.get("herramienta_negocio") or {}).get("nombre") == "lista_de_compras" and len(res.get("filas") or []) > 1:
+        if es_lista:
             lista = pd.DataFrame(res["filas"], columns=res["columnas"])
             lista = lista[["insumo", "cantidad", "unidad", "costo_estimado"]].rename(columns={
                 "insumo": "Qué comprar", "cantidad": "Cuánto", "unidad": "Unidad", "costo_estimado": "Costo"})
+            lista["Cuánto"] = [cantidad_legible(c, u) for c, u in zip(lista["Cuánto"], lista["Unidad"])]
             st.markdown(f"**Tu lista de compras** · total ${lista['Costo'].fillna(0).sum():,.2f}")
-            st.dataframe(lista, hide_index=True, width="stretch",
+            st.dataframe(lista, hide_index=True, width="stretch", height=alto_tabla(len(lista)),
                          column_config={"Costo": st.column_config.NumberColumn(format="$%.2f")})
         for a in r.get("consultas_apoyo") or []:
             if str(a.get("proposito", "")).startswith("cuentas de") and a.get("filas"):
@@ -541,7 +574,7 @@ def pestana_caja(ruta_db: str) -> None:
     if not carta:
         st.info("No encontré el menú en la copia de ventas.")
         return
-    c1, c2 = st.columns([3, 1])
+    c1, c2 = st.columns([3, 1], vertical_alignment="bottom")
     texto = c1.text_input("Pedido", placeholder="Ej.: dos mega barda, una coca y unos tacos para llevar",
                           key=f"caja_texto_{st.session_state.get('caja_n', 0)}", label_visibility="collapsed")
     audio = c2.audio_input("Dictar", key=f"caja_audio_{st.session_state.get('caja_n', 0)}", label_visibility="collapsed")
@@ -611,7 +644,7 @@ def pestana_reportes(ruta_db: str) -> None:
     """Reportes financieros diarios que el POS manda por Gmail: cifras de caja, PDF y enlace al correo."""
     import plotly.express as px
     from datavoz.conectores import gmail_reportes
-    from datavoz.herramientas.generar_grafica import PALETA, estilizar
+    from datavoz.herramientas.generar_grafica import SERIE, estilizar
     st.markdown(estilos.titulo_tarjeta("reporte", "Tus PDF"), unsafe_allow_html=True)
     st.caption("Reportes de ventas y de conversaciones que has pedido. Pide uno nuevo en «Preguntar», "
                "por ejemplo: «Reporte de ventas del 18».")
@@ -651,7 +684,7 @@ def pestana_reportes(ruta_db: str) -> None:
         st.info("Todavía no hay reportes guardados. Conecta Gmail para traerlos.", icon=":material/mail:")
         return
     fig = px.bar(df.tail(30).assign(dia=lambda x: pd.to_datetime(x["fecha"]).dt.strftime("%d/%m")), x="dia",
-                 y="ingresos_brutos", color_discrete_sequence=[PALETA[0]])
+                 y="ingresos_brutos", color_discrete_sequence=[SERIE])
     st.plotly_chart(estilizar(fig, "barras", "Ingresos brutos por día", "dia", ["ingresos_brutos"], 320),
                     width="stretch", key="reportes_grafica", config=CONFIG_GRAFICA)
     dias = list(reversed(df["fecha"].tolist()))
@@ -735,8 +768,7 @@ with st.sidebar:
     es_demo = datos.get("origen") == jaibo.ORIGEN_DEMO
     st.markdown(estilos.seccion("datos", "Tus ventas"), unsafe_allow_html=True)
     if es_demo:
-        st.markdown(estilos.chip("aviso", "<b>Demostración</b> con ventas simuladas del menú de Jaibo. Conecta el POS "
-                                 "(docs/jaibo/CONEXION.md) para ver tus ventas reales.", demo=True),
+        st.markdown(estilos.chip("aviso", "<b>Demostración:</b> ventas simuladas del menú de Jaibo.", demo=True),
                     unsafe_allow_html=True)
     else:
         est = jaibo.estado()
@@ -806,15 +838,8 @@ if entrada is not None:
 if st.session_state.get("pendiente"):
     pregunta = st.session_state.pop("pendiente")
     por_voz = st.session_state.pop("pendiente_es_voz", False)
-if pregunta:
-    r = ejecutar(sesion.preguntar, pregunta)
-    registrar_respuesta(r, pregunta, por_voz)
-    st.rerun()  # refresca la barra lateral y el tablero con la conversación ya guardada
-elif st.session_state.get("pendiente_audio"):
-    ruta = st.session_state.pop("pendiente_audio")
-    r = ejecutar(sesion.preguntar, None, audio=ruta)
-    registrar_respuesta(r, (r.get("transcripcion") or {}).get("texto") or "(nota de voz)", True)
-    st.rerun()
+pendiente_audio = None if pregunta else st.session_state.pop("pendiente_audio", None)
+en_curso = bool(pregunta or pendiente_audio)  # se procesa dentro de «Preguntar», debajo de la conversación
 
 memoria = sesion.estado()
 datos = memoria.get("datos") or {}
@@ -848,7 +873,7 @@ if tecnico:
 pestanas = st.tabs(nombres)
 
 with pestanas[0]:
-    if not st.session_state.mensajes:
+    if not st.session_state.mensajes and not en_curso:
         st.markdown('<div class="jb-bienvenida"><h3>¿En qué te ayudo hoy?</h3><p>Toca una tarjeta, escribe tu '
                     'pregunta abajo o grábala con tu voz.</p></div>', unsafe_allow_html=True)
         for fila in (ACCIONES[:2], ACCIONES[2:]):
@@ -866,7 +891,17 @@ with pestanas[0]:
         with st.expander("Más ideas de preguntas sobre lo que ya vendiste", icon=":material/lightbulb:"):
             chips(SUGERENCIAS, "inicio", columnas=2)
     for i, m in enumerate(st.session_state.mensajes):
-        mostrar_mensaje(m, i, ultimo=i == len(st.session_state.mensajes) - 1, ruta_db=ruta_db)
+        mostrar_mensaje(m, i, ultimo=i == len(st.session_state.mensajes) - 1 and not en_curso, ruta_db=ruta_db)
+    if en_curso:
+        if pregunta:  # tu pregunta se ve de inmediato y el avance de los agentes justo debajo
+            mostrar_mensaje({"rol": "user", "texto": pregunta, "voz": por_voz}, len(st.session_state.mensajes))
+            r = ejecutar(sesion.preguntar, pregunta)
+            registrar_respuesta(r, pregunta, por_voz)
+        else:
+            mostrar_mensaje({"rol": "user", "texto": "(nota de voz)", "voz": True}, len(st.session_state.mensajes))
+            r = ejecutar(sesion.preguntar, None, audio=pendiente_audio, etiqueta="Escuchando tu nota de voz…")
+            registrar_respuesta(r, (r.get("transcripcion") or {}).get("texto") or "(nota de voz)", True)
+        st.rerun()  # refresca la barra lateral y el tablero con la conversación ya guardada
 
 with pestanas[1]:
     if k:

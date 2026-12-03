@@ -13,6 +13,8 @@ import pandas as pd
 import plotly.graph_objects as go
 import plotly.express as px
 
+from interfaz import tema
+
 from ..utilidades import formato_numero, normalizar
 
 TIPOS = ["barras", "barras_horizontales", "lineas", "pastel", "mapa_calor", "indicador", "tabla", "ninguna"]
@@ -23,14 +25,15 @@ ORDEN_MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "
                "octubre", "noviembre", "diciembre"]
 DIAS_LEGIBLES = {"lunes": "Lunes", "martes": "Martes", "miercoles": "Miércoles", "miércoles": "Miércoles",
                  "jueves": "Jueves", "viernes": "Viernes", "sabado": "Sábado", "sábado": "Sábado", "domingo": "Domingo"}
-# Paleta de Tortas Jaibo (rojo de la marca primero). Validada con el verificador de paletas: banda de luminosidad,
-# croma, separación para daltonismo (protan/deutan) entre colores vecinos y contraste >= 3:1 sobre fondo blanco.
-PALETA = ["#C8102E", "#2F6FA8", "#C08414", "#7A4FA0", "#3F8F2F", "#C2577F"]
-ESCALA_CALOR = [[0, "#FDF1E3"], [0.5, "#E8737B"], [1, "#8E0B21"]]   # un solo tono (rojo), de claro a oscuro
-FUENTE = "Poppins, Segoe UI, sans-serif"
-TINTA = "#2B2320"          # texto principal
-CUADRICULA = "#F1E6CC"     # cuadrícula discreta
-EJE = "#E2CFA0"
+# Colores y reglas de las gráficas: vienen de interfaz/tema.py (única fuente de parámetros de diseño).
+PALETA = list(tema.GRAFICA["categorias"])   # 2+ series con nombre (validada: contraste >= 3:1 y daltonismo)
+SERIE = tema.GRAFICA["serie"]               # una sola serie: siempre rojo Jaibo
+COMPARACION = tema.GRAFICA["comparacion"]   # «antes / la otra» frente al rojo
+ESCALA_CALOR = tema.GRAFICA["calor"]
+FUENTE = tema.FUENTE
+TINTA = tema.GRAFICA["texto"]
+CUADRICULA = tema.GRAFICA["cuadricula"]
+EJE = tema.GRAFICA["eje"]
 
 
 def columnas_numericas(df: pd.DataFrame) -> list[str]:
@@ -140,7 +143,7 @@ def generar_figura(df: pd.DataFrame, spec: dict) -> go.Figure | None:
                                             f"{titulo}<br><span style='font-size:0.8em;color:gray'>{_etiqueta(col)}</span>"}))
         fig.update_layout(height=260, margin=dict(l=20, r=20, t=60, b=20), font=dict(family=FUENTE, color=TINTA),
                           paper_bgcolor="rgba(0,0,0,0)")
-        fig.update_traces(number_font=dict(color=PALETA[0], size=46))
+        fig.update_traces(number_font=dict(color=SERIE, size=46))
         return fig
 
     datos, spec = preparar_datos(df, spec)
@@ -166,15 +169,24 @@ def generar_figura(df: pd.DataFrame, spec: dict) -> go.Figure | None:
         fig.update_traces(textinfo="percent+label")
     elif tipo == "lineas":
         fig = px.line(datos, x=x, y=y if len(y) > 1 else y[0], color=color, markers=True, title=titulo,
-                      color_discrete_sequence=PALETA)
+                      color_discrete_sequence=_colores(color, y))
     elif tipo == "barras_horizontales":
         fig = px.bar(datos, y=x, x=y if len(y) > 1 else y[0], color=color, orientation="h", title=titulo,
-                     color_discrete_sequence=PALETA, barmode="group")
+                     color_discrete_sequence=_colores(color, y), barmode="group")
         fig.update_layout(yaxis={"categoryorder": "total ascending"})
     else:
         fig = px.bar(datos, x=x, y=y if len(y) > 1 else y[0], color=color, title=titulo, barmode="group",
-                     color_discrete_sequence=PALETA)
+                     color_discrete_sequence=_colores(color, y))
     return estilizar(fig, tipo, titulo, x, y)
+
+
+def _colores(color: str | None, y: list[str]) -> list[str]:
+    """Una sola serie va en rojo Jaibo; dos series se comparan rojo contra arena; 3+ usan la paleta de categorías."""
+    if not color and len(y) <= 1:
+        return [SERIE]
+    if not color and len(y) == 2:
+        return [SERIE, COMPARACION]
+    return PALETA
 
 
 _PALABRAS_DINERO = ("venta", "vendido", "total", "cobr", "ingreso", "costo", "ticket", "comision", "ganancia",
@@ -187,7 +199,7 @@ def es_dinero(columna: str | None) -> bool:
 
 
 def estilizar(fig: go.Figure, tipo: str, titulo: str = "", x: str | None = None, y: list[str] | None = None,
-              alto: int = 400) -> go.Figure:
+              alto: int = tema.GRAFICA["alto"]) -> go.Figure:
     """Estilo común de Tortas Jaibo: título a la izquierda, valores sobre las barras, cuadrícula discreta."""
     y = y or []
     dinero = bool(y) and all(es_dinero(c) for c in y)
@@ -195,7 +207,7 @@ def estilizar(fig: go.Figure, tipo: str, titulo: str = "", x: str | None = None,
                       title=dict(text=f"<b>{titulo}</b>" if titulo else "", x=0, xanchor="left", y=0.97,
                                  font=dict(size=16, color=TINTA)),
                       paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", colorway=PALETA,
-                      hoverlabel=dict(font_family=FUENTE, bgcolor="#FFFFFF", bordercolor=EJE, font_color=TINTA),
+                      hoverlabel=dict(font_family=FUENTE, bgcolor=tema.COLOR["superficie"], bordercolor=EJE, font_color=TINTA),
                       legend=dict(orientation="h", yanchor="bottom", y=1.0, xanchor="left", x=0, title_text=""),
                       height=alto, margin=dict(l=8, r=16, t=84, b=8), separators=".,")
     eje_valor = dict(showgrid=True, gridcolor=CUADRICULA, zeroline=False, showline=False, ticks="",
@@ -218,15 +230,21 @@ def estilizar(fig: go.Figure, tipo: str, titulo: str = "", x: str | None = None,
                       for v in (t.x if horizontal else t.y) if v is not None and not isinstance(v, str))
         if (series > 1 or n_barras > 8) and grandes and not horizontal:  # barras angostas: «$114k» sí cabe
             etiqueta = ("$" if dinero else "") + "%{y:.3s}"
-        if n_barras <= 16:  # pocas barras: el valor se lee directo, sin adivinar con el eje
+        # cifra encima solo si cabe a tamaño legible (nunca más chica que tema.GRAFICA["tamano_cifra"]): con muchas
+        # barras, o agrupadas y angostas, el valor queda en el eje y al pasar el dedo/ratón.
+        con_cifra = n_barras <= tema.GRAFICA["max_barras_con_cifra"] and not (series > 1 and n_barras > 8 and not horizontal)
+        if con_cifra:
             fig.update_traces(texttemplate=etiqueta, textposition="outside", cliponaxis=False,
-                              textfont=dict(size=12, color=TINTA))
+                              textfont=dict(size=tema.GRAFICA["tamano_cifra"], color=TINTA))
+        if horizontal:  # cada renglón con aire: la gráfica crece con el número de barras
+            renglones = max((len(t.y) for t in fig.data if getattr(t, "type", "") == "bar"), default=0)
+            fig.update_layout(height=max(alto, 120 + renglones * series * tema.GRAFICA["alto_por_barra"]))
         fig.update_layout(bargap=0.32, bargroupgap=0.08)
         fig.update_xaxes(tickangle=0)
         # espacio para que el valor escrito afuera de la barra más larga no se corte
         valores = [float(v) for t in fig.data if getattr(t, "type", "") == "bar"
                    for v in (t.x if horizontal else t.y) if v is not None and not isinstance(v, str)]
-        if valores and n_barras <= 16:
+        if valores and con_cifra:
             alto_max, bajo_min = max(max(valores), 0), min(min(valores), 0)
             rango = [bajo_min * 1.2, alto_max * 1.2 if alto_max else 1]
             (fig.update_xaxes if horizontal else fig.update_yaxes)(range=rango)
@@ -237,7 +255,7 @@ def estilizar(fig: go.Figure, tipo: str, titulo: str = "", x: str | None = None,
                           + "<extra>%{fullData.name}</extra>")
     elif tipo == "pastel":
         fig.update_traces(textinfo="percent+label", texttemplate="%{label}<br>%{percent:.1%}",
-                          marker=dict(line=dict(color="#FFFFFF", width=2)),
+                          marker=dict(line=dict(color=tema.COLOR["superficie"], width=2)),
                           hovertemplate="%{label}: " + formato.replace("VAL", "value") + " (%{percent})<extra></extra>")
         fig.update_layout(showlegend=False)
     elif tipo == "mapa_calor":

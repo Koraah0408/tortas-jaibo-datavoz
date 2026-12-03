@@ -147,6 +147,14 @@ Cada decisión queda en la traza del turno, y la evaluación mide la **ruta corr
 Las instrucciones de sistema de cada agente y todas sus versiones descartadas, con el motivo y la evidencia de cada
 cambio, están en [`docs/PROMPTS.md`](docs/PROMPTS.md) (se genera con `python docs/generar_prompts.py`).
 
+### Diseño
+
+Colores, tipografía, espacios y reglas de gráficas salen de un solo archivo,
+[`interfaz/tema.py`](interfaz/tema.py). Las reglas para seguir construyendo la interfaz están en
+[`docs/DISENO.md`](docs/DISENO.md) y la auditoría que las originó (12 hallazgos, con capturas de antes y después)
+en [`docs/AUDITORIA_DISENO.md`](docs/AUDITORIA_DISENO.md). `tests/test_tema.py` revisa el contraste y que no haya
+colores sueltos.
+
 ## 4. Datos
 
 * **Sintéticos**, generados con NumPy + Faker (`scripts/generar_datos.py`, semilla fija): año 2025, **15,837
