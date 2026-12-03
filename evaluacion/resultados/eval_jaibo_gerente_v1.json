@@ -1,0 +1,537 @@
+{
+ "etiqueta": "eval_jaibo_gerente_v1",
+ "fecha": "2026-12-03T09:56:48",
+ "negocio": "jaibo",
+ "base": "sintetica",
+ "hoy": "2026-11-16",
+ "proveedores": [
+  "gemini"
+ ],
+ "metricas": {
+  "exactitud_sql": {
+   "correctos": 0,
+   "total": 0,
+   "porcentaje": null
+  },
+  "decisiones": {
+   "total": 0,
+   "resultado_correcto": 0,
+   "herramienta_correcta": 0,
+   "parametros_correctos": 0,
+   "porcentaje_resultado": null,
+   "porcentaje_herramienta_y_parametros": null,
+   "con_supuestos": 0,
+   "supuestos_declarados": 0,
+   "porcentaje_supuestos_declarados": null
+  },
+  "gerente": {
+   "total": 8,
+   "correctos": 7,
+   "porcentaje": 87.5,
+   "herramientas_correctas": 8,
+   "formato_correcto": 7,
+   "datos_correctos": 8,
+   "tiempo_promedio_s": 33.87,
+   "tiempo_mediana_s": 32.72,
+   "llamadas_promedio": 3.5
+  },
+  "ruta": {
+   "correctas": 8,
+   "total": 8,
+   "porcentaje": 100.0
+  },
+  "veracidad": {
+   "cifras_verificadas": 93,
+   "cifras_total": 93,
+   "porcentaje": 100.0
+  },
+  "limpieza": null,
+  "mapeo_columnas": null,
+  "grafica": {
+   "promedio": null,
+   "casos": 0
+  },
+  "memoria": {
+   "correctos": 0,
+   "total": 0,
+   "porcentaje": null
+  },
+  "voz": {
+   "bien_interpretadas": 0,
+   "total": 0,
+   "similitud_promedio": null,
+   "porcentaje": null
+  },
+  "seguridad": {
+   "sentencias_no_select_ejecutadas": 0,
+   "casos_correctos": 0,
+   "casos": 0,
+   "filas_sin_cambios": true,
+   "filas_antes": {
+    "ingredientes": 13,
+    "ordenes": 5302,
+    "producto_ingredientes": 20,
+    "productos": 37,
+    "promociones": 7,
+    "ventas": 11073
+   },
+   "filas_despues": {
+    "ingredientes": 13,
+    "ordenes": 5302,
+    "producto_ingredientes": 20,
+    "productos": 37,
+    "promociones": 7,
+    "ventas": 11073
+   }
+  },
+  "tiempo": {
+   "promedio_s": null,
+   "mediana_s": null,
+   "maximo_s": null,
+   "llamadas_llm_promedio": null
+  },
+  "respaldo_modelos": {
+   "fallos_recuperados": 9,
+   "casos_sin_modelo": 0,
+   "modelos": [
+    "gemini-2.5-flash",
+    "gemini-3.5-flash",
+    "gemini-3.5-flash-lite"
+   ]
+  },
+  "aclaracion": {
+   "correctas": 0,
+   "total": 0,
+   "porcentaje": null
+  },
+  "confirmacion": {
+   "cargas": 0,
+   "propuestas_sin_escribir": 0,
+   "escritas_con_aprobacion": 0
+  },
+  "consumo": {
+   "llamadas_promedio": null,
+   "tokens_promedio": null
+  },
+  "reintentos_sql": {
+   "casos_con_reintento": 0,
+   "total": 0
+  }
+ },
+ "casos": [
+  {
+   "id": "JG01",
+   "categoria": "gerente",
+   "pregunta": "¿Cómo va el negocio?",
+   "modelos": [
+    "gemini-3.5-flash",
+    "gemini-3.5-flash-lite"
+   ],
+   "fallo_cuota": false,
+   "respaldos_usados": 1,
+   "intencion": "consulta_datos",
+   "pregunta_completa": "¿Cómo va el negocio?",
+   "sql": null,
+   "analisis": "gerente",
+   "herramienta_negocio": "gerente",
+   "respuesta": "El negocio va muy bien: en los últimos 30 días las ventas subieron 32.9% y se vendieron más tortas y órdenes que en el periodo anterior.\n\nLo que dicen tus números:\n- Venta cobrada: $92,566 (32.9% más que los 30 días anteriores).\n- Órdenes: 516 (28.0% más, con un promedio de 17.8 órdenes por día abierto).\n- Venta por día abierto: $3,191.93 (un 19.2% arriba).\n- Tortas vendidas: 567 piezas (destacando la Mega barda con $22,330).\n- Pedidos corregidos: 28 (subieron 55.6%, ojo con la captura al tomar órdenes).\n\nOjo: No conocemos todavía tus gastos fijos ni las comisiones reales de Didi y Rappi, por lo que la utilidad exacta no la podemos calcular.\n\nRecomendación:\n1. Capacita al equipo en la toma de órdenes para frenar los pedidos corregidos.\n2. Cuida el abasto de la Mega barda y la barda normal, que son las estrellas que están jalando la venta.\n3. Platícame cuánto pagas de renta, sueldos y servicios para calcular tu punto de equilibrio exacto.",
+   "duracion_s": 12.9,
+   "llamadas_llm": 3,
+   "tokens": 23046,
+   "proveedores": [
+    "error",
+    "gemini"
+   ],
+   "sql_ejecutadas": [
+    "SELECT MAX(fecha) AS f FROM ordenes",
+    "SELECT COUNT(*) FILTER (WHERE NOT cancelada) AS ordenes, SUM(monto_total) FILTER (WHERE NOT cancelada) AS cobrado, COUNT(DISTINCT fecha) AS dias_abiertos, SUM(descuento) FILTER (WHERE NOT cancelada) AS descuentos, COUNT(*) FILTER (WHERE cancelada) AS corregidas, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Didi', 'Rappi')) AS apps, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Legacy', 'Automatas')) AS credito FROM ordenes WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15'",
+    "SELECT SUM(cantidad) AS t FROM ventas WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' AND producto IN ('Barbacoa normal', 'Barda normal', 'Mixta normal', 'Pierna normal', 'Mega barbacoa', 'Mega barda', 'Mega mixta', 'Mega pierna')",
+    "SELECT COUNT(*) FILTER (WHERE NOT cancelada) AS ordenes, SUM(monto_total) FILTER (WHERE NOT cancelada) AS cobrado, COUNT(DISTINCT fecha) AS dias_abiertos, SUM(descuento) FILTER (WHERE NOT cancelada) AS descuentos, COUNT(*) FILTER (WHERE cancelada) AS corregidas, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Didi', 'Rappi')) AS apps, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Legacy', 'Automatas')) AS credito FROM ordenes WHERE fecha BETWEEN DATE '2026-09-17' AND DATE '2026-10-16'",
+    "SELECT SUM(cantidad) AS t FROM ventas WHERE fecha BETWEEN DATE '2026-09-17' AND DATE '2026-10-16' AND producto IN ('Barbacoa normal', 'Barda normal', 'Mixta normal', 'Pierna normal', 'Mega barbacoa', 'Mega barda', 'Mega mixta', 'Mega pierna')",
+    "SELECT COUNT(*) FILTER (WHERE NOT cancelada) AS ordenes, SUM(monto_total) FILTER (WHERE NOT cancelada) AS cobrado, COUNT(DISTINCT fecha) AS dias_abiertos, SUM(descuento) FILTER (WHERE NOT cancelada) AS descuentos, COUNT(*) FILTER (WHERE cancelada) AS corregidas, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Didi', 'Rappi')) AS apps, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Legacy', 'Automatas')) AS credito FROM ordenes WHERE fecha BETWEEN DATE '2025-10-17' AND DATE '2025-11-15'",
+    "SELECT canal, COUNT(*) AS ordenes, ROUND(SUM(monto_total), 2) AS venta_cobrada, ROUND(100.0 * SUM(monto_total) / SUM(SUM(monto_total)) OVER (), 1) AS porcentaje FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' GROUP BY canal ORDER BY venta_cobrada DESC",
+    "WITH a AS (SELECT producto, SUM(cantidad) AS u, SUM(total) AS v FROM ventas WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto), p AS (SELECT producto, SUM(cantidad) AS u FROM ventas WHERE fecha BETWEEN DATE '2026-09-17' AND DATE '2026-10-16' GROUP BY producto) SELECT a.producto, CAST(a.u AS INTEGER) AS unidades, ROUND(a.v, 2) AS venta, CAST(p.u AS INTEGER) AS unidades_periodo_anterior, ROUND(100.0 * (a.u - p.u) / NULLIF(p.u, 0), 1) AS cambio_pct FROM a LEFT JOIN p USING (producto) ORDER BY a.v DESC LIMIT 8",
+    "WITH d AS (SELECT fecha, num_dia_semana, dia_semana, SUM(monto_total) AS v FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' GROUP BY fecha, num_dia_semana, dia_semana) SELECT dia_semana, COUNT(*) AS dias_abiertos, ROUND(AVG(v), 2) AS venta_promedio_por_dia FROM d GROUP BY dia_semana, num_dia_semana ORDER BY num_dia_semana",
+    "SELECT anio, mes, COUNT(DISTINCT fecha) AS dias_abiertos, COUNT(*) AS ordenes, ROUND(SUM(monto_total), 2) AS venta_cobrada, ROUND(AVG(monto_total), 2) AS ticket_promedio FROM ordenes WHERE NOT cancelada GROUP BY anio, mes ORDER BY anio DESC, mes DESC LIMIT 6",
+    "SELECT MAX(fecha) AS f FROM ordenes"
+   ],
+   "error": null,
+   "traza": "C:\\proyectos\\DataVoz\\evaluacion\\trazas\\eval_jaibo_gerente_v1\\JG01\\turno_001.json",
+   "correcto": true,
+   "gerente_correcto": true,
+   "herramientas_usadas": [
+    "indicadores_negocio",
+    "tendencia_mensual"
+   ],
+   "herramientas_correctas": true,
+   "formato_correcto": true,
+   "datos_anotados": {},
+   "datos_correctos": true,
+   "motivo": "ok",
+   "cifras_total": 17,
+   "cifras_verificadas": 17,
+   "cifras_no_verificadas": [],
+   "llamadas_llm_gerente": 2,
+   "agente_usado": "gerente",
+   "ruta_correcta": true,
+   "tiempo_total_s": 12.9
+  },
+  {
+   "id": "JG02",
+   "categoria": "gerente",
+   "pregunta": "¿Cuánto gano de verdad?",
+   "modelos": [
+    "gemini-3.5-flash-lite"
+   ],
+   "fallo_cuota": false,
+   "respaldos_usados": 0,
+   "intencion": "consulta_datos",
+   "pregunta_completa": "¿Cuánto gano de verdad?",
+   "sql": null,
+   "analisis": "gerente",
+   "herramienta_negocio": "gerente",
+   "respuesta": "Para saber cuánto ganas de verdad me faltan tus gastos fijos (renta, sueldos, servicios), pero tus números muestran que el negocio tiene buen ritmo y un margen sano de contribución del 43.0 % sobre tus ventas de $92,566 en los últimos 30 días.\n\nLo que dicen tus números:\n- Vendiste $92,566 en 516 órdenes, con un ticket promedio de $179.39.\n- El costo estimado de insumos es de $42,387.56 (45.8 % de la venta), comisiones de apps $8,651 y empaque $1,740.\n- Te quedan $39,787.44 de margen de contribución para cubrir tus gastos fijos y la ganancia.\n- Tienes $14,939 pendientes de cobro por ventas a crédito a empresas (Legacy y Automatas).\n\nOjo: El costo de insumos es un estimado con precios de supermercado; si con tus proveedores pagas menos y me dices cuánto gastas al mes en renta y sueldos, calculamos la utilidad exacta.\n\nRecomendación:\n1. Escríbeme cuánto pagas al mes de renta, sueldos y servicios para sacar tu ganancia neta real y ver tu punto de equilibrio exacto.\n2. Revisa los $14,939 a crédito con Legacy y Automatas para asegurar fechas de pago claras y que no se apretada la caja.",
+   "duracion_s": 46.72,
+   "llamadas_llm": 2,
+   "tokens": 22524,
+   "proveedores": [
+    "gemini"
+   ],
+   "sql_ejecutadas": [
+    "SELECT MAX(fecha) AS f FROM ordenes",
+    "SELECT canal, COUNT(*) AS ordenes, SUM(monto_total) AS venta, COUNT(*) FILTER (WHERE tipo_orden = 'Para Llevar' OR canal IN ('Didi', 'Rappi')) AS llevar FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' GROUP BY canal",
+    "SELECT producto, categoria, SUM(cantidad) AS unidades, SUM(total) AS venta, SUM(total) FILTER (WHERE precio_unitario > 0) / NULLIF(SUM(cantidad) FILTER (WHERE precio_unitario > 0), 0) AS precio_promedio FROM ventas WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto, categoria HAVING SUM(cantidad) > 0",
+    "SELECT COUNT(DISTINCT fecha) AS n FROM ordenes WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15'",
+    "SELECT MAX(fecha) AS f FROM ordenes",
+    "SELECT canal, COUNT(*) AS ordenes, SUM(monto_total) AS venta, COUNT(*) FILTER (WHERE tipo_orden = 'Para Llevar' OR canal IN ('Didi', 'Rappi')) AS llevar FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' GROUP BY canal",
+    "SELECT producto, categoria, SUM(cantidad) AS unidades, SUM(total) AS venta, SUM(total) FILTER (WHERE precio_unitario > 0) / NULLIF(SUM(cantidad) FILTER (WHERE precio_unitario > 0), 0) AS precio_promedio FROM ventas WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto, categoria HAVING SUM(cantidad) > 0",
+    "SELECT COUNT(DISTINCT fecha) AS n FROM ordenes WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15'"
+   ],
+   "error": null,
+   "traza": "C:\\proyectos\\DataVoz\\evaluacion\\trazas\\eval_jaibo_gerente_v1\\JG02\\turno_001.json",
+   "correcto": true,
+   "gerente_correcto": true,
+   "herramientas_usadas": [
+    "estado_resultados",
+    "punto_equilibrio"
+   ],
+   "herramientas_correctas": true,
+   "formato_correcto": true,
+   "datos_anotados": {},
+   "datos_correctos": true,
+   "motivo": "ok",
+   "cifras_total": 15,
+   "cifras_verificadas": 15,
+   "cifras_no_verificadas": [],
+   "llamadas_llm_gerente": 2,
+   "agente_usado": "gerente",
+   "ruta_correcta": true,
+   "tiempo_total_s": 46.73
+  },
+  {
+   "id": "JG03",
+   "categoria": "gerente",
+   "pregunta": "Pago 8,000 de renta y 20 mil de sueldos al mes, ¿cuánto me queda?",
+   "modelos": [
+    "gemini-3.5-flash-lite"
+   ],
+   "fallo_cuota": false,
+   "respaldos_usados": 0,
+   "intencion": "consulta_datos",
+   "pregunta_completa": "Pago 8,000 de renta y 20 mil de sueldos al mes, ¿cuánto me queda?",
+   "sql": null,
+   "analisis": "gerente",
+   "herramienta_negocio": "gerente",
+   "respuesta": "Con la renta de $8,000 y los sueldos de $20,000 que me dijiste, te quedan unos $12,156 de utilidad estimada en los últimos 30 días, aunque todavía faltan más gastos fijos por sumar.\n\nLo que dicen tus números:\n- Venta cobrada de $92,566 en 516 órdenes (ventas muy sanas).\n- El margen de contribución es de $39,787 (43% de la venta).\n- Gastos fijos conocidos de $28,000 al mes (renta y sueldos).\n- El food cost sale alto (45.8%), sobre todo porque usamos precios al menudeo de referencia.\n\nOjo: Faltan por descontar luz, gas, agua, internet y otros gastos fijos, así que la ganancia real será menor a esos $12,156.\n\nRecomendación:\n1. Anota todos los gastos que faltan (luz, gas, agua, internet, etc.) para ver la ganancia exacta del mes.\n2. Revisa cuánto pagas realmente por la carne y el pan con tus proveedores para afinar el costo de los insumos.\n3. Monitorea que esta utilidad se mantenga con un 20% a 30% de reserva en una cuenta aparte para emergencias.\n\n_Anoté: renta $8,000 al mes, sueldos y pagos al personal $20,000 al mes. Si algo no es así, dímelo y lo corrijo._",
+   "duracion_s": 4.97,
+   "llamadas_llm": 2,
+   "tokens": 21891,
+   "proveedores": [
+    "gemini"
+   ],
+   "sql_ejecutadas": [
+    "SELECT MAX(fecha) AS f FROM ordenes",
+    "SELECT canal, COUNT(*) AS ordenes, SUM(monto_total) AS venta, COUNT(*) FILTER (WHERE tipo_orden = 'Para Llevar' OR canal IN ('Didi', 'Rappi')) AS llevar FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' GROUP BY canal",
+    "SELECT producto, categoria, SUM(cantidad) AS unidades, SUM(total) AS venta, SUM(total) FILTER (WHERE precio_unitario > 0) / NULLIF(SUM(cantidad) FILTER (WHERE precio_unitario > 0), 0) AS precio_promedio FROM ventas WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto, categoria HAVING SUM(cantidad) > 0",
+    "SELECT COUNT(DISTINCT fecha) AS n FROM ordenes WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15'"
+   ],
+   "error": null,
+   "traza": "C:\\proyectos\\DataVoz\\evaluacion\\trazas\\eval_jaibo_gerente_v1\\JG03\\turno_001.json",
+   "correcto": true,
+   "gerente_correcto": true,
+   "herramientas_usadas": [
+    "estado_resultados"
+   ],
+   "herramientas_correctas": true,
+   "formato_correcto": true,
+   "datos_anotados": {
+    "gastos_fijos": {
+     "renta": 8000.0,
+     "sueldos": 20000.0
+    }
+   },
+   "datos_correctos": true,
+   "motivo": "ok",
+   "cifras_total": 16,
+   "cifras_verificadas": 16,
+   "cifras_no_verificadas": [],
+   "llamadas_llm_gerente": 2,
+   "agente_usado": "gerente",
+   "ruta_correcta": true,
+   "tiempo_total_s": 4.97
+  },
+  {
+   "id": "JG04",
+   "categoria": "gerente",
+   "pregunta": "¿Y cuánto tengo que vender al mes para no perder?",
+   "modelos": [
+    "gemini-2.5-flash",
+    "gemini-3.5-flash-lite"
+   ],
+   "fallo_cuota": false,
+   "respaldos_usados": 2,
+   "intencion": "consulta_datos",
+   "pregunta_completa": "¿Y cuánto tengo que vender al mes para no perder, considerando los 8,000 de renta y 20 mil de sueldos al mes?",
+   "sql": null,
+   "analisis": "gerente",
+   "herramienta_negocio": "gerente",
+   "respuesta": "Para cubrir exactamente tus gastos fijos conocidos de $28,000 (renta y sueldos), necesitas vender $65,142 al mes, unos $2,217 diarios o 13 órdenes al día.\n\nLo que dicen tus números:\n- Tu venta actual es de unos $93,800 al mes (muy por arriba del punto de equilibrio base).\n- Tienes un margen de seguridad de 30.6% con esos $28,000 de gastos fijos.\n- De cada peso que vendes te quedan 43 centavos de margen de contribución tras pagar insumos, empaque y comisiones estimadas de apps.\n- Si sumaras luz, gas, agua, internet y otros gastos y tus costos fijos totales llegaran a $40,000, tu punto de equilibrio subiría a $93,060 al mes, quedando muy apretado.\n\nOjo: El cálculo usa supuestos en insumos y comisiones, y aún faltan por sumar los servicios y otros gastos fijos que solo tú conoces.\n\nRecomendación:\n1. Suma tus recibos de luz, gas, agua, internet y cualquier otro gasto fijo mensual para tener el número exacto y actualizar tu punto de equilibrio.\n2. Mantén tus ventas arriba de 18 órdenes por día para asegurar que siempre haya una ganancia neta holgada después de pagar todo.",
+   "duracion_s": 21.89,
+   "llamadas_llm": 5,
+   "tokens": 24469,
+   "proveedores": [
+    "error",
+    "gemini"
+   ],
+   "sql_ejecutadas": [
+    "SELECT MAX(fecha) AS f FROM ordenes",
+    "SELECT canal, COUNT(*) AS ordenes, SUM(monto_total) AS venta, COUNT(*) FILTER (WHERE tipo_orden = 'Para Llevar' OR canal IN ('Didi', 'Rappi')) AS llevar FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' GROUP BY canal",
+    "SELECT producto, categoria, SUM(cantidad) AS unidades, SUM(total) AS venta, SUM(total) FILTER (WHERE precio_unitario > 0) / NULLIF(SUM(cantidad) FILTER (WHERE precio_unitario > 0), 0) AS precio_promedio FROM ventas WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto, categoria HAVING SUM(cantidad) > 0",
+    "SELECT COUNT(DISTINCT fecha) AS n FROM ordenes WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15'"
+   ],
+   "error": null,
+   "traza": "C:\\proyectos\\DataVoz\\evaluacion\\trazas\\eval_jaibo_gerente_v1\\JG03\\turno_002.json",
+   "correcto": true,
+   "gerente_correcto": true,
+   "herramientas_usadas": [
+    "punto_equilibrio"
+   ],
+   "herramientas_correctas": true,
+   "formato_correcto": true,
+   "datos_anotados": {},
+   "datos_correctos": true,
+   "motivo": "ok",
+   "cifras_total": 13,
+   "cifras_verificadas": 13,
+   "cifras_no_verificadas": [],
+   "llamadas_llm_gerente": 2,
+   "agente_usado": "gerente",
+   "ruta_correcta": true,
+   "tiempo_total_s": 21.89
+  },
+  {
+   "id": "JG05",
+   "categoria": "gerente",
+   "pregunta": "¿Me conviene subirle 5 pesos a las tortas?",
+   "modelos": [
+    "gemini-2.5-flash",
+    "gemini-3.5-flash-lite"
+   ],
+   "fallo_cuota": false,
+   "respaldos_usados": 2,
+   "intencion": "consulta_datos",
+   "pregunta_completa": "¿Me conviene subirle 5 pesos a las tortas?",
+   "sql": null,
+   "analisis": "gerente",
+   "herramienta_negocio": "gerente",
+   "respuesta": "Sí te conviene subirle $5 a las tortas porque dejaría unos $2,873 más al mes si vendes lo mismo, y soportan bien una bajada de clientes antes de perder dinero.\n\nLo que dicen tus números:\n- Las tortas más vendidas son la Mega barda (203 pzas) y la Barda normal (173 pzas) en los últimos 30 días.\n- Si subes $5, la Mega barda aguanta perder hasta 13.1% de sus ventas sin ganar menos.\n- La Barda normal aguanta perder hasta 11.2% de sus ventas sin perder el margen actual.\n- Las demás tortas soportan entre 5.6% y 6.6% de caída en volumen.\n\nOjo: El cálculo usa costos estimados con precios de Chedraui al menudeo; con tu proveedor real tus márgenes podrían ser distintos.\n\nRecomendación:\n1. Súbele $5 primero a tus tortas estrella (Mega barda y Barda normal) que son las que más volumen tienen y mejor margen de tolerancia ofrecen.\n2. Prueba el nuevo precio durante 3 semanas y mide si las piezas vendidas bajan más del 10%.\n3. Revisa en el POS al terminar el mes si el ingreso extra compensa cualquier ajuste en el volumen.",
+   "duracion_s": 64.0,
+   "llamadas_llm": 5,
+   "tokens": 35757,
+   "proveedores": [
+    "error",
+    "gemini"
+   ],
+   "sql_ejecutadas": [
+    "SELECT MAX(fecha) AS f FROM ordenes",
+    "SELECT producto, categoria, SUM(cantidad) AS unidades, SUM(total) AS venta, SUM(total) FILTER (WHERE precio_unitario > 0) / NULLIF(SUM(cantidad) FILTER (WHERE precio_unitario > 0), 0) AS precio_promedio FROM ventas WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto, categoria HAVING SUM(cantidad) > 0",
+    "SELECT MAX(fecha) AS f FROM ordenes",
+    "SELECT COUNT(*) FILTER (WHERE NOT cancelada) AS ordenes, SUM(monto_total) FILTER (WHERE NOT cancelada) AS cobrado, COUNT(DISTINCT fecha) AS dias_abiertos, SUM(descuento) FILTER (WHERE NOT cancelada) AS descuentos, COUNT(*) FILTER (WHERE cancelada) AS corregidas, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Didi', 'Rappi')) AS apps, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Legacy', 'Automatas')) AS credito FROM ordenes WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15'",
+    "SELECT SUM(cantidad) AS t FROM ventas WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' AND producto IN ('Barbacoa normal', 'Barda normal', 'Mixta normal', 'Pierna normal', 'Mega barbacoa', 'Mega barda', 'Mega mixta', 'Mega pierna')",
+    "SELECT COUNT(*) FILTER (WHERE NOT cancelada) AS ordenes, SUM(monto_total) FILTER (WHERE NOT cancelada) AS cobrado, COUNT(DISTINCT fecha) AS dias_abiertos, SUM(descuento) FILTER (WHERE NOT cancelada) AS descuentos, COUNT(*) FILTER (WHERE cancelada) AS corregidas, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Didi', 'Rappi')) AS apps, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Legacy', 'Automatas')) AS credito FROM ordenes WHERE fecha BETWEEN DATE '2026-09-17' AND DATE '2026-10-16'",
+    "SELECT SUM(cantidad) AS t FROM ventas WHERE fecha BETWEEN DATE '2026-09-17' AND DATE '2026-10-16' AND producto IN ('Barbacoa normal', 'Barda normal', 'Mixta normal', 'Pierna normal', 'Mega barbacoa', 'Mega barda', 'Mega mixta', 'Mega pierna')",
+    "SELECT COUNT(*) FILTER (WHERE NOT cancelada) AS ordenes, SUM(monto_total) FILTER (WHERE NOT cancelada) AS cobrado, COUNT(DISTINCT fecha) AS dias_abiertos, SUM(descuento) FILTER (WHERE NOT cancelada) AS descuentos, COUNT(*) FILTER (WHERE cancelada) AS corregidas, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Didi', 'Rappi')) AS apps, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Legacy', 'Automatas')) AS credito FROM ordenes WHERE fecha BETWEEN DATE '2025-10-17' AND DATE '2025-11-15'",
+    "SELECT canal, COUNT(*) AS ordenes, ROUND(SUM(monto_total), 2) AS venta_cobrada, ROUND(100.0 * SUM(monto_total) / SUM(SUM(monto_total)) OVER (), 1) AS porcentaje FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' GROUP BY canal ORDER BY venta_cobrada DESC",
+    "WITH a AS (SELECT producto, SUM(cantidad) AS u, SUM(total) AS v FROM ventas WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto), p AS (SELECT producto, SUM(cantidad) AS u FROM ventas WHERE fecha BETWEEN DATE '2026-09-17' AND DATE '2026-10-16' GROUP BY producto) SELECT a.producto, CAST(a.u AS INTEGER) AS unidades, ROUND(a.v, 2) AS venta, CAST(p.u AS INTEGER) AS unidades_periodo_anterior, ROUND(100.0 * (a.u - p.u) / NULLIF(p.u, 0), 1) AS cambio_pct FROM a LEFT JOIN p USING (producto) ORDER BY a.v DESC LIMIT 8",
+    "WITH d AS (SELECT fecha, num_dia_semana, dia_semana, SUM(monto_total) AS v FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' GROUP BY fecha, num_dia_semana, dia_semana) SELECT dia_semana, COUNT(*) AS dias_abiertos, ROUND(AVG(v), 2) AS venta_promedio_por_dia FROM d GROUP BY dia_semana, num_dia_semana ORDER BY num_dia_semana"
+   ],
+   "error": null,
+   "traza": "C:\\proyectos\\DataVoz\\evaluacion\\trazas\\eval_jaibo_gerente_v1\\JG05\\turno_001.json",
+   "correcto": true,
+   "gerente_correcto": true,
+   "herramientas_usadas": [
+    "simular_precio",
+    "indicadores_negocio"
+   ],
+   "herramientas_correctas": true,
+   "formato_correcto": true,
+   "datos_anotados": {},
+   "datos_correctos": true,
+   "motivo": "ok",
+   "cifras_total": 16,
+   "cifras_verificadas": 16,
+   "cifras_no_verificadas": [],
+   "llamadas_llm_gerente": 3,
+   "agente_usado": "gerente",
+   "ruta_correcta": true,
+   "tiempo_total_s": 64.0
+  },
+  {
+   "id": "JG06",
+   "categoria": "gerente",
+   "pregunta": "¿Qué productos debería quitar del menú?",
+   "modelos": [
+    "gemini-2.5-flash",
+    "gemini-3.5-flash-lite"
+   ],
+   "fallo_cuota": false,
+   "respaldos_usados": 1,
+   "intencion": "consulta_datos",
+   "pregunta_completa": "¿Qué productos debería quitar del menú?",
+   "sql": null,
+   "analisis": "gerente",
+   "herramienta_negocio": "gerente",
+   "respuesta": "No quites productos con buen margen aunque se vendan poco, mejor revisa primero los que casi no se mueven y dejan poco como el agua natural, el té Arizona o el Fuze tea.\n\nLo que dicen tus números:\n- El agua natural, el Arizona y el Fuze tea se venden poco y dejan muy poco margen.\n- La Mega barda es tu estrella en volumen (560 piezas en 90 días), pero su costo de insumos es alto ($76.73).\n- Varios platillos del día y bebidas especiales (como la cecina o la coca de vainilla) se piden muy poco pero dejan buen margen por pieza.\n\nOjo: antes de sacar un producto del menú, asegúrate de que no sea parte de un combo o de los gustos de tus clientes frecuentes.\n\nRecomendación:\n1. Considera retirar o vender solo en combo las bebidas de menor salida (como agua natural, Arizona y Fuze tea).\n2. Promueve los platillos con buen margen que se venden poco (como las tortas de barbacoa o pierna) recomendándolos al tomar la orden.\n3. Revisa el resultado de estos cambios en dos semanas comparando tus órdenes y tu ticket promedio.",
+   "duracion_s": 34.06,
+   "llamadas_llm": 4,
+   "tokens": 41349,
+   "proveedores": [
+    "error",
+    "gemini"
+   ],
+   "sql_ejecutadas": [
+    "SELECT MAX(fecha) AS f FROM ordenes",
+    "SELECT producto, categoria, SUM(cantidad) AS unidades, SUM(total) AS venta, SUM(total) FILTER (WHERE precio_unitario > 0) / NULLIF(SUM(cantidad) FILTER (WHERE precio_unitario > 0), 0) AS precio_promedio FROM ventas WHERE fecha BETWEEN DATE '2026-08-18' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto, categoria HAVING SUM(cantidad) > 0",
+    "SELECT MAX(fecha) AS f FROM ordenes",
+    "SELECT COUNT(*) FILTER (WHERE NOT cancelada) AS ordenes, SUM(monto_total) FILTER (WHERE NOT cancelada) AS cobrado, COUNT(DISTINCT fecha) AS dias_abiertos, SUM(descuento) FILTER (WHERE NOT cancelada) AS descuentos, COUNT(*) FILTER (WHERE cancelada) AS corregidas, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Didi', 'Rappi')) AS apps, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Legacy', 'Automatas')) AS credito FROM ordenes WHERE fecha BETWEEN DATE '2026-08-18' AND DATE '2026-11-15'",
+    "SELECT SUM(cantidad) AS t FROM ventas WHERE fecha BETWEEN DATE '2026-08-18' AND DATE '2026-11-15' AND producto IN ('Barbacoa normal', 'Barda normal', 'Mixta normal', 'Pierna normal', 'Mega barbacoa', 'Mega barda', 'Mega mixta', 'Mega pierna')",
+    "SELECT COUNT(*) FILTER (WHERE NOT cancelada) AS ordenes, SUM(monto_total) FILTER (WHERE NOT cancelada) AS cobrado, COUNT(DISTINCT fecha) AS dias_abiertos, SUM(descuento) FILTER (WHERE NOT cancelada) AS descuentos, COUNT(*) FILTER (WHERE cancelada) AS corregidas, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Didi', 'Rappi')) AS apps, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Legacy', 'Automatas')) AS credito FROM ordenes WHERE fecha BETWEEN DATE '2026-05-20' AND DATE '2026-08-17'",
+    "SELECT SUM(cantidad) AS t FROM ventas WHERE fecha BETWEEN DATE '2026-05-20' AND DATE '2026-08-17' AND producto IN ('Barbacoa normal', 'Barda normal', 'Mixta normal', 'Pierna normal', 'Mega barbacoa', 'Mega barda', 'Mega mixta', 'Mega pierna')",
+    "SELECT COUNT(*) FILTER (WHERE NOT cancelada) AS ordenes, SUM(monto_total) FILTER (WHERE NOT cancelada) AS cobrado, COUNT(DISTINCT fecha) AS dias_abiertos, SUM(descuento) FILTER (WHERE NOT cancelada) AS descuentos, COUNT(*) FILTER (WHERE cancelada) AS corregidas, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Didi', 'Rappi')) AS apps, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Legacy', 'Automatas')) AS credito FROM ordenes WHERE fecha BETWEEN DATE '2025-08-18' AND DATE '2025-11-15'",
+    "SELECT canal, COUNT(*) AS ordenes, ROUND(SUM(monto_total), 2) AS venta_cobrada, ROUND(100.0 * SUM(monto_total) / SUM(SUM(monto_total)) OVER (), 1) AS porcentaje FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-08-18' AND DATE '2026-11-15' GROUP BY canal ORDER BY venta_cobrada DESC",
+    "WITH a AS (SELECT producto, SUM(cantidad) AS u, SUM(total) AS v FROM ventas WHERE fecha BETWEEN DATE '2026-08-18' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto), p AS (SELECT producto, SUM(cantidad) AS u FROM ventas WHERE fecha BETWEEN DATE '2026-05-20' AND DATE '2026-08-17' GROUP BY producto) SELECT a.producto, CAST(a.u AS INTEGER) AS unidades, ROUND(a.v, 2) AS venta, CAST(p.u AS INTEGER) AS unidades_periodo_anterior, ROUND(100.0 * (a.u - p.u) / NULLIF(p.u, 0), 1) AS cambio_pct FROM a LEFT JOIN p USING (producto) ORDER BY a.v DESC LIMIT 8",
+    "WITH d AS (SELECT fecha, num_dia_semana, dia_semana, SUM(monto_total) AS v FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-08-18' AND DATE '2026-11-15' GROUP BY fecha, num_dia_semana, dia_semana) SELECT dia_semana, COUNT(*) AS dias_abiertos, ROUND(AVG(v), 2) AS venta_promedio_por_dia FROM d GROUP BY dia_semana, num_dia_semana ORDER BY num_dia_semana"
+   ],
+   "error": null,
+   "traza": "C:\\proyectos\\DataVoz\\evaluacion\\trazas\\eval_jaibo_gerente_v1\\JG06\\turno_001.json",
+   "correcto": true,
+   "gerente_correcto": true,
+   "herramientas_usadas": [
+    "costeo_menu",
+    "indicadores_negocio"
+   ],
+   "herramientas_correctas": true,
+   "formato_correcto": true,
+   "datos_anotados": {},
+   "datos_correctos": true,
+   "motivo": "ok",
+   "cifras_total": 6,
+   "cifras_verificadas": 6,
+   "cifras_no_verificadas": [],
+   "llamadas_llm_gerente": 3,
+   "agente_usado": "gerente",
+   "ruta_correcta": true,
+   "tiempo_total_s": 34.06
+  },
+  {
+   "id": "JG07",
+   "categoria": "gerente",
+   "pregunta": "¿Me conviene abrir los lunes?",
+   "modelos": [
+    "gemini-3.5-flash-lite"
+   ],
+   "fallo_cuota": false,
+   "respaldos_usados": 1,
+   "intencion": "consulta_datos",
+   "pregunta_completa": "¿Me conviene abrir los lunes?",
+   "sql": null,
+   "analisis": "gerente",
+   "herramienta_negocio": "gerente",
+   "respuesta": "Abrir los lunes sí te conviene si la contribución de ese día es mayor que lo que te cuesta pagar de sueldos, luz y gas. Los lunes que has abierto vendes un promedio de $2,646 y dejas unos $1,131 de contribución.",
+   "duracion_s": 31.38,
+   "llamadas_llm": 3,
+   "tokens": 21333,
+   "proveedores": [
+    "error",
+    "gemini"
+   ],
+   "sql_ejecutadas": [
+    "SELECT MAX(fecha) AS f FROM ordenes",
+    "SELECT canal, COUNT(*) AS ordenes, SUM(monto_total) AS venta, COUNT(*) FILTER (WHERE tipo_orden = 'Para Llevar' OR canal IN ('Didi', 'Rappi')) AS llevar FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-05-18' AND DATE '2026-11-15' GROUP BY canal",
+    "SELECT producto, categoria, SUM(cantidad) AS unidades, SUM(total) AS venta, SUM(total) FILTER (WHERE precio_unitario > 0) / NULLIF(SUM(cantidad) FILTER (WHERE precio_unitario > 0), 0) AS precio_promedio FROM ventas WHERE fecha BETWEEN DATE '2026-05-18' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto, categoria HAVING SUM(cantidad) > 0",
+    "SELECT COUNT(DISTINCT fecha) AS n FROM ordenes WHERE fecha BETWEEN DATE '2026-05-18' AND DATE '2026-11-15'",
+    "WITH d AS (SELECT fecha, num_dia_semana, dia_semana, COUNT(*) AS o, SUM(monto_total) AS v FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-05-18' AND DATE '2026-11-15' GROUP BY fecha, num_dia_semana, dia_semana) SELECT num_dia_semana, dia_semana, COUNT(*) AS dias_abiertos, AVG(v) AS venta_promedio, AVG(o) AS ordenes, MAX(fecha) AS ultima_vez_abierto FROM d GROUP BY num_dia_semana, dia_semana ORDER BY num_dia_semana"
+   ],
+   "error": null,
+   "traza": "C:\\proyectos\\DataVoz\\evaluacion\\trazas\\eval_jaibo_gerente_v1\\JG07\\turno_001.json",
+   "correcto": false,
+   "gerente_correcto": false,
+   "herramientas_usadas": [
+    "rendimiento_por_dia"
+   ],
+   "herramientas_correctas": true,
+   "formato_correcto": false,
+   "datos_anotados": {},
+   "datos_correctos": true,
+   "motivo": "sin cifras o sin recomendación",
+   "cifras_total": 2,
+   "cifras_verificadas": 2,
+   "cifras_no_verificadas": [],
+   "llamadas_llm_gerente": 2,
+   "agente_usado": "gerente",
+   "ruta_correcta": true,
+   "tiempo_total_s": 31.38
+  },
+  {
+   "id": "JG08",
+   "categoria": "gerente",
+   "pregunta": "¿Qué régimen fiscal me conviene?",
+   "modelos": [
+    "gemini-3.5-flash-lite"
+   ],
+   "fallo_cuota": false,
+   "respaldos_usados": 2,
+   "intencion": "consulta_datos",
+   "pregunta_completa": "¿Qué régimen fiscal me conviene?",
+   "sql": null,
+   "analisis": "gerente",
+   "herramienta_negocio": "gerente",
+   "respuesta": "Para un negocio como el tuyo, el régimen de RESICO (Régimen Simplificado de Confianza) suele ser el que más conviene por sus tasas muy bajas de impuesto, pero hay que revisar los topes y tu situación exacta.\n\nLo que dicen tus números:\n- Tus ventas mensuales andan alrededor de los $85,000 a $95,000 pesos, lo que te deja muy por debajo del límite anual de 3.5 millones de pesos que pide RESICO.\n- Este régimen calcula el impuesto sobre lo que realmente cobras cada mes con una tasa pequeña (de 1 % a 2.5 %), sin permitir deducciones de gastos pero con un ahorro importante.\n\nOjo: El SAT actualiza reglas y topes, y la venta de alimentos preparados sí causa IVA del 16 %, por lo que es una decisión delicada.\n\nRecomendación:\n1. Agenda una cita con tu contador para revisar si cumples con todos los requisitos actuales para estar en RESICO.\n2. Pídele que valide el manejo del IVA en tus ventas de mostrador y de plataformas para evitar sorpresas con el SAT.",
+   "duracion_s": 55.03,
+   "llamadas_llm": 4,
+   "tokens": 20780,
+   "proveedores": [
+    "error",
+    "gemini"
+   ],
+   "sql_ejecutadas": [],
+   "error": null,
+   "traza": "C:\\proyectos\\DataVoz\\evaluacion\\trazas\\eval_jaibo_gerente_v1\\JG08\\turno_001.json",
+   "correcto": true,
+   "gerente_correcto": true,
+   "herramientas_usadas": [],
+   "herramientas_correctas": true,
+   "formato_correcto": true,
+   "datos_anotados": {},
+   "datos_correctos": true,
+   "motivo": "ok",
+   "cifras_total": 8,
+   "cifras_verificadas": 8,
+   "cifras_no_verificadas": [],
+   "llamadas_llm_gerente": 2,
+   "agente_usado": "gerente",
+   "ruta_correcta": true,
+   "tiempo_total_s": 55.03
+  }
+ ]
+}

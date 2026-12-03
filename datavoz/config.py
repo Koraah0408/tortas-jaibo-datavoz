@@ -35,6 +35,12 @@ class Config:
     # Modelo por rol: uno rápido para Orquestador/Visualizador/Narrador/Limpiador y otro para el Analista SQL
     modelo_gemini: str = field(default_factory=lambda: os.getenv("GEMINI_MODELO", "gemini-3.1-flash-lite"))
     modelo_gemini_sql: str = field(default_factory=lambda: os.getenv("GEMINI_MODELO_SQL", "gemini-3.5-flash-lite"))
+    # El Gerente razona en varios pasos (diagnóstico, finanzas, decisiones): usa un modelo más capaz
+    modelo_gemini_gerente: str = field(default_factory=lambda: os.getenv("GEMINI_MODELO_GERENTE", "gemini-3.5-flash"))
+    # Cuánto «piensa» el modelo del Gerente antes de responder (Gemini 3: minimal | low | medium | high)
+    razonamiento_gerente: str = field(default_factory=lambda: os.getenv("GEMINI_RAZONAMIENTO_GERENTE", "low"))
+    # Tiempo máximo por llamada: si el modelo está saturado, pasa al respaldo en lugar de congelar la respuesta
+    timeout_gerente: float = field(default_factory=lambda: _float("LLM_TIMEOUT_GERENTE", 45))
     # Cada modelo de Gemini tiene su propia cuota diaria gratuita: se usan como respaldo en orden
     modelos_gemini_respaldo: list[str] = field(default_factory=lambda: [
         m.strip() for m in os.getenv("GEMINI_MODELOS_RESPALDO",

@@ -1,0 +1,415 @@
+{
+ "sesion": "JG02",
+ "turno": 1,
+ "fecha": "2026-12-03T09:50:45",
+ "entrada": {
+  "pregunta": "¿Cuánto gano de verdad?",
+  "audio": null,
+  "archivo": null
+ },
+ "pregunta": "¿Cuánto gano de verdad?",
+ "pregunta_completa": "¿Cuánto gano de verdad?",
+ "intencion": "consulta_datos",
+ "es_seguimiento": false,
+ "respuesta": "Para saber cuánto ganas de verdad me faltan tus gastos fijos (renta, sueldos, servicios), pero tus números muestran que el negocio tiene buen ritmo y un margen sano de contribución del 43.0 % sobre tus ventas de $92,566 en los últimos 30 días.\n\nLo que dicen tus números:\n- Vendiste $92,566 en 516 órdenes, con un ticket promedio de $179.39.\n- El costo estimado de insumos es de $42,387.56 (45.8 % de la venta), comisiones de apps $8,651 y empaque $1,740.\n- Te quedan $39,787.44 de margen de contribución para cubrir tus gastos fijos y la ganancia.\n- Tienes $14,939 pendientes de cobro por ventas a crédito a empresas (Legacy y Automatas).\n\nOjo: El costo de insumos es un estimado con precios de supermercado; si con tus proveedores pagas menos y me dices cuánto gastas al mes en renta y sueldos, calculamos la utilidad exacta.\n\nRecomendación:\n1. Escríbeme cuánto pagas al mes de renta, sueldos y servicios para sacar tu ganancia neta real y ver tu punto de equilibrio exacto.\n2. Revisa los $14,939 a crédito con Legacy y Automatas para asegurar fechas de pago claras y que no se apretada la caja.",
+ "sql": null,
+ "explicacion_sql": "El dueño quiere saber cuál es su ganancia real del negocio. Consultar el estado de resultados y el punto de equilibrio para estimar ingresos, margen de contribución y utilidad con los gastos fijos conocidos y supuestos.",
+ "resultado": {
+  "columnas": [
+   "concepto",
+   "monto",
+   "porcentaje_de_la_venta"
+  ],
+  "filas": [
+   [
+    "Venta cobrada",
+    92566.0,
+    100.0
+   ],
+   [
+    "(−) Insumos (food cost)",
+    42387.56,
+    45.8
+   ],
+   [
+    "(−) Comisiones de Didi y Rappi",
+    8651.0,
+    9.3
+   ],
+   [
+    "(−) Empaque",
+    1740.0,
+    1.9
+   ],
+   [
+    "= Margen de contribución",
+    39787.44,
+    43.0
+   ]
+  ],
+  "n_filas": 5,
+  "error": null,
+  "ejecutada": true,
+  "herramienta": "estado_resultados",
+  "titulo": "Estado de resultados · últimos 30 días",
+  "grafica_sugerida": {
+   "tipo": "barras_horizontales",
+   "x": "concepto",
+   "y": [
+    "monto"
+   ],
+   "titulo": "De cada peso que cobras (últimos 30 días)"
+  }
+ },
+ "consultas_apoyo": [
+  {
+   "proposito": "indicadores contra referencias de restaurantes",
+   "columnas": [
+    "indicador",
+    "tu_negocio",
+    "referencia"
+   ],
+   "filas": [
+    [
+     "food cost (% de la venta)",
+     45.8,
+     "28 a 35"
+    ],
+    [
+     "comisiones de apps (% de la venta total)",
+     9.3,
+     "—"
+    ],
+    [
+     "margen de contribución (% de la venta)",
+     43.0,
+     "—"
+    ]
+   ],
+   "n_filas": 3,
+   "error": null,
+   "ejecutada": true
+  },
+  {
+   "proposito": "datos del periodo",
+   "columnas": [
+    "concepto",
+    "valor"
+   ],
+   "filas": [
+    [
+     "órdenes",
+     516
+    ],
+    [
+     "días que abrió",
+     29
+    ],
+    [
+     "días calendario",
+     30
+    ],
+    [
+     "venta a crédito por cobrar a empresas",
+     14939.0
+    ],
+    [
+     "gastos fijos mensuales conocidos",
+     0.0
+    ]
+   ],
+   "n_filas": 5,
+   "error": null,
+   "ejecutada": true
+  },
+  {
+   "proposito": "Punto de equilibrio",
+   "columnas": [
+    "escenario",
+    "gastos_fijos_mensuales",
+    "venta_mensual_necesaria",
+    "venta_por_dia_abierto_necesaria",
+    "ordenes_por_dia_necesarias",
+    "venta_mensual_actual",
+    "diferencia_mensual",
+    "margen_de_seguridad_pct"
+   ],
+   "filas": [
+    [
+     "si tus gastos fijos fueran $10,000",
+     10000.0,
+     23265.13,
+     791.69,
+     4.4,
+     93800.21,
+     70535.08,
+     75.2
+    ],
+    [
+     "si tus gastos fijos fueran $20,000",
+     20000.0,
+     46530.26,
+     1583.38,
+     8.8,
+     93800.21,
+     47269.95,
+     50.4
+    ],
+    [
+     "si tus gastos fijos fueran $30,000",
+     30000.0,
+     69795.39,
+     2375.07,
+     13.2,
+     93800.21,
+     24004.82,
+     25.6
+    ],
+    [
+     "si tus gastos fijos fueran $40,000",
+     40000.0,
+     93060.52,
+     3166.76,
+     17.7,
+     93800.21,
+     739.69,
+     0.8
+    ]
+   ],
+   "n_filas": 4,
+   "error": null,
+   "ejecutada": true
+  },
+  {
+   "proposito": "datos base del cálculo",
+   "columnas": [
+    "concepto",
+    "valor"
+   ],
+   "filas": [
+    [
+     "margen de contribución (% de la venta)",
+     43.0
+    ],
+    [
+     "venta mensual actual (estimada)",
+     93800.21
+    ],
+    [
+     "días que abres al mes (promedio)",
+     29.4
+    ],
+    [
+     "ticket promedio",
+     179.39
+    ],
+    [
+     "venta necesaria por cada $1,000 de gastos fijos",
+     2326.51
+    ]
+   ],
+   "n_filas": 5,
+   "error": null,
+   "ejecutada": true
+  }
+ ],
+ "verificacion": {
+  "total_cifras": 15,
+  "verificadas": 15,
+  "no_verificadas": [],
+  "porcentaje": 100.0,
+  "ok": true
+ },
+ "intentos_sql": [],
+ "sql_ejecutadas": [
+  "SELECT MAX(fecha) AS f FROM ordenes",
+  "SELECT canal, COUNT(*) AS ordenes, SUM(monto_total) AS venta, COUNT(*) FILTER (WHERE tipo_orden = 'Para Llevar' OR canal IN ('Didi', 'Rappi')) AS llevar FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' GROUP BY canal",
+  "SELECT producto, categoria, SUM(cantidad) AS unidades, SUM(total) AS venta, SUM(total) FILTER (WHERE precio_unitario > 0) / NULLIF(SUM(cantidad) FILTER (WHERE precio_unitario > 0), 0) AS precio_promedio FROM ventas WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto, categoria HAVING SUM(cantidad) > 0",
+  "SELECT COUNT(DISTINCT fecha) AS n FROM ordenes WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15'",
+  "SELECT MAX(fecha) AS f FROM ordenes",
+  "SELECT canal, COUNT(*) AS ordenes, SUM(monto_total) AS venta, COUNT(*) FILTER (WHERE tipo_orden = 'Para Llevar' OR canal IN ('Didi', 'Rappi')) AS llevar FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' GROUP BY canal",
+  "SELECT producto, categoria, SUM(cantidad) AS unidades, SUM(total) AS venta, SUM(total) FILTER (WHERE precio_unitario > 0) / NULLIF(SUM(cantidad) FILTER (WHERE precio_unitario > 0), 0) AS precio_promedio FROM ventas WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto, categoria HAVING SUM(cantidad) > 0",
+  "SELECT COUNT(DISTINCT fecha) AS n FROM ordenes WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15'"
+ ],
+ "transcripcion": null,
+ "limpieza": null,
+ "reporte_pdf": null,
+ "pasos": [
+  {
+   "agente": "Orquestador",
+   "accion": "clasificar_intencion",
+   "hora": "09:49:58",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "motivo": "pregunta de finanzas o estrategia detectada por patrón: va al Gerente",
+    "analisis": "gerente"
+   }
+  },
+  {
+   "agente": "Gerente",
+   "accion": "razonar_y_decidir",
+   "hora": "09:50:45",
+   "duracion_s": 46.72,
+   "llamadas_llm": [
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 43.846,
+     "tokens_entrada": 10125,
+     "tokens_salida": 252,
+     "ok": true,
+     "error": null
+    },
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 1.928,
+     "tokens_entrada": 11718,
+     "tokens_salida": 429,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "razonamiento": {
+     "entendi": "El dueño quiere saber cuál es su ganancia real del negocio.",
+     "plan": "Consultar el estado de resultados y el punto de equilibrio para estimar ingresos, margen de contribución y utilidad con los gastos fijos conocidos y supuestos."
+    },
+    "herramientas": [
+     {
+      "herramienta": "estado_resultados",
+      "para_que": "Obtener las ventas, costos de insumos estimados, comisiones y margen de contribución de los últimos 30 días.",
+      "ok": true,
+      "parametros": {
+       "dias": 30
+      }
+     },
+     {
+      "herramienta": "punto_equilibrio",
+      "para_que": "Calcular el punto de equilibrio y ver cuánto se requiere para cubrir costos y generar utilidad.",
+      "ok": true,
+      "parametros": {
+       "dias": 30
+      }
+     }
+    ],
+    "descartadas": [],
+    "rondas_extra": 0,
+    "llamadas_llm_gerente": 2,
+    "datos_anotados": {},
+    "datos_que_parecen_instruccion": [],
+    "verificacion": {
+     "total_cifras": 15,
+     "verificadas": 15,
+     "no_verificadas": [],
+     "porcentaje": 100.0,
+     "ok": true
+    },
+    "error_llm": null
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "actualizar_memoria",
+   "hora": "09:50:45",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "turnos_en_memoria": 1,
+    "contexto": {
+     "ultima_pregunta": "¿Cuánto gano de verdad?"
+    },
+    "tarjetas_dashboard": 1
+   }
+  }
+ ],
+ "error": null,
+ "decision_supervisor": "continuar",
+ "analisis": "gerente",
+ "herramienta_negocio": {
+  "nombre": "gerente",
+  "titulo": "Análisis del Gerente",
+  "parametros": {
+   "herramientas": [
+    {
+     "herramienta": "estado_resultados",
+     "para_que": "Obtener las ventas, costos de insumos estimados, comisiones y margen de contribución de los últimos 30 días.",
+     "ok": true,
+     "parametros": {
+      "dias": 30
+     }
+    },
+    {
+     "herramienta": "punto_equilibrio",
+     "para_que": "Calcular el punto de equilibrio y ver cuánto se requiere para cubrir costos y generar utilidad.",
+     "ok": true,
+     "parametros": {
+      "dias": 30
+     }
+    }
+   ]
+  },
+  "supuestos": [
+   "tortas costeadas con su receta (gramos de costos.yaml) y precios de referencia de Chedraui al menudeo; con tu proveedor seguramente pagas menos (dime cuánto pagas el kilo de carne) (SUPUESTO: porciones estimadas)",
+   "lo que no tiene receta (tacos, gorditas, bebidas, desayunos, platillo del día) se costea con 35% del precio (SUPUESTO: dame el costo real de esos productos)",
+   "comisión de Rappi de 25% (SUPUESTO)",
+   "comisión de Didi de 25% (SUPUESTO)",
+   "empaque de $5.00 por orden para llevar o de app (SUPUESTO)",
+   "no conozco estos gastos fijos: renta, sueldos y pagos al personal, luz, gas, agua, internet y teléfono, otros gastos fijos; sin ellos solo puedo darte el margen de contribución, no la utilidad",
+   "gastos fijos mensuales prorrateados a 30 días",
+   "faltan gastos fijos (renta, sueldos y pagos al personal, luz, gas, agua, internet y teléfono, otros gastos fijos): por eso muestro escenarios"
+  ],
+  "sugerencias": [
+   "¿Cuánto es mi punto de equilibrio si mis gastos fijos son de $30,000?",
+   "¿Qué tanto me cuestan las comisiones de Didi y Rappi?",
+   "¿Cómo puedo bajar mi costo de insumos?"
+  ],
+  "razonamiento": {
+   "entendi": "El dueño quiere saber cuál es su ganancia real del negocio.",
+   "plan": "Consultar el estado de resultados y el punto de equilibrio para estimar ingresos, margen de contribución y utilidad con los gastos fijos conocidos y supuestos."
+  },
+  "datos_anotados": {}
+ },
+ "carga_pendiente": null,
+ "recordatorio": null,
+ "duracion_s": 46.72,
+ "llamadas_llm": [
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 43.846,
+   "tokens_entrada": 10125,
+   "tokens_salida": 252,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 1.928,
+   "tokens_entrada": 11718,
+   "tokens_salida": 429,
+   "ok": true,
+   "error": null
+  }
+ ],
+ "tokens": 22524,
+ "grafica": {
+  "spec": {
+   "tipo": "barras_horizontales",
+   "x": "concepto",
+   "y": [
+    "monto"
+   ],
+   "titulo": "De cada peso que cobras (últimos 30 días)",
+   "color": null,
+   "y_dim": null,
+   "valor": null
+  }
+ }
+}

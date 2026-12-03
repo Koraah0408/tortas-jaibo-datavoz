@@ -1,0 +1,353 @@
+{
+ "sesion": "JG03",
+ "turno": 1,
+ "fecha": "2026-12-03T09:51:00",
+ "entrada": {
+  "pregunta": "Pago 8,000 de renta y 20 mil de sueldos al mes, ¿cuánto me queda?",
+  "audio": null,
+  "archivo": null
+ },
+ "pregunta": "Pago 8,000 de renta y 20 mil de sueldos al mes, ¿cuánto me queda?",
+ "pregunta_completa": "Pago 8,000 de renta y 20 mil de sueldos al mes, ¿cuánto me queda?",
+ "intencion": "consulta_datos",
+ "es_seguimiento": false,
+ "respuesta": "Con la renta de $8,000 y los sueldos de $20,000 que me dijiste, te quedan unos $12,156 de utilidad estimada en los últimos 30 días, aunque todavía faltan más gastos fijos por sumar.\n\nLo que dicen tus números:\n- Venta cobrada de $92,566 en 516 órdenes (ventas muy sanas).\n- El margen de contribución es de $39,787 (43% de la venta).\n- Gastos fijos conocidos de $28,000 al mes (renta y sueldos).\n- El food cost sale alto (45.8%), sobre todo porque usamos precios al menudeo de referencia.\n\nOjo: Faltan por descontar luz, gas, agua, internet y otros gastos fijos, así que la ganancia real será menor a esos $12,156.\n\nRecomendación:\n1. Anota todos los gastos que faltan (luz, gas, agua, internet, etc.) para ver la ganancia exacta del mes.\n2. Revisa cuánto pagas realmente por la carne y el pan con tus proveedores para afinar el costo de los insumos.\n3. Monitorea que esta utilidad se mantenga con un 20% a 30% de reserva en una cuenta aparte para emergencias.\n\n_Anoté: renta $8,000 al mes, sueldos y pagos al personal $20,000 al mes. Si algo no es así, dímelo y lo corrijo._",
+ "sql": null,
+ "explicacion_sql": "El dueño quiere saber cuánto le queda de ganancia neta al mes después de pagar 8,000 de renta y 20,000 de sueldos. Consultaré el estado de resultados del último mes para conocer la venta neta, insumos y comisiones, y usaré la herramienta calcular para restar los gastos fijos conocidos (renta y sueldos) al margen de contribución.",
+ "resultado": {
+  "columnas": [
+   "concepto",
+   "monto",
+   "porcentaje_de_la_venta"
+  ],
+  "filas": [
+   [
+    "Venta cobrada",
+    92566.0,
+    100.0
+   ],
+   [
+    "(−) Insumos (food cost)",
+    42387.56,
+    45.8
+   ],
+   [
+    "(−) Comisiones de Didi y Rappi",
+    8651.0,
+    9.3
+   ],
+   [
+    "(−) Empaque",
+    1740.0,
+    1.9
+   ],
+   [
+    "= Margen de contribución",
+    39787.44,
+    43.0
+   ],
+   [
+    "(−) Renta",
+    7894.74,
+    8.5
+   ],
+   [
+    "(−) Sueldos y pagos al personal",
+    19736.84,
+    21.3
+   ],
+   [
+    "= Utilidad estimada (faltan gastos)",
+    12155.86,
+    13.1
+   ]
+  ],
+  "n_filas": 8,
+  "error": null,
+  "ejecutada": true,
+  "herramienta": "estado_resultados",
+  "titulo": "Estado de resultados · últimos 30 días",
+  "grafica_sugerida": {
+   "tipo": "barras_horizontales",
+   "x": "concepto",
+   "y": [
+    "monto"
+   ],
+   "titulo": "De cada peso que cobras (últimos 30 días)"
+  }
+ },
+ "consultas_apoyo": [
+  {
+   "proposito": "indicadores contra referencias de restaurantes",
+   "columnas": [
+    "indicador",
+    "tu_negocio",
+    "referencia"
+   ],
+   "filas": [
+    [
+     "food cost (% de la venta)",
+     45.8,
+     "28 a 35"
+    ],
+    [
+     "comisiones de apps (% de la venta total)",
+     9.3,
+     "—"
+    ],
+    [
+     "margen de contribución (% de la venta)",
+     43.0,
+     "—"
+    ],
+    [
+     "sueldos (% de la venta)",
+     21.3,
+     "25 a 35"
+    ],
+    [
+     "prime cost: insumos + sueldos (% de la venta)",
+     67.1,
+     "55 a 65"
+    ]
+   ],
+   "n_filas": 5,
+   "error": null,
+   "ejecutada": true
+  },
+  {
+   "proposito": "datos del periodo",
+   "columnas": [
+    "concepto",
+    "valor"
+   ],
+   "filas": [
+    [
+     "órdenes",
+     516
+    ],
+    [
+     "días que abrió",
+     29
+    ],
+    [
+     "días calendario",
+     30
+    ],
+    [
+     "venta a crédito por cobrar a empresas",
+     14939.0
+    ],
+    [
+     "gastos fijos mensuales conocidos",
+     28000.0
+    ]
+   ],
+   "n_filas": 5,
+   "error": null,
+   "ejecutada": true
+  }
+ ],
+ "verificacion": {
+  "total_cifras": 16,
+  "verificadas": 16,
+  "no_verificadas": [],
+  "porcentaje": 100.0,
+  "ok": true
+ },
+ "intentos_sql": [],
+ "sql_ejecutadas": [
+  "SELECT MAX(fecha) AS f FROM ordenes",
+  "SELECT canal, COUNT(*) AS ordenes, SUM(monto_total) AS venta, COUNT(*) FILTER (WHERE tipo_orden = 'Para Llevar' OR canal IN ('Didi', 'Rappi')) AS llevar FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' GROUP BY canal",
+  "SELECT producto, categoria, SUM(cantidad) AS unidades, SUM(total) AS venta, SUM(total) FILTER (WHERE precio_unitario > 0) / NULLIF(SUM(cantidad) FILTER (WHERE precio_unitario > 0), 0) AS precio_promedio FROM ventas WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto, categoria HAVING SUM(cantidad) > 0",
+  "SELECT COUNT(DISTINCT fecha) AS n FROM ordenes WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15'"
+ ],
+ "transcripcion": null,
+ "limpieza": null,
+ "reporte_pdf": null,
+ "pasos": [
+  {
+   "agente": "Orquestador",
+   "accion": "clasificar_intencion",
+   "hora": "09:50:55",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "motivo": "pregunta de finanzas o estrategia detectada por patrón: va al Gerente",
+    "analisis": "gerente"
+   }
+  },
+  {
+   "agente": "Gerente",
+   "accion": "razonar_y_decidir",
+   "hora": "09:51:00",
+   "duracion_s": 4.967,
+   "llamadas_llm": [
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 2.319,
+     "tokens_entrada": 10145,
+     "tokens_salida": 258,
+     "ok": true,
+     "error": null
+    },
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 2.132,
+     "tokens_entrada": 11097,
+     "tokens_salida": 391,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "razonamiento": {
+     "entendi": "El dueño quiere saber cuánto le queda de ganancia neta al mes después de pagar 8,000 de renta y 20,000 de sueldos.",
+     "plan": "Consultaré el estado de resultados del último mes para conocer la venta neta, insumos y comisiones, y usaré la herramienta calcular para restar los gastos fijos conocidos (renta y sueldos) al margen de contribución."
+    },
+    "herramientas": [
+     {
+      "herramienta": "estado_resultados",
+      "para_que": "Obtener la venta, insumos y margen de contribución de los últimos 30 días",
+      "ok": true,
+      "parametros": {
+       "dias": 30,
+       "gastos_fijos": {
+        "renta": 8000.0,
+        "sueldos": 20000.0
+       }
+      }
+     }
+    ],
+    "descartadas": [],
+    "rondas_extra": 0,
+    "llamadas_llm_gerente": 2,
+    "datos_anotados": {
+     "gastos_fijos": {
+      "renta": 8000.0,
+      "sueldos": 20000.0
+     }
+    },
+    "datos_que_parecen_instruccion": [],
+    "verificacion": {
+     "total_cifras": 16,
+     "verificadas": 16,
+     "no_verificadas": [],
+     "porcentaje": 100.0,
+     "ok": true
+    },
+    "error_llm": null
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "actualizar_memoria",
+   "hora": "09:51:00",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "turnos_en_memoria": 1,
+    "contexto": {
+     "datos_dueno": {
+      "gastos_fijos": {
+       "renta": 8000.0,
+       "sueldos": 20000.0
+      }
+     },
+     "ultima_pregunta": "Pago 8,000 de renta y 20 mil de sueldos al mes, ¿cuánto me queda?"
+    },
+    "tarjetas_dashboard": 1
+   }
+  }
+ ],
+ "error": null,
+ "decision_supervisor": "continuar",
+ "analisis": "gerente",
+ "herramienta_negocio": {
+  "nombre": "gerente",
+  "titulo": "Análisis del Gerente",
+  "parametros": {
+   "herramientas": [
+    {
+     "herramienta": "estado_resultados",
+     "para_que": "Obtener la venta, insumos y margen de contribución de los últimos 30 días",
+     "ok": true,
+     "parametros": {
+      "dias": 30,
+      "gastos_fijos": {
+       "renta": 8000.0,
+       "sueldos": 20000.0
+      }
+     }
+    }
+   ]
+  },
+  "supuestos": [
+   "tortas costeadas con su receta (gramos de costos.yaml) y precios de referencia de Chedraui al menudeo; con tu proveedor seguramente pagas menos (dime cuánto pagas el kilo de carne) (SUPUESTO: porciones estimadas)",
+   "lo que no tiene receta (tacos, gorditas, bebidas, desayunos, platillo del día) se costea con 35% del precio (SUPUESTO: dame el costo real de esos productos)",
+   "comisión de Rappi de 25% (SUPUESTO)",
+   "comisión de Didi de 25% (SUPUESTO)",
+   "empaque de $5.00 por orden para llevar o de app (SUPUESTO)",
+   "no conozco estos gastos fijos: luz, gas, agua, internet y teléfono, otros gastos fijos (la utilidad real será menor)",
+   "gastos fijos mensuales prorrateados a 30 días"
+  ],
+  "sugerencias": [
+   "¿Cuánto gastamos en luz, gas y agua el mes pasado?",
+   "¿Cuál es el punto de equilibrio con estos gastos fijos?",
+   "¿Qué productos dejan más margen para empujarlos?"
+  ],
+  "razonamiento": {
+   "entendi": "El dueño quiere saber cuánto le queda de ganancia neta al mes después de pagar 8,000 de renta y 20,000 de sueldos.",
+   "plan": "Consultaré el estado de resultados del último mes para conocer la venta neta, insumos y comisiones, y usaré la herramienta calcular para restar los gastos fijos conocidos (renta y sueldos) al margen de contribución."
+  },
+  "datos_anotados": {
+   "gastos_fijos": {
+    "renta": 8000.0,
+    "sueldos": 20000.0
+   }
+  }
+ },
+ "carga_pendiente": null,
+ "recordatorio": null,
+ "duracion_s": 4.97,
+ "llamadas_llm": [
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 2.319,
+   "tokens_entrada": 10145,
+   "tokens_salida": 258,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 2.132,
+   "tokens_entrada": 11097,
+   "tokens_salida": 391,
+   "ok": true,
+   "error": null
+  }
+ ],
+ "tokens": 21891,
+ "grafica": {
+  "spec": {
+   "tipo": "barras_horizontales",
+   "x": "concepto",
+   "y": [
+    "monto"
+   ],
+   "titulo": "De cada peso que cobras (últimos 30 días)",
+   "color": null,
+   "y_dim": null,
+   "valor": null
+  }
+ }
+}

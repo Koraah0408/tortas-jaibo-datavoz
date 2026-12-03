@@ -1,0 +1,194 @@
+{
+ "sesion": "JG08",
+ "turno": 1,
+ "fecha": "2026-12-03T09:54:52",
+ "entrada": {
+  "pregunta": "¿Qué régimen fiscal me conviene?",
+  "audio": null,
+  "archivo": null
+ },
+ "pregunta": "¿Qué régimen fiscal me conviene?",
+ "pregunta_completa": "¿Qué régimen fiscal me conviene?",
+ "intencion": "consulta_datos",
+ "es_seguimiento": false,
+ "respuesta": "Para un negocio como el tuyo, el régimen de RESICO (Régimen Simplificado de Confianza) suele ser el que más conviene por sus tasas muy bajas de impuesto, pero hay que revisar los topes y tu situación exacta.\n\nLo que dicen tus números:\n- Tus ventas mensuales andan alrededor de los $85,000 a $95,000 pesos, lo que te deja muy por debajo del límite anual de 3.5 millones de pesos que pide RESICO.\n- Este régimen calcula el impuesto sobre lo que realmente cobras cada mes con una tasa pequeña (de 1 % a 2.5 %), sin permitir deducciones de gastos pero con un ahorro importante.\n\nOjo: El SAT actualiza reglas y topes, y la venta de alimentos preparados sí causa IVA del 16 %, por lo que es una decisión delicada.\n\nRecomendación:\n1. Agenda una cita con tu contador para revisar si cumples con todos los requisitos actuales para estar en RESICO.\n2. Pídele que valide el manejo del IVA en tus ventas de mostrador y de plataformas para evitar sorpresas con el SAT.",
+ "sql": null,
+ "explicacion_sql": "El dueño quiere saber qué régimen fiscal le conviene para su negocio. Explicar los puntos clave sobre los regímenes fiscales actuales para pequeños negocios en México, destacando el RESICO, sus ventajas, límites y la necesidad indispensable de revisarlo con su contador.",
+ "resultado": null,
+ "consultas_apoyo": [],
+ "verificacion": {
+  "total_cifras": 8,
+  "verificadas": 8,
+  "no_verificadas": [],
+  "porcentaje": 100.0,
+  "ok": true
+ },
+ "intentos_sql": [],
+ "sql_ejecutadas": [],
+ "transcripcion": null,
+ "limpieza": null,
+ "reporte_pdf": null,
+ "pasos": [
+  {
+   "agente": "Orquestador",
+   "accion": "clasificar_intencion",
+   "hora": "09:53:57",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "motivo": "pregunta de finanzas o estrategia detectada por patrón: va al Gerente",
+    "analisis": "gerente"
+   }
+  },
+  {
+   "agente": "Gerente",
+   "accion": "razonar_y_decidir",
+   "hora": "09:54:52",
+   "duracion_s": 55.026,
+   "llamadas_llm": [
+    {
+     "rol": "gerente",
+     "proveedor": "error",
+     "modelo": "gemini-3.5-flash",
+     "duracion_s": 43.777,
+     "tokens_entrada": 0,
+     "tokens_salida": 0,
+     "ok": false,
+     "error": "GoogleRateLimitError: Error calling model 'gemini-3.5-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, descri"
+    },
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 1.455,
+     "tokens_entrada": 10125,
+     "tokens_salida": 127,
+     "ok": true,
+     "error": null
+    },
+    {
+     "rol": "gerente",
+     "proveedor": "error",
+     "modelo": "gemini-3.5-flash",
+     "duracion_s": 0.119,
+     "tokens_entrada": 0,
+     "tokens_salida": 0,
+     "ok": false,
+     "error": "GoogleRateLimitError: Error calling model 'gemini-3.5-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, descri"
+    },
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 9.585,
+     "tokens_entrada": 10199,
+     "tokens_salida": 329,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "razonamiento": {
+     "entendi": "El dueño quiere saber qué régimen fiscal le conviene para su negocio.",
+     "plan": "Explicar los puntos clave sobre los regímenes fiscales actuales para pequeños negocios en México, destacando el RESICO, sus ventajas, límites y la necesidad indispensable de revisarlo con su contador."
+    },
+    "herramientas": [],
+    "descartadas": [],
+    "rondas_extra": 0,
+    "llamadas_llm_gerente": 2,
+    "datos_anotados": {},
+    "datos_que_parecen_instruccion": [],
+    "verificacion": {
+     "total_cifras": 8,
+     "verificadas": 8,
+     "no_verificadas": [],
+     "porcentaje": 100.0,
+     "ok": true
+    },
+    "error_llm": null
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "actualizar_memoria",
+   "hora": "09:54:52",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "turnos_en_memoria": 1,
+    "contexto": {
+     "ultima_pregunta": "¿Qué régimen fiscal me conviene?"
+    },
+    "tarjetas_dashboard": 0
+   }
+  }
+ ],
+ "error": null,
+ "decision_supervisor": "continuar",
+ "analisis": "gerente",
+ "herramienta_negocio": {
+  "nombre": "gerente",
+  "titulo": "Análisis del Gerente",
+  "parametros": {
+   "herramientas": []
+  },
+  "supuestos": [],
+  "sugerencias": [
+   "¿Qué pasa si mis ventas superan el límite de RESICO?",
+   "¿Cómo afecta el IVA en mis ventas de mostrador y de apps?",
+   "¿Qué gastos puedo deducir en mi negocio?"
+  ],
+  "razonamiento": {
+   "entendi": "El dueño quiere saber qué régimen fiscal le conviene para su negocio.",
+   "plan": "Explicar los puntos clave sobre los regímenes fiscales actuales para pequeños negocios en México, destacando el RESICO, sus ventajas, límites y la necesidad indispensable de revisarlo con su contador."
+  },
+  "datos_anotados": {}
+ },
+ "carga_pendiente": null,
+ "recordatorio": null,
+ "duracion_s": 55.03,
+ "llamadas_llm": [
+  {
+   "rol": "gerente",
+   "proveedor": "error",
+   "modelo": "gemini-3.5-flash",
+   "duracion_s": 43.777,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "ok": false,
+   "error": "GoogleRateLimitError: Error calling model 'gemini-3.5-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, descri"
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 1.455,
+   "tokens_entrada": 10125,
+   "tokens_salida": 127,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "error",
+   "modelo": "gemini-3.5-flash",
+   "duracion_s": 0.119,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "ok": false,
+   "error": "GoogleRateLimitError: Error calling model 'gemini-3.5-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, descri"
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 9.585,
+   "tokens_entrada": 10199,
+   "tokens_salida": 329,
+   "ok": true,
+   "error": null
+  }
+ ],
+ "tokens": 20780,
+ "grafica": null
+}

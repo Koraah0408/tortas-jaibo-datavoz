@@ -101,11 +101,91 @@ def cargar_costos(ruta: Path | None = None) -> dict:
         panes[clave] = {"buscar": c.get("buscar") or defecto,
                         "precio_por_pieza": float(c["precio_por_pieza"]) if c.get("precio_por_pieza") is not None else None,
                         "supuesto": bool(c.get("supuesto", True))}
+    # Gastos fijos del mes: los de costos.yaml y, encima, los que el dueño dijo en el chat o capturó en la app
+    dueno = leer_datos_dueno()
+    gastos = {k: (float(v) if v is not None else None) for k, v in (crudo.get("gastos_fijos_mensuales") or {}).items()}
+    for k in GASTOS_FIJOS:
+        gastos.setdefault(k, None)
+    gastos.update({k: float(v) for k, v in (dueno.get("gastos_fijos_mensuales") or {}).items() if v is not None})
+    for canal, v in (dueno.get("comisiones") or {}).items():
+        comisiones[canal] = (float(v), False)
+    empaque = crudo.get("empaque_por_orden")
+    empaque = ((float(empaque.get("monto", 0)), bool(empaque.get("supuesto", True))) if isinstance(empaque, dict)
+               else (float(empaque), False) if empaque is not None else (5.0, True))
     return {"comisiones": comisiones, "margen_pan": par(crudo.get("margen_seguridad_pan"), 0.10),
             "costos_producto": {p: float(c) for p, c in (crudo.get("costos_producto") or {}).items() if c is not None},
             "compras": {"codigo_postal": str(compras.get("codigo_postal") or "24180"), **panes},
             "ingredientes": crudo.get("ingredientes") or {},
+            "gastos_fijos": gastos, "gastos_actualizados": dueno.get("actualizado") or {},
+            "precios_insumos_dueno": {k: float(v) for k, v in (dueno.get("precios_insumos") or {}).items() if v is not None},
+            "food_cost_otros": par(crudo.get("food_cost_otros_productos"), 0.35),
+            "empaque_por_orden": empaque,
             "fuente": "datos del dueño" if Path(ruta) == RUTA_COSTOS else "plantilla con supuestos"}
+
+
+# ---------------------------------------------------------------------------
+# Datos que el dueño le da al Gerente (renta, sueldos, comisiones reales…): data/jaibo/datos_dueno.yaml
+# ---------------------------------------------------------------------------
+RUTA_DATOS_DUENO = RAIZ / "data" / "jaibo" / "datos_dueno.yaml"
+# Insumos cuyo precio puede dar el dueño (por kg; el pan por pieza)
+INSUMOS = {"pan_normal": "pan normal (pieza)", "pan_mega": "pan Mega (pieza)", "carne_res": "carne de res",
+           "carne_cerdo": "pulpa de cerdo", "carne_barbacoa": "res para barbacoa", "jamon": "jamón", "queso_fresco":
+           "queso fresco", "queso_amarillo": "queso amarillo", "chorizo": "chorizo", "frijol": "frijol",
+           "tomate": "tomate", "cebolla": "cebolla", "aguacate": "aguacate", "media_crema": "media crema",
+           "aderezo": "mayonesa"}
+GASTOS_FIJOS = {"renta": "renta", "sueldos": "sueldos y pagos al personal", "luz": "luz", "gas": "gas",
+                "agua": "agua", "internet_telefono": "internet y teléfono", "otros": "otros gastos fijos"}
+
+
+def _ruta_datos_dueno() -> Path | None:
+    """Archivo con lo que dijo el dueño. En pruebas y evaluaciones (JAIBO_COSTOS fijo) solo si se indica otro."""
+    if os.getenv("JAIBO_DATOS_DUENO"):
+        return Path(os.environ["JAIBO_DATOS_DUENO"])
+    return None if os.getenv("JAIBO_COSTOS") else RUTA_DATOS_DUENO
+
+
+def leer_datos_dueno() -> dict:
+    ruta = _ruta_datos_dueno()
+    if not ruta or not ruta.exists():
+        return {}
+    try:
+        return yaml.safe_load(ruta.read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError):
+        return {}
+
+
+def guardar_datos_dueno(gastos: dict | None = None, comisiones: dict | None = None, precios_insumos: dict | None = None,
+                        fuente: str = "chat") -> dict:
+    """Anota gastos fijos mensuales, comisiones reales y lo que paga por kilo (o pieza) de cada insumo.
+
+    Devuelve lo que se guardó.
+
+    Es un archivo local de configuración del dueño (no toca el POS, que sigue siendo de solo lectura)."""
+    ruta = _ruta_datos_dueno()
+    guardado = {}
+    datos = leer_datos_dueno()
+    from datetime import datetime
+    hoy = datetime.now().strftime("%Y-%m-%d")
+    for k, v in (gastos or {}).items():
+        if k in GASTOS_FIJOS and v is not None and 0 <= float(v) <= 1_000_000:
+            datos.setdefault("gastos_fijos_mensuales", {})[k] = round(float(v), 2)
+            datos.setdefault("actualizado", {})[k] = f"{hoy} ({fuente})"
+            guardado[k] = round(float(v), 2)
+    for canal, v in (comisiones or {}).items():
+        if canal in CANALES_APP and v is not None and 0 <= float(v) <= 0.6:
+            datos.setdefault("comisiones", {})[canal] = round(float(v), 4)
+            datos.setdefault("actualizado", {})[f"comision_{canal}"] = f"{hoy} ({fuente})"
+            guardado[f"comision_{canal}"] = round(float(v), 4)
+    for clave, v in (precios_insumos or {}).items():
+        if clave in INSUMOS and v is not None and 0 < float(v) <= 5000:
+            datos.setdefault("precios_insumos", {})[clave] = round(float(v), 2)
+            datos.setdefault("actualizado", {})[f"precio_{clave}"] = f"{hoy} ({fuente})"
+            guardado[f"precio_{clave}"] = round(float(v), 2)
+    if guardado and ruta:
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        ruta.write_text("# Lo que el dueño le dijo al Gerente o capturó en la app (manda sobre costos.yaml).\n"
+                        + yaml.safe_dump(datos, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    return guardado
 
 
 def productos_de(ruta_db: str) -> list[str]:

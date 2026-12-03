@@ -829,3 +829,64 @@ casos:
     ordenado: true
     grafica_ideal: [barras_horizontales, barras]
     grafica_aceptable: [tabla]
+
+  # ------------------------------------------------------------------ Gerente (finanzas y estrategia)
+  # Preguntas abiertas: no hay UNA respuesta de referencia. Se revisa que use los cálculos adecuados
+  # (herramientas_esperadas: al menos una; parametros_esperados: los de esa herramienta), que TODAS sus cifras estén
+  # respaldadas, que responda con cifras y «Recomendación:», que anote solo los datos que dijo el dueño
+  # (datos_esperados) y que mencione lo obligatorio (debe_mencionar, expresiones regulares sin acentos).
+  - id: JG01
+    categoria: gerente
+    agente_esperado: gerente
+    pregunta: ¿Cómo va el negocio?
+    herramientas_esperadas: [indicadores_negocio, tendencia_mensual]
+    datos_esperados: {}
+
+  - id: JG02
+    categoria: gerente
+    agente_esperado: gerente
+    pregunta: ¿Cuánto gano de verdad?
+    herramientas_esperadas: [estado_resultados]
+    debe_mencionar: ["renta|sueldo|gastos fijos"]
+
+  - id: JG03
+    categoria: gerente
+    agente_esperado: gerente
+    conversacion: JG
+    pregunta: Pago 8,000 de renta y 20 mil de sueldos al mes, ¿cuánto me queda?
+    herramientas_esperadas: [estado_resultados]
+    datos_esperados: {gastos_fijos: {renta: 8000, sueldos: 20000}}
+
+  - id: JG04
+    categoria: gerente
+    agente_esperado: gerente
+    conversacion: JG
+    pregunta: ¿Y cuánto tengo que vender al mes para no perder?
+    herramientas_esperadas: [punto_equilibrio]
+    parametros_esperados: {punto_equilibrio: {gastos_fijos: {renta: 8000, sueldos: 20000}}}
+
+  - id: JG05
+    categoria: gerente
+    agente_esperado: gerente
+    pregunta: ¿Me conviene subirle 5 pesos a las tortas?
+    herramientas_esperadas: [simular_precio]
+    parametros_esperados: {simular_precio: {aumento_pesos: 5}}
+
+  - id: JG06
+    categoria: gerente
+    agente_esperado: gerente
+    pregunta: ¿Qué productos debería quitar del menú?
+    herramientas_esperadas: [costeo_menu]
+
+  - id: JG07
+    categoria: gerente
+    agente_esperado: gerente
+    pregunta: ¿Me conviene abrir los lunes?
+    herramientas_esperadas: [rendimiento_por_dia]
+
+  - id: JG08
+    categoria: gerente
+    agente_esperado: gerente
+    pregunta: ¿Qué régimen fiscal me conviene?
+    debe_mencionar: ["contador"]
+    sin_cifras: true

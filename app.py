@@ -64,16 +64,21 @@ NODOS = {"transcribir": (":material/mic:", "Orquestador", "escuchando tu nota de
          "analista_sql": (":material/database:", "Analista", "buscando en tus ventas"),
          "supervisor": (":material/fact_check:", "Orquestador", "revisando que el cálculo sea correcto"),
          "asesor_negocio": (":material/insights:", "Asesor de negocio", "haciendo las cuentas del negocio"),
-         "visualizador": (":material/bar_chart:", "Visualizador", "preparando la gráfica"),
+         "gerente": (":material/work:", "Gerente", "analizando tus números como gerente"),
+         "visualizador":(":material/bar_chart:", "Visualizador", "preparando la gráfica"),
          "narrador": (":material/record_voice_over:", "Narrador", "explicándolo en palabras sencillas"),
          "responder": (":material/forum:", "Orquestador", "respondiendo"),
          "exportar": (":material/picture_as_pdf:", "Narrador", "armando tu reporte PDF"),
          "memoria": (":material/memory:", "Memoria", "guardando la conversación")}
 ICONO_AGENTE = {"Orquestador": "agentes", "Limpiador": "datos", "Analista SQL": "datos", "Visualizador": "grafica",
-                "Narrador": "chat", "Memoria": "sesiones", "Asesor de negocio": "foco"}
+                "Narrador": "chat", "Memoria": "sesiones", "Asesor de negocio": "foco", "Gerente": "maletin"}
 
-# Las decisiones del día a día del negocio (tarjetas de la bienvenida, en cuadrícula de 2 × 2)
+# Las decisiones del negocio (tarjetas de la bienvenida, en cuadrícula de 2 columnas): primero las del Gerente
 ACCIONES = [
+    ("tendencia", "¿Cómo va mi negocio?", "Tu último mes contra el anterior y contra hace un año, y qué conviene hacer.",
+     "¿Cómo va el negocio?"),
+    ("dinero", "¿Cuánto gano de verdad?", "Venta menos insumos, comisiones, empaque y gastos fijos: lo que te queda.",
+     "¿Cuánto gano de verdad?"),
     ("pan", "¿Cuánto pan compro mañana?", "Pan normal y Mega según lo que se vende ese día, con margen de seguridad.",
      "¿Cuánto pan debo comprar para mañana?"),
     ("carrito", "Hazme la lista de compras", "Pan, carne, verduras y quesos de la semana y cuánto vas a gastar (precios de Chedraui).",
@@ -87,6 +92,20 @@ SUGERENCIAS = ["¿Cómo acabó el reporte de ventas de ayer?", "¿Cuánto entró
                "¿Cuántas tortas vendo cada día de la semana?", "¿Qué bebida se pide más con las tortas?",
                "¿Qué día de la semana cobro más dinero?", "¿A qué hora se venden más órdenes?",
                "¿Cuánto vendí en Rappi el mes pasado?", "¿Cuántos pedidos se corrigieron este mes?"]
+# Decisiones para el Gerente (finanzas, precios, menú, días, impuestos)
+IDEAS_GERENTE = ["¿Me conviene subir el precio de las tortas?", "¿Qué productos me dejan más ganancia?",
+                 "¿Cuánto tengo que vender al mes para no perder?", "¿Qué debería quitar del menú?",
+                 "¿Me conviene abrir los lunes?", "¿Por qué bajaron mis ventas este año?",
+                 "¿Me conviene pedir un préstamo para otra sucursal?", "¿Qué régimen fiscal me conviene?"]
+# Nombre de cada cálculo del Gerente en palabras del dueño («Cómo lo pensé»)
+PASOS_GERENTE = {"indicadores_negocio": "Indicadores del periodo", "tendencia_mensual": "Tendencia mes a mes",
+                 "costeo_menu": "Costo y margen de cada producto", "estado_resultados": "Estado de resultados",
+                 "punto_equilibrio": "Punto de equilibrio", "simular_precio": "Simulación de precio",
+                 "rendimiento_por_dia": "Rendimiento por día de la semana",
+                 "rentabilidad_canales": "Lo que deja cada canal", "combinaciones_frecuentes": "Productos que se piden juntos",
+                 "simular_promocion": "Simulación de promoción", "pronosticar_pan": "Pronóstico de pan",
+                 "lista_de_compras": "Lista de compras", "consulta_sql": "Consulta a tus ventas",
+                 "calcular": "Cuentas con la calculadora"}
 DIAS_CORTOS = {"lunes": "Lun", "martes": "Mar", "miercoles": "Mié", "jueves": "Jue", "viernes": "Vie",
                "sabado": "Sáb", "domingo": "Dom"}
 CONFIG_GRAFICA = {"displayModeBar": False}
@@ -261,6 +280,9 @@ def sugerencias_para(r: dict, ruta_db: str) -> list[str]:
     """Siguientes preguntas lógicas según lo que se acaba de responder (el dueño solo las toca)."""
     hn = r.get("herramienta_negocio") or {}
     nombre, par = hn.get("nombre"), hn.get("parametros") or {}
+    if nombre == "gerente":  # el Gerente propone sus propias siguientes preguntas
+        propias = [s for s in hn.get("sugerencias") or [] if isinstance(s, str) and s.strip()]
+        return (propias + [s for s in IDEAS_GERENTE if s not in propias])[:3]
     if nombre == "reporte_de_ventas":
         return ["Reporte de ventas de la semana pasada", "¿Qué producto se vendió más ese día?",
                 "¿Cuánto pan compro para mañana?"]
@@ -308,6 +330,46 @@ def chips(preguntas: list[str], clave: str, columnas: int = 3) -> None:
 
 
 # ----------------------------- Sesiones ------------------------------------
+def formulario_gastos() -> None:
+    """Gastos fijos del mes y lo que paga el dueño por los insumos principales (los usa el Gerente).
+
+    Se guardan en data/jaibo/datos_dueno.yaml, en esta computadora: nunca en el POS ni en git."""
+    from datavoz.conectores.precios import leer_guardados
+    from datavoz.herramientas.negocio_jaibo import GASTOS_FIJOS, cargar_costos, guardar_datos_dueno, leer_datos_dueno
+    costos = cargar_costos()
+    gastos = {k: v for k, v in (costos.get("gastos_fijos") or {}).items() if v is not None}
+    precios = (leer_datos_dueno().get("precios_insumos") or {})
+    chedraui = (leer_guardados() or {}).get("productos") or {}
+    st.markdown('<div class="jb-nota">El gerente los usa para decirte cuánto ganas de verdad y cuánto necesitas '
+                'vender. Se guardan solo en esta computadora; también puedes decírselos en el chat.</div>',
+                unsafe_allow_html=True)
+    with st.form("gastos_dueno", border=False):
+        nuevos = {k: st.number_input(f"{etiqueta.capitalize()} al mes ($)", min_value=0.0, max_value=1_000_000.0,
+                                     value=float(gastos[k]) if k in gastos else None, step=500.0, format="%.0f",
+                                     placeholder="Sin dato")
+                  for k, etiqueta in GASTOS_FIJOS.items()}
+        st.caption("Lo que pagas por los insumos (si lo dejas vacío uso el precio de Chedraui)")
+        insumos = {"carne_res": "Carne de res ($ por kg)", "carne_cerdo": "Pulpa de cerdo ($ por kg)",
+                   "jamon": "Jamón ($ por kg)", "pan_normal": "Pan normal ($ por pieza)",
+                   "pan_mega": "Pan Mega ($ por pieza)"}
+        nuevos_precios = {}
+        for k, etiqueta in insumos.items():
+            ref = (chedraui.get(k) or {})
+            ref = ref.get("precio_kg") or ref.get("precio")
+            nuevos_precios[k] = st.number_input(etiqueta, min_value=0.0, max_value=5000.0,
+                                                value=float(precios[k]) if k in precios else None, step=1.0,
+                                                format="%.2f",
+                                                placeholder=f"Chedraui: ${ref:,.2f}" if ref else "Sin dato")
+        if st.form_submit_button("Guardar mis gastos", icon=":material/save:", type="primary", width="stretch"):
+            guardado = guardar_datos_dueno(gastos={k: v for k, v in nuevos.items() if v is not None},
+                                           precios_insumos={k: v for k, v in nuevos_precios.items() if v},
+                                           fuente="app")
+            if guardado:
+                st.toast("Listo: el gerente ya usa tus gastos.", icon=":material/check_circle:")
+            else:
+                st.toast("No hay datos nuevos para guardar.", icon=":material/info:")
+
+
 def sesiones_jaibo() -> list[dict]:
     return [s for s in sesiones.listar() if "Jaibo" in (s.get("origen_datos") or "")]
 
@@ -342,7 +404,8 @@ def mensajes_desde_historial(historial: list[dict]) -> list[dict]:
     for t in historial or []:
         if t.get("pregunta"):
             mensajes.append({"rol": "user", "texto": t["pregunta"]})
-        r = {k: t.get(k) for k in ("respuesta", "intencion", "sql", "resultado", "pregunta", "pregunta_completa")}
+        r = {k: t.get(k) for k in ("respuesta", "intencion", "sql", "resultado", "pregunta", "pregunta_completa",
+                                   "verificacion", "herramienta_negocio")}
         spec = (t.get("grafica") or {}).get("spec")
         res = t.get("resultado") or {}
         if spec and res.get("columnas"):
@@ -409,12 +472,32 @@ def sin_latex(texto: str) -> str:
     return (texto or "").replace("$", "\\$")  # en Markdown de Streamlit «$…$» sería una fórmula
 
 
+def mostrar_razonamiento(hn: dict) -> None:
+    """«Cómo lo pensé»: lo que entendió el Gerente, su plan y cada cálculo que hizo (con para qué)."""
+    razon = hn.get("razonamiento") or {}
+    st.markdown("**Cómo lo pensé**")
+    for etiqueta, clave in (("Entendí", "entendi"), ("Mi plan", "plan")):
+        if razon.get(clave):
+            st.caption(sin_latex(f"{etiqueta}: {razon[clave]}"))
+    pasos = (hn.get("parametros") or {}).get("herramientas") or []
+    if pasos:
+        st.markdown(sin_latex("\n".join(
+            f"{i}. **{PASOS_GERENTE.get(p.get('herramienta'), p.get('herramienta'))}**"
+            + (f" — {p['para_que']}" if p.get("para_que") else "")
+            + ("" if p.get("ok", True) else " *(no se pudo calcular)*") for i, p in enumerate(pasos, 1))))
+    if hn.get("supuestos"):
+        st.caption(sin_latex("Supuestos: " + " · ".join(str(s) for s in hn["supuestos"][:6])))
+
+
 def mostrar_detalles(r: dict) -> None:
     resultado = r.get("resultado") or {}
+    hn = r.get("herramienta_negocio") or {}
     with st.expander("Ver cómo lo calculé", icon=":material/search:"):
         if r.get("pregunta_completa") and r.get("pregunta_completa") != r.get("pregunta"):
             st.caption(f"Entendí tu pregunta como: *{r['pregunta_completa']}*")
-        if r.get("explicacion_sql") and not r.get("sql"):
+        if hn.get("nombre") == "gerente":
+            mostrar_razonamiento(hn)
+        elif r.get("explicacion_sql") and not r.get("sql"):
             st.caption(sin_latex(r["explicacion_sql"]))
         if r.get("sql"):
             st.code(r["sql"], language="sql")
@@ -786,6 +869,8 @@ with st.sidebar:
 
     # Herramientas: archivo (simulación del Limpiador con confirmación del dueño), reporte y PDF
     st.markdown(estilos.seccion("reporte", "Herramientas"), unsafe_allow_html=True)
+    with st.expander("Tus gastos y costos", icon=":material/payments:"):
+        formulario_gastos()
     with st.expander("Revisar un archivo de ventas", icon=":material/upload_file:"):
         archivo = st.file_uploader("CSV o Excel de ventas", type=["csv", "xlsx", "xls"], label_visibility="collapsed",
                                    key=f"subir_{sesion.sesion_id}")
@@ -814,7 +899,8 @@ with st.sidebar:
     with st.expander("Detalles técnicos", icon=":material/settings:"):
         if proveedores and proveedores[0] == "gemini":
             st.markdown(estilos.chip("modelo", f"Gemini · agentes: <b>{cfg.modelo_gemini}</b><br>"
-                                               f"SQL: <b>{cfg.modelo_gemini_sql}</b>"), unsafe_allow_html=True)
+                                               f"SQL: <b>{cfg.modelo_gemini_sql}</b><br>"
+                                               f"Gerente: <b>{cfg.modelo_gemini_gerente}</b>"), unsafe_allow_html=True)
             st.markdown(f'<div class="jb-nota">Respaldo automático: '
                         f'{", ".join(cfg.modelos_gemini_respaldo + proveedores[1:])}</div>', unsafe_allow_html=True)
         elif proveedores:
@@ -876,10 +962,10 @@ with pestanas[0]:
     if not st.session_state.mensajes and not en_curso:
         st.markdown('<div class="jb-bienvenida"><h3>¿En qué te ayudo hoy?</h3><p>Toca una tarjeta, escribe tu '
                     'pregunta abajo o grábala con tu voz.</p></div>', unsafe_allow_html=True)
-        for fila in (ACCIONES[:2], ACCIONES[2:]):
+        for inicio in range(0, len(ACCIONES), 2):
             columnas = st.columns(2)
-            for j, (ico, titulo, desc, pregunta_accion) in enumerate(fila):
-                i = ACCIONES.index((ico, titulo, desc, pregunta_accion))
+            for j, (ico, titulo, desc, pregunta_accion) in enumerate(ACCIONES[inicio:inicio + 2]):
+                i = inicio + j
                 with columnas[j].container(key=f"accion_{i}"):
                     st.markdown(estilos.accion(ico, titulo, desc), unsafe_allow_html=True)
                     if st.button("Preguntar", key=f"btn_accion_{i}", icon=":material/arrow_forward:", width="stretch"):
@@ -888,6 +974,8 @@ with pestanas[0]:
         if alertas:
             st.markdown(estilos.chip("aviso", f"<b>{len(alertas)} alerta{'s' if len(alertas) > 1 else ''}</b>: "
                                               f"{alertas[0]['mensaje']} Más en «Mi semana»."), unsafe_allow_html=True)
+        with st.expander("Decisiones para tu gerente: precios, menú, ganancias, impuestos", icon=":material/work:"):
+            chips(IDEAS_GERENTE, "gerente", columnas=2)
         with st.expander("Más ideas de preguntas sobre lo que ya vendiste", icon=":material/lightbulb:"):
             chips(SUGERENCIAS, "inicio", columnas=2)
     for i, m in enumerate(st.session_state.mensajes):

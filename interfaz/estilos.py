@@ -7,6 +7,7 @@ Todos los colores, tamaños, espacios y esquinas vienen de interfaz/tema.py como
 from __future__ import annotations
 
 import html
+import re
 
 from . import tema
 from .iconos import icono, jaiba
@@ -134,6 +135,7 @@ _REGLAS = """
   .jb-reco { animation:jbAparece .5s .15s both, jbBrillo 1.2s .5s 1; }
   [class*="st-key-accion_"] { animation:jbAparece .5s both; }
   .st-key-accion_1 { animation-delay:.06s; } .st-key-accion_2 { animation-delay:.12s; } .st-key-accion_3 { animation-delay:.18s; }
+  .st-key-accion_4 { animation-delay:.24s; } .st-key-accion_5 { animation-delay:.30s; }
   [class*="st-key-accion_"]:hover { transform:translateY(-3px); }
   [class*="st-key-accion_"] .jb-accion .ico { transition:transform .2s; }
   [class*="st-key-accion_"]:hover .jb-accion .ico { transform:rotate(-6deg) scale(1.08); }
@@ -147,6 +149,7 @@ _REGLAS = """
              color:var(--c-carbon); font-size:var(--t-base); line-height:1.45; }
   .jb-reco svg { flex:none; color:var(--c-rojo); margin-top:2px; }
   .jb-reco b { color:var(--c-rojo-oscuro); }
+  .jb-reco ol { margin:var(--e-1) 0 0; padding-left:var(--e-4); } .jb-reco li { margin:var(--e-1) 0 0; }
   .jb-verif { display:inline-flex; gap:var(--e-2); align-items:center; font-size:var(--t-sm); color:var(--c-texto-suave);
               margin-top:var(--e-1); }
   .jb-verif.ok svg { color:var(--c-verde); } .jb-verif.no svg { color:var(--c-rojo); }
@@ -228,8 +231,36 @@ def accion(nombre_icono: str, titulo: str, descripcion: str) -> str:
             f'<div class="titulo">{html.escape(titulo)}</div><div class="desc">{html.escape(descripcion)}</div></div>')
 
 
+def _negritas(texto: str) -> str:
+    return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", html.escape(texto))
+
+
 def recomendacion(texto: str) -> str:
-    return (f'<div class="jb-reco">{icono("foco", 18, 2)}<div><b>Recomendación:</b> {html.escape(texto)}</div></div>')
+    """Recomendación destacada; si trae varios pasos («1. …», «- …») se muestran como lista numerada."""
+    intro, pasos = [], []
+    for linea in (texto or "").splitlines():
+        linea = linea.strip()
+        if not linea:
+            continue
+        m = re.match(r"(\d+[.)]|[-*•])\s+", linea)
+        if m:
+            pasos.append(linea[m.end():])
+        elif pasos:
+            pasos[-1] += " " + linea
+        else:
+            intro.append(linea)
+    if len(pasos) < 2:
+        junto = " ".join(x.strip() for x in (texto or "").splitlines() if x.strip())
+        intro, pasos = [re.sub(r"^[-*•]\s+", "", junto)], []
+        marcas = list(re.finditer(r"(?:^|\s)(\d)[.)]\s+", junto))  # «1) … 2) …» en un solo renglón
+        if len(marcas) >= 2 and [int(m.group(1)) for m in marcas] == list(range(1, len(marcas) + 1)):
+            intro = [junto[:marcas[0].start()].strip()]
+            pasos = [junto[m.end():(marcas[i + 1].start() if i + 1 < len(marcas) else len(junto))].strip()
+                     for i, m in enumerate(marcas)]
+    cuerpo = _negritas(" ".join(x for x in intro if x))
+    if pasos:
+        cuerpo += "<ol>" + "".join(f"<li>{_negritas(x)}</li>" for x in pasos) + "</ol>"
+    return f'<div class="jb-reco">{icono("foco", 18, 2)}<div><b>Recomendación:</b> {cuerpo}</div></div>'
 
 
 def verificacion(ok: bool, texto: str) -> str:

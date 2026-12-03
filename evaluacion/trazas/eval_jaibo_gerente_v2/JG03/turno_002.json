@@ -1,0 +1,506 @@
+{
+ "sesion": "JG03",
+ "turno": 2,
+ "fecha": "2026-12-03T14:57:45",
+ "entrada": {
+  "pregunta": "¿Y cuánto tengo que vender al mes para no perder?",
+  "audio": null,
+  "archivo": null
+ },
+ "pregunta": "¿Y cuánto tengo que vender al mes para no perder?",
+ "pregunta_completa": "¿Cuánto tengo que vender al mes para no perder, considerando que pago 8,000 de renta y 20 mil de sueldos al mes?",
+ "intencion": "consulta_datos",
+ "es_seguimiento": true,
+ "respuesta": "Para cubrir tus gastos fijos actuales de $28,000 al mes, necesitas vender al menos $66,200. Esto equivale a realizar unas 14 órdenes diarias con tu ticket promedio actual. Actualmente estás vendiendo cerca de $81,585, lo que te da un margen de seguridad del 18.9 %; es decir, tus ventas podrían caer hasta ese punto antes de empezar a perder dinero.\n\nLo que dicen tus números:\n- Venta mensual necesaria: $66,200.\n- Margen de contribución: 42.3 % (es lo que queda de cada peso vendido tras pagar insumos, comisiones y empaque).\n- Venta mensual actual: $81,585 (estimada).\n- Prime cost (insumos + sueldos): 71.1 %, lo cual está por encima de la referencia saludable (55-65 %), principalmente por el costo de insumos.\n\nOjo: Este cálculo es una estimación. Falta incluir gastos como luz, gas, agua e internet, lo que elevará tu punto de equilibrio real. Además, el costo de insumos es un supuesto basado en precios de supermercado; si logras mejores precios con proveedores, tu margen mejorará y tu punto de equilibrio bajará.\n\nRecomendación:\n1. Haz una lista de tus gastos de luz, gas, agua e internet para conocer tu gasto fijo real y ajustar esta meta.\n2. Revisa el costo de tus insumos principales (carne y pan), ya que tu food cost del 46.6 % es alto para el sector; negociar con proveedores es la forma más rápida de aumentar tu utilidad.\n3. Mantén el enfoque en las ventas de mostrador para reducir la dependencia de las apps, que actualmente consumen el 9.2 % de tu venta total.",
+ "sql": null,
+ "explicacion_sql": "El dueño quiere conocer su punto de equilibrio mensual para cubrir sus gastos fijos actuales de $28,000. Calcularé el punto de equilibrio mensual utilizando el margen de contribución promedio de los últimos 90 días, considerando los gastos fijos reportados y estimando los costos variables (insumos y comisiones) para obtener una cifra realista.",
+ "resultado": {
+  "columnas": [
+   "escenario",
+   "gastos_fijos_mensuales",
+   "venta_mensual_necesaria",
+   "venta_por_dia_abierto_necesaria",
+   "ordenes_por_dia_necesarias",
+   "venta_mensual_actual",
+   "diferencia_mensual",
+   "margen_de_seguridad_pct"
+  ],
+  "filas": [
+   [
+    "tus gastos fijos conocidos",
+    28000.0,
+    66200.02,
+    2390.08,
+    13.4,
+    81585.49,
+    15385.47,
+    18.9
+   ],
+   [
+    "si tus gastos fijos fueran $10,000",
+    10000.0,
+    23642.86,
+    853.6,
+    4.8,
+    81585.49,
+    57942.63,
+    71.0
+   ],
+   [
+    "si tus gastos fijos fueran $20,000",
+    20000.0,
+    47285.73,
+    1707.2,
+    9.6,
+    81585.49,
+    34299.76,
+    42.0
+   ],
+   [
+    "si tus gastos fijos fueran $30,000",
+    30000.0,
+    70928.59,
+    2560.8,
+    14.4,
+    81585.49,
+    10656.9,
+    13.1
+   ],
+   [
+    "si tus gastos fijos fueran $40,000",
+    40000.0,
+    94571.46,
+    3414.41,
+    19.2,
+    81585.49,
+    -12985.96,
+    -15.9
+   ]
+  ],
+  "n_filas": 5,
+  "error": null,
+  "ejecutada": true,
+  "herramienta": "punto_equilibrio",
+  "titulo": "Punto de equilibrio",
+  "grafica_sugerida": {
+   "tipo": "barras",
+   "x": "escenario",
+   "y": [
+    "venta_mensual_necesaria",
+    "venta_mensual_actual"
+   ],
+   "titulo": "Lo que necesitas vender al mes contra lo que vendes"
+  }
+ },
+ "consultas_apoyo": [
+  {
+   "proposito": "datos base del cálculo",
+   "columnas": [
+    "concepto",
+    "valor"
+   ],
+   "filas": [
+    [
+     "margen de contribución (% de la venta)",
+     42.3
+    ],
+    [
+     "venta mensual actual (estimada)",
+     81585.49
+    ],
+    [
+     "días que abres al mes (promedio)",
+     27.7
+    ],
+    [
+     "ticket promedio",
+     178.12
+    ],
+    [
+     "venta necesaria por cada $1,000 de gastos fijos",
+     2364.29
+    ]
+   ],
+   "n_filas": 5,
+   "error": null,
+   "ejecutada": true
+  },
+  {
+   "proposito": "Estado de resultados · últimos 90 días",
+   "columnas": [
+    "concepto",
+    "monto",
+    "porcentaje_de_la_venta"
+   ],
+   "filas": [
+    [
+     "Venta cobrada",
+     241536.0,
+     100.0
+    ],
+    [
+     "(−) Insumos (food cost)",
+     112505.29,
+     46.6
+    ],
+    [
+     "(−) Comisiones de Didi y Rappi",
+     22240.5,
+     9.2
+    ],
+    [
+     "(−) Empaque",
+     4630.0,
+     1.9
+    ],
+    [
+     "= Margen de contribución",
+     102160.21,
+     42.3
+    ],
+    [
+     "(−) Renta",
+     23684.21,
+     9.8
+    ],
+    [
+     "(−) Sueldos y pagos al personal",
+     59210.53,
+     24.5
+    ],
+    [
+     "= Utilidad estimada (faltan gastos)",
+     19265.47,
+     8.0
+    ]
+   ],
+   "n_filas": 8,
+   "error": null,
+   "ejecutada": true
+  },
+  {
+   "proposito": "indicadores contra referencias de restaurantes",
+   "columnas": [
+    "indicador",
+    "tu_negocio",
+    "referencia"
+   ],
+   "filas": [
+    [
+     "food cost (% de la venta)",
+     46.6,
+     "28 a 35"
+    ],
+    [
+     "comisiones de apps (% de la venta total)",
+     9.2,
+     "—"
+    ],
+    [
+     "margen de contribución (% de la venta)",
+     42.3,
+     "—"
+    ],
+    [
+     "sueldos (% de la venta)",
+     24.5,
+     "25 a 35"
+    ],
+    [
+     "prime cost: insumos + sueldos (% de la venta)",
+     71.1,
+     "55 a 65"
+    ]
+   ],
+   "n_filas": 5,
+   "error": null,
+   "ejecutada": true
+  },
+  {
+   "proposito": "datos del periodo",
+   "columnas": [
+    "concepto",
+    "valor"
+   ],
+   "filas": [
+    [
+     "órdenes",
+     1356
+    ],
+    [
+     "días que abrió",
+     82
+    ],
+    [
+     "días calendario",
+     90
+    ],
+    [
+     "venta a crédito por cobrar a empresas",
+     38652.0
+    ],
+    [
+     "gastos fijos mensuales conocidos",
+     28000.0
+    ]
+   ],
+   "n_filas": 5,
+   "error": null,
+   "ejecutada": true
+  }
+ ],
+ "verificacion": {
+  "total_cifras": 16,
+  "verificadas": 16,
+  "no_verificadas": [],
+  "porcentaje": 100.0,
+  "ok": true
+ },
+ "intentos_sql": [],
+ "sql_ejecutadas": [
+  "SELECT MAX(fecha) AS f FROM ordenes",
+  "SELECT canal, COUNT(*) AS ordenes, SUM(monto_total) AS venta, COUNT(*) FILTER (WHERE tipo_orden = 'Para Llevar' OR canal IN ('Didi', 'Rappi')) AS llevar FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-08-18' AND DATE '2026-11-15' GROUP BY canal",
+  "SELECT producto, categoria, SUM(cantidad) AS unidades, SUM(total) AS venta, SUM(total) FILTER (WHERE precio_unitario > 0) / NULLIF(SUM(cantidad) FILTER (WHERE precio_unitario > 0), 0) AS precio_promedio FROM ventas WHERE fecha BETWEEN DATE '2026-08-18' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto, categoria HAVING SUM(cantidad) > 0",
+  "SELECT COUNT(DISTINCT fecha) AS n FROM ordenes WHERE fecha BETWEEN DATE '2026-08-18' AND DATE '2026-11-15'",
+  "SELECT MAX(fecha) AS f FROM ordenes",
+  "SELECT canal, COUNT(*) AS ordenes, SUM(monto_total) AS venta, COUNT(*) FILTER (WHERE tipo_orden = 'Para Llevar' OR canal IN ('Didi', 'Rappi')) AS llevar FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-08-18' AND DATE '2026-11-15' GROUP BY canal",
+  "SELECT producto, categoria, SUM(cantidad) AS unidades, SUM(total) AS venta, SUM(total) FILTER (WHERE precio_unitario > 0) / NULLIF(SUM(cantidad) FILTER (WHERE precio_unitario > 0), 0) AS precio_promedio FROM ventas WHERE fecha BETWEEN DATE '2026-08-18' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto, categoria HAVING SUM(cantidad) > 0",
+  "SELECT COUNT(DISTINCT fecha) AS n FROM ordenes WHERE fecha BETWEEN DATE '2026-08-18' AND DATE '2026-11-15'"
+ ],
+ "transcripcion": null,
+ "limpieza": null,
+ "reporte_pdf": null,
+ "pasos": [
+  {
+   "agente": "Orquestador",
+   "accion": "clasificar_intencion",
+   "hora": "14:57:37",
+   "duracion_s": 3.992,
+   "llamadas_llm": [
+    {
+     "rol": "orquestador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 1.048,
+     "tokens_entrada": 1993,
+     "tokens_salida": 130,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intencion": "consulta_datos",
+    "reencauzada": null,
+    "analisis": "gerente",
+    "es_seguimiento": true,
+    "pregunta_completa": "¿Cuánto tengo que vender al mes para no perder, considerando que pago 8,000 de renta y 20 mil de sueldos al mes?",
+    "contexto": {
+     "periodo": "mensual",
+     "producto": null,
+     "categoria": null,
+     "metrica": "dinero"
+    }
+   }
+  },
+  {
+   "agente": "Gerente",
+   "accion": "razonar_y_decidir",
+   "hora": "14:57:45",
+   "duracion_s": 8.49,
+   "llamadas_llm": [
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 3.058,
+     "tokens_entrada": 10315,
+     "tokens_salida": 299,
+     "ok": true,
+     "error": null
+    },
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 2.991,
+     "tokens_entrada": 12140,
+     "tokens_salida": 500,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "razonamiento": {
+     "entendi": "El dueño quiere conocer su punto de equilibrio mensual para cubrir sus gastos fijos actuales de $28,000.",
+     "plan": "Calcularé el punto de equilibrio mensual utilizando el margen de contribución promedio de los últimos 90 días, considerando los gastos fijos reportados y estimando los costos variables (insumos y comisiones) para obtener una cifra realista."
+    },
+    "herramientas": [
+     {
+      "herramienta": "punto_equilibrio",
+      "para_que": "Calcular la venta necesaria para cubrir los gastos fijos y no tener pérdidas.",
+      "ok": true,
+      "parametros": {
+       "dias": 90,
+       "gastos_fijos": {
+        "renta": 8000.0,
+        "sueldos": 20000.0
+       }
+      }
+     },
+     {
+      "herramienta": "estado_resultados",
+      "para_que": "Obtener el margen de contribución real promedio de los últimos 3 meses para el cálculo del punto de equilibrio.",
+      "ok": true,
+      "parametros": {
+       "dias": 90,
+       "gastos_fijos": {
+        "renta": 8000.0,
+        "sueldos": 20000.0
+       }
+      }
+     }
+    ],
+    "descartadas": [],
+    "rondas_extra": 0,
+    "llamadas_llm_gerente": 2,
+    "datos_anotados": {},
+    "datos_que_parecen_instruccion": [],
+    "verificacion": {
+     "total_cifras": 16,
+     "verificadas": 16,
+     "no_verificadas": [],
+     "porcentaje": 100.0,
+     "ok": true
+    },
+    "error_llm": null
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "actualizar_memoria",
+   "hora": "14:57:45",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "turnos_en_memoria": 2,
+    "contexto": {
+     "datos_dueno": {
+      "gastos_fijos": {
+       "renta": 8000.0,
+       "sueldos": 20000.0
+      }
+     },
+     "ultima_pregunta": "¿Cuánto tengo que vender al mes para no perder, considerando que pago 8,000 de renta y 20 mil de sueldos al mes?",
+     "periodo": "mensual",
+     "metrica": "dinero"
+    },
+    "tarjetas_dashboard": 1
+   }
+  }
+ ],
+ "error": null,
+ "decision_supervisor": "continuar",
+ "analisis": "gerente",
+ "herramienta_negocio": {
+  "nombre": "gerente",
+  "titulo": "Análisis del Gerente",
+  "parametros": {
+   "herramientas": [
+    {
+     "herramienta": "punto_equilibrio",
+     "para_que": "Calcular la venta necesaria para cubrir los gastos fijos y no tener pérdidas.",
+     "ok": true,
+     "parametros": {
+      "dias": 90,
+      "gastos_fijos": {
+       "renta": 8000.0,
+       "sueldos": 20000.0
+      }
+     }
+    },
+    {
+     "herramienta": "estado_resultados",
+     "para_que": "Obtener el margen de contribución real promedio de los últimos 3 meses para el cálculo del punto de equilibrio.",
+     "ok": true,
+     "parametros": {
+      "dias": 90,
+      "gastos_fijos": {
+       "renta": 8000.0,
+       "sueldos": 20000.0
+      }
+     }
+    }
+   ]
+  },
+  "supuestos": [
+   "tortas costeadas con su receta (gramos de costos.yaml) y precios de referencia de Chedraui al menudeo; con tu proveedor seguramente pagas menos (dime cuánto pagas el kilo de carne) (SUPUESTO: porciones estimadas)",
+   "lo que no tiene receta (tacos, gorditas, bebidas, desayunos, platillo del día) se costea con 35% del precio (SUPUESTO: dame el costo real de esos productos)",
+   "comisión de Didi de 25% (SUPUESTO)",
+   "comisión de Rappi de 25% (SUPUESTO)",
+   "empaque de $5.00 por orden para llevar o de app (SUPUESTO)",
+   "faltan gastos fijos (luz, gas, agua, internet y teléfono, otros gastos fijos): el punto de equilibrio real es más alto",
+   "no conozco estos gastos fijos: luz, gas, agua, internet y teléfono, otros gastos fijos (la utilidad real será menor)",
+   "gastos fijos mensuales prorrateados a 90 días"
+  ],
+  "sugerencias": [
+   "¿Cuánto tendría que vender si mis gastos fijos totales fueran de $35,000?",
+   "¿Qué productos me dejan más margen de contribución para priorizarlos?",
+   "¿Cómo puedo bajar mi food cost del 46 % al 35 %?"
+  ],
+  "razonamiento": {
+   "entendi": "El dueño quiere conocer su punto de equilibrio mensual para cubrir sus gastos fijos actuales de $28,000.",
+   "plan": "Calcularé el punto de equilibrio mensual utilizando el margen de contribución promedio de los últimos 90 días, considerando los gastos fijos reportados y estimando los costos variables (insumos y comisiones) para obtener una cifra realista."
+  },
+  "datos_anotados": {}
+ },
+ "carga_pendiente": null,
+ "recordatorio": null,
+ "duracion_s": 12.49,
+ "llamadas_llm": [
+  {
+   "rol": "orquestador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 1.048,
+   "tokens_entrada": 1993,
+   "tokens_salida": 130,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 3.058,
+   "tokens_entrada": 10315,
+   "tokens_salida": 299,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 2.991,
+   "tokens_entrada": 12140,
+   "tokens_salida": 500,
+   "ok": true,
+   "error": null
+  }
+ ],
+ "tokens": 25377,
+ "grafica": {
+  "spec": {
+   "tipo": "barras",
+   "x": "escenario",
+   "y": [
+    "venta_mensual_necesaria",
+    "venta_mensual_actual"
+   ],
+   "titulo": "Lo que necesitas vender al mes contra lo que vendes",
+   "color": null,
+   "y_dim": null,
+   "valor": null
+  }
+ }
+}

@@ -1,0 +1,704 @@
+{
+ "sesion": "JG05",
+ "turno": 1,
+ "fecha": "2026-12-03T09:52:46",
+ "entrada": {
+  "pregunta": "¿Me conviene subirle 5 pesos a las tortas?",
+  "audio": null,
+  "archivo": null
+ },
+ "pregunta": "¿Me conviene subirle 5 pesos a las tortas?",
+ "pregunta_completa": "¿Me conviene subirle 5 pesos a las tortas?",
+ "intencion": "consulta_datos",
+ "es_seguimiento": false,
+ "respuesta": "Sí te conviene subirle $5 a las tortas porque dejaría unos $2,873 más al mes si vendes lo mismo, y soportan bien una bajada de clientes antes de perder dinero.\n\nLo que dicen tus números:\n- Las tortas más vendidas son la Mega barda (203 pzas) y la Barda normal (173 pzas) en los últimos 30 días.\n- Si subes $5, la Mega barda aguanta perder hasta 13.1% de sus ventas sin ganar menos.\n- La Barda normal aguanta perder hasta 11.2% de sus ventas sin perder el margen actual.\n- Las demás tortas soportan entre 5.6% y 6.6% de caída en volumen.\n\nOjo: El cálculo usa costos estimados con precios de Chedraui al menudeo; con tu proveedor real tus márgenes podrían ser distintos.\n\nRecomendación:\n1. Súbele $5 primero a tus tortas estrella (Mega barda y Barda normal) que son las que más volumen tienen y mejor margen de tolerancia ofrecen.\n2. Prueba el nuevo precio durante 3 semanas y mide si las piezas vendidas bajan más del 10%.\n3. Revisa en el POS al terminar el mes si el ingreso extra compensa cualquier ajuste en el volumen.",
+ "sql": null,
+ "explicacion_sql": "El dueño quiere saber si le conviene subir $5 a las tortas. Analizaré el impacto de subir $5 a las tortas calculando cuántas ventas se podrían perder sin ganar menos, y evaluando el margen actual con la herramienta de simulación de precios.",
+ "resultado": {
+  "columnas": [
+   "producto",
+   "precio_actual",
+   "precio_nuevo",
+   "costo_insumos",
+   "margen_actual",
+   "margen_nuevo",
+   "piezas_por_semana",
+   "margen_extra_por_semana_si_se_vende_igual",
+   "ventas_que_puedes_perder_sin_perder_dinero_pct",
+   "piezas_minimas_por_semana",
+   "ventas_que_tendrian_que_subir_pct"
+  ],
+  "filas": [
+   [
+    "Mega barda",
+    110.0,
+    115.0,
+    76.73,
+    33.27,
+    38.27,
+    47.4,
+    236.83,
+    13.1,
+    41.2,
+    null
+   ],
+   [
+    "Barda normal",
+    95.0,
+    100.0,
+    55.51,
+    39.49,
+    44.49,
+    40.4,
+    201.83,
+    11.2,
+    35.8,
+    null
+   ],
+   [
+    "Pierna normal",
+    95.0,
+    100.0,
+    23.48,
+    71.52,
+    76.52,
+    11.0,
+    54.83,
+    6.5,
+    10.3,
+    null
+   ],
+   [
+    "Mega pierna",
+    110.0,
+    115.0,
+    33.49,
+    76.51,
+    81.51,
+    10.5,
+    52.5,
+    6.1,
+    9.9,
+    null
+   ],
+   [
+    "Mega mixta",
+    125.0,
+    130.0,
+    47.04,
+    77.96,
+    82.96,
+    9.8,
+    49.0,
+    6.0,
+    9.2,
+    null
+   ],
+   [
+    "Barbacoa normal",
+    100.0,
+    105.0,
+    28.71,
+    71.29,
+    76.29,
+    5.6,
+    28.0,
+    6.6,
+    5.2,
+    null
+   ],
+   [
+    "Mixta normal",
+    110.0,
+    115.0,
+    33.52,
+    76.48,
+    81.48,
+    4.2,
+    21.0,
+    6.1,
+    3.9,
+    null
+   ],
+   [
+    "Mega barbacoa",
+    125.0,
+    130.0,
+    40.55,
+    84.45,
+    89.45,
+    3.5,
+    17.5,
+    5.6,
+    3.3,
+    null
+   ]
+  ],
+  "n_filas": 8,
+  "error": null,
+  "ejecutada": true,
+  "herramienta": "simular_precio",
+  "titulo": "Simulación de precio",
+  "grafica_sugerida": {
+   "tipo": "barras_horizontales",
+   "x": "producto",
+   "y": [
+    "margen_extra_por_semana_si_se_vende_igual"
+   ],
+   "titulo": "Lo que ganarías de más por semana si se vende igual"
+  }
+ },
+ "consultas_apoyo": [
+  {
+   "proposito": "resumen de la simulación (por semana)",
+   "columnas": [
+    "concepto",
+    "valor"
+   ],
+   "filas": [
+    [
+     "margen semanal de esos productos hoy",
+     6537.68
+    ],
+    [
+     "margen extra por semana si se vende lo mismo",
+     661.5
+    ],
+    [
+     "margen extra por mes si se vende lo mismo",
+     2872.8
+    ]
+   ],
+   "n_filas": 3,
+   "error": null,
+   "ejecutada": true
+  },
+  {
+   "proposito": "Cómo va el negocio · últimos 30 días",
+   "columnas": [
+    "indicador",
+    "periodo_actual",
+    "periodo_anterior",
+    "cambio_pct",
+    "hace_un_anio",
+    "cambio_vs_hace_un_anio_pct"
+   ],
+   "filas": [
+    [
+     "Venta cobrada",
+     92566.0,
+     69625.0,
+     32.9,
+     null,
+     null
+    ],
+    [
+     "Órdenes",
+     516,
+     403,
+     28.0,
+     null,
+     null
+    ],
+    [
+     "Ticket promedio",
+     179.39,
+     172.77,
+     3.8,
+     null,
+     null
+    ],
+    [
+     "Días que abrió",
+     29,
+     26,
+     11.5,
+     null,
+     null
+    ],
+    [
+     "Venta por día abierto",
+     3191.93,
+     2677.88,
+     19.2,
+     null,
+     null
+    ],
+    [
+     "Órdenes por día abierto",
+     17.8,
+     15.5,
+     14.8,
+     null,
+     null
+    ],
+    [
+     "Tortas vendidas",
+     567,
+     417,
+     36.0,
+     null,
+     null
+    ],
+    [
+     "Descuentos por promociones",
+     523.0,
+     624.0,
+     -16.2,
+     null,
+     null
+    ],
+    [
+     "Pedidos corregidos",
+     28,
+     18,
+     55.6,
+     null,
+     null
+    ],
+    [
+     "% de la venta en Didi y Rappi",
+     37.4,
+     36.2,
+     null,
+     null,
+     null
+    ],
+    [
+     "Venta a crédito (Legacy y Automatas)",
+     14939.0,
+     11095.0,
+     34.6,
+     null,
+     null
+    ]
+   ],
+   "n_filas": 11,
+   "error": null,
+   "ejecutada": true
+  },
+  {
+   "proposito": "venta por canal en el periodo",
+   "columnas": [
+    "canal",
+    "ordenes",
+    "venta_cobrada",
+    "porcentaje"
+   ],
+   "filas": [
+    [
+     "Local",
+     256,
+     43023.0,
+     46.5
+    ],
+    [
+     "Didi",
+     131,
+     24609.0,
+     26.6
+    ],
+    [
+     "Legacy",
+     60,
+     11462.0,
+     12.4
+    ],
+    [
+     "Rappi",
+     49,
+     9995.0,
+     10.8
+    ],
+    [
+     "Automatas",
+     20,
+     3477.0,
+     3.8
+    ]
+   ],
+   "n_filas": 5,
+   "error": null,
+   "ejecutada": true
+  },
+  {
+   "proposito": "productos que más dinero dejaron y su cambio contra el periodo anterior",
+   "columnas": [
+    "producto",
+    "unidades",
+    "venta",
+    "unidades_periodo_anterior",
+    "cambio_pct"
+   ],
+   "filas": [
+    [
+     "Mega barda",
+     203,
+     22330.0,
+     157,
+     29.3
+    ],
+    [
+     "Barda normal",
+     173,
+     16435.0,
+     139,
+     24.5
+    ],
+    [
+     "Mega mixta",
+     42,
+     5250.0,
+     35,
+     20.0
+    ],
+    [
+     "Mega pierna",
+     45,
+     4950.0,
+     20,
+     125.0
+    ],
+    [
+     "Gordita",
+     161,
+     4508.0,
+     93,
+     73.1
+    ],
+    [
+     "Pierna normal",
+     47,
+     4465.0,
+     27,
+     74.1
+    ],
+    [
+     "Tacos de barbacoa",
+     136,
+     4080.0,
+     144,
+     -5.6
+    ],
+    [
+     "Coca cola",
+     105,
+     3675.0,
+     77,
+     36.4
+    ]
+   ],
+   "n_filas": 8,
+   "error": null,
+   "ejecutada": true
+  },
+  {
+   "proposito": "venta promedio por día de la semana en el periodo",
+   "columnas": [
+    "dia_semana",
+    "dias_abiertos",
+    "venta_promedio_por_dia"
+   ],
+   "filas": [
+    [
+     "lunes",
+     3,
+     2594.33
+    ],
+    [
+     "martes",
+     4,
+     3049.5
+    ],
+    [
+     "miercoles",
+     4,
+     2820.75
+    ],
+    [
+     "jueves",
+     4,
+     3351.0
+    ],
+    [
+     "viernes",
+     4,
+     3567.75
+    ],
+    [
+     "sabado",
+     5,
+     3461.4
+    ],
+    [
+     "domingo",
+     5,
+     3264.0
+    ]
+   ],
+   "n_filas": 7,
+   "error": null,
+   "ejecutada": true
+  }
+ ],
+ "verificacion": {
+  "total_cifras": 16,
+  "verificadas": 16,
+  "no_verificadas": [],
+  "porcentaje": 100.0,
+  "ok": true
+ },
+ "intentos_sql": [],
+ "sql_ejecutadas": [
+  "SELECT MAX(fecha) AS f FROM ordenes",
+  "SELECT producto, categoria, SUM(cantidad) AS unidades, SUM(total) AS venta, SUM(total) FILTER (WHERE precio_unitario > 0) / NULLIF(SUM(cantidad) FILTER (WHERE precio_unitario > 0), 0) AS precio_promedio FROM ventas WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto, categoria HAVING SUM(cantidad) > 0",
+  "SELECT MAX(fecha) AS f FROM ordenes",
+  "SELECT COUNT(*) FILTER (WHERE NOT cancelada) AS ordenes, SUM(monto_total) FILTER (WHERE NOT cancelada) AS cobrado, COUNT(DISTINCT fecha) AS dias_abiertos, SUM(descuento) FILTER (WHERE NOT cancelada) AS descuentos, COUNT(*) FILTER (WHERE cancelada) AS corregidas, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Didi', 'Rappi')) AS apps, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Legacy', 'Automatas')) AS credito FROM ordenes WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15'",
+  "SELECT SUM(cantidad) AS t FROM ventas WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' AND producto IN ('Barbacoa normal', 'Barda normal', 'Mixta normal', 'Pierna normal', 'Mega barbacoa', 'Mega barda', 'Mega mixta', 'Mega pierna')",
+  "SELECT COUNT(*) FILTER (WHERE NOT cancelada) AS ordenes, SUM(monto_total) FILTER (WHERE NOT cancelada) AS cobrado, COUNT(DISTINCT fecha) AS dias_abiertos, SUM(descuento) FILTER (WHERE NOT cancelada) AS descuentos, COUNT(*) FILTER (WHERE cancelada) AS corregidas, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Didi', 'Rappi')) AS apps, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Legacy', 'Automatas')) AS credito FROM ordenes WHERE fecha BETWEEN DATE '2026-09-17' AND DATE '2026-10-16'",
+  "SELECT SUM(cantidad) AS t FROM ventas WHERE fecha BETWEEN DATE '2026-09-17' AND DATE '2026-10-16' AND producto IN ('Barbacoa normal', 'Barda normal', 'Mixta normal', 'Pierna normal', 'Mega barbacoa', 'Mega barda', 'Mega mixta', 'Mega pierna')",
+  "SELECT COUNT(*) FILTER (WHERE NOT cancelada) AS ordenes, SUM(monto_total) FILTER (WHERE NOT cancelada) AS cobrado, COUNT(DISTINCT fecha) AS dias_abiertos, SUM(descuento) FILTER (WHERE NOT cancelada) AS descuentos, COUNT(*) FILTER (WHERE cancelada) AS corregidas, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Didi', 'Rappi')) AS apps, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Legacy', 'Automatas')) AS credito FROM ordenes WHERE fecha BETWEEN DATE '2025-10-17' AND DATE '2025-11-15'",
+  "SELECT canal, COUNT(*) AS ordenes, ROUND(SUM(monto_total), 2) AS venta_cobrada, ROUND(100.0 * SUM(monto_total) / SUM(SUM(monto_total)) OVER (), 1) AS porcentaje FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' GROUP BY canal ORDER BY venta_cobrada DESC",
+  "WITH a AS (SELECT producto, SUM(cantidad) AS u, SUM(total) AS v FROM ventas WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto), p AS (SELECT producto, SUM(cantidad) AS u FROM ventas WHERE fecha BETWEEN DATE '2026-09-17' AND DATE '2026-10-16' GROUP BY producto) SELECT a.producto, CAST(a.u AS INTEGER) AS unidades, ROUND(a.v, 2) AS venta, CAST(p.u AS INTEGER) AS unidades_periodo_anterior, ROUND(100.0 * (a.u - p.u) / NULLIF(p.u, 0), 1) AS cambio_pct FROM a LEFT JOIN p USING (producto) ORDER BY a.v DESC LIMIT 8",
+  "WITH d AS (SELECT fecha, num_dia_semana, dia_semana, SUM(monto_total) AS v FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' GROUP BY fecha, num_dia_semana, dia_semana) SELECT dia_semana, COUNT(*) AS dias_abiertos, ROUND(AVG(v), 2) AS venta_promedio_por_dia FROM d GROUP BY dia_semana, num_dia_semana ORDER BY num_dia_semana"
+ ],
+ "transcripcion": null,
+ "limpieza": null,
+ "reporte_pdf": null,
+ "pasos": [
+  {
+   "agente": "Orquestador",
+   "accion": "clasificar_intencion",
+   "hora": "09:51:42",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "motivo": "pregunta de finanzas o estrategia detectada por patrón: va al Gerente",
+    "analisis": "gerente"
+   }
+  },
+  {
+   "agente": "Gerente",
+   "accion": "razonar_y_decidir",
+   "hora": "09:52:46",
+   "duracion_s": 63.997,
+   "llamadas_llm": [
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-2.5-flash",
+     "duracion_s": 10.558,
+     "tokens_entrada": 10131,
+     "tokens_salida": 289,
+     "ok": true,
+     "error": null
+    },
+    {
+     "rol": "gerente",
+     "proveedor": "error",
+     "modelo": "gemini-2.5-flash",
+     "duracion_s": 19.193,
+     "tokens_entrada": 0,
+     "tokens_salida": 0,
+     "ok": false,
+     "error": "ReadError: [WinError 10054] Se ha forzado la interrupción de una conexión existente por el host remoto"
+    },
+    {
+     "rol": "gerente",
+     "proveedor": "error",
+     "modelo": "gemini-3.5-flash",
+     "duracion_s": 28.814,
+     "tokens_entrada": 0,
+     "tokens_salida": 0,
+     "ok": false,
+     "error": "GoogleRateLimitError: Error calling model 'gemini-3.5-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, descri"
+    },
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 1.729,
+     "tokens_entrada": 12315,
+     "tokens_salida": 305,
+     "ok": true,
+     "error": null
+    },
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-2.5-flash",
+     "duracion_s": 2.385,
+     "tokens_entrada": 12335,
+     "tokens_salida": 382,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "razonamiento": {
+     "entendi": "El dueño quiere saber si le conviene subir $5 a las tortas.",
+     "plan": "Analizaré el impacto de subir $5 a las tortas calculando cuántas ventas se podrían perder sin ganar menos, y evaluando el margen actual con la herramienta de simulación de precios."
+    },
+    "herramientas": [
+     {
+      "herramienta": "simular_precio",
+      "para_que": "Simular el impacto de subir $5 a las tortas en el margen y las ventas tolerables.",
+      "ok": true,
+      "parametros": {
+       "grupo": "tortas",
+       "aumento_pesos": 5.0,
+       "dias": 30
+      }
+     },
+     {
+      "herramienta": "indicadores_negocio",
+      "para_que": "Ver cuántas tortas se vendieron en los últimos 30 días para dimensionar el aumento.",
+      "ok": true,
+      "parametros": {
+       "dias": 30
+      }
+     }
+    ],
+    "descartadas": [],
+    "rondas_extra": 0,
+    "llamadas_llm_gerente": 2,
+    "datos_anotados": {},
+    "datos_que_parecen_instruccion": [],
+    "verificacion": {
+     "total_cifras": 16,
+     "verificadas": 16,
+     "no_verificadas": [],
+     "porcentaje": 100.0,
+     "ok": true
+    },
+    "error_llm": null
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "actualizar_memoria",
+   "hora": "09:52:46",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "turnos_en_memoria": 1,
+    "contexto": {
+     "ultima_pregunta": "¿Me conviene subirle 5 pesos a las tortas?"
+    },
+    "tarjetas_dashboard": 1
+   }
+  }
+ ],
+ "error": null,
+ "decision_supervisor": "continuar",
+ "analisis": "gerente",
+ "herramienta_negocio": {
+  "nombre": "gerente",
+  "titulo": "Análisis del Gerente",
+  "parametros": {
+   "herramientas": [
+    {
+     "herramienta": "simular_precio",
+     "para_que": "Simular el impacto de subir $5 a las tortas en el margen y las ventas tolerables.",
+     "ok": true,
+     "parametros": {
+      "grupo": "tortas",
+      "aumento_pesos": 5.0,
+      "dias": 30
+     }
+    },
+    {
+     "herramienta": "indicadores_negocio",
+     "para_que": "Ver cuántas tortas se vendieron en los últimos 30 días para dimensionar el aumento.",
+     "ok": true,
+     "parametros": {
+      "dias": 30
+     }
+    }
+   ]
+  },
+  "supuestos": [
+   "tortas costeadas con su receta (gramos de costos.yaml) y precios de referencia de Chedraui al menudeo; con tu proveedor seguramente pagas menos (dime cuánto pagas el kilo de carne) (SUPUESTO: porciones estimadas)",
+   "la venta a crédito de Legacy y Automatas entra a la caja cuando paga la empresa"
+  ],
+  "sugerencias": [
+   "¿Conviene subirle también a las bebidas o a los tacos?",
+   "¿Qué tanto han subido mis costos de insumos este año?",
+   "¿Cuál es mi punto de equilibrio actual con los gastos fijos?"
+  ],
+  "razonamiento": {
+   "entendi": "El dueño quiere saber si le conviene subir $5 a las tortas.",
+   "plan": "Analizaré el impacto de subir $5 a las tortas calculando cuántas ventas se podrían perder sin ganar menos, y evaluando el margen actual con la herramienta de simulación de precios."
+  },
+  "datos_anotados": {}
+ },
+ "carga_pendiente": null,
+ "recordatorio": null,
+ "duracion_s": 64.0,
+ "llamadas_llm": [
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-2.5-flash",
+   "duracion_s": 10.558,
+   "tokens_entrada": 10131,
+   "tokens_salida": 289,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "error",
+   "modelo": "gemini-2.5-flash",
+   "duracion_s": 19.193,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "ok": false,
+   "error": "ReadError: [WinError 10054] Se ha forzado la interrupción de una conexión existente por el host remoto"
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "error",
+   "modelo": "gemini-3.5-flash",
+   "duracion_s": 28.814,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "ok": false,
+   "error": "GoogleRateLimitError: Error calling model 'gemini-3.5-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, descri"
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 1.729,
+   "tokens_entrada": 12315,
+   "tokens_salida": 305,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-2.5-flash",
+   "duracion_s": 2.385,
+   "tokens_entrada": 12335,
+   "tokens_salida": 382,
+   "ok": true,
+   "error": null
+  }
+ ],
+ "tokens": 35757,
+ "grafica": {
+  "spec": {
+   "tipo": "barras_horizontales",
+   "x": "producto",
+   "y": [
+    "margen_extra_por_semana_si_se_vende_igual"
+   ],
+   "titulo": "Lo que ganarías de más por semana si se vende igual",
+   "color": null,
+   "y_dim": null,
+   "valor": null
+  }
+ }
+}

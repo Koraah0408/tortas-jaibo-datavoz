@@ -32,6 +32,33 @@ _PATRON_CONVERSACION = re.compile(r"\b(conversacion|sesion|chat|platica|pregunta
 _PATRON_REPORTE_VENTAS = re.compile(r"\b(reporte|informe|resumen|corte|pdf)\b")
 
 
+# Preguntas de gerente: finanzas, estrategia y decisiones abiertas del negocio (van directo al Gerente).
+# No se usan si la pregunta es de pan, compras, canales, promociones o reportes: esas tienen su herramienta.
+_PATRON_GERENTE = re.compile(
+    r"\bpunto de equilibrio\b|\bestado de resultados\b|\butilidad(es)?\b|\bcuanto (es lo que )?gano\b|"
+    r"\bganancia(s)? (real|reales|neta|netas|de verdad|del negocio|del mes|al mes)\b|\bcuanto me queda (libre|de ganancia|al mes)\b|"
+    r"\b(es|sera) rentable (el|mi) negocio\b|\bfood ?cost\b|\bcosto de (mis|las|cada) (tortas|recetas|platillos)\b|"
+    r"\bcuanto me cuesta (hacer|preparar)\b|\bmargen (de ganancia|del negocio|de cada)\b|\bingenieria de menu\b|"
+    r"\b(quitar|quito|saco|sacar) del menu\b|\bque (platillo|producto)s? (quito|debo quitar|le quito)\b|"
+    r"\b(subir|subo|subirle|aumentar|aumento|bajar|bajo|bajarle) (el|los|mis|un poco (el|los)) precios?\b|"
+    r"\b(subir|subo|subirle|subimos|aumentar|aumentarle|bajar|bajarle) (le )?(\$ ?\d+|\d+ ?(pesos|%|por ?ciento))(?!\w)|"
+    r"\bflujo de (efectivo|caja)\b|\bfondo de emergencia\b|\bahorr(ar|o)\b|\bprestamo\b|\bfinanciamiento\b|"
+    r"\bcredito (bancario|del banco)\b|\binvert(ir|irle)\b|\binversion\b|\bsucursal\b|\bcontratar\b|"
+    r"\b(otro|mas) (empleado|trabajador|ayudante)\b|\bsueldos?\b|\bnomina\b|\brenta del local\b|\bimpuestos?\b|"
+    r"\bresico\b|\bsat\b|\bregimen fiscal\b|\bcomo (va|anda|esta|vamos con) (el|mi) negocio\b|\bcomo vamos\b|"
+    r"\bsalud (financiera )?del negocio\b|\bdiagnostico\b|\bestrategia\b|\bplan de negocio\b|"
+    r"\b(abrir|abro|cerrar|cierro|descansar) (los|el) (lunes|martes|miercoles|jueves|viernes|sabados?|domingos?)\b|"
+    r"\bgerente\b|\basesor(ia)? (financier[oa]|de negocios?)\b|\bpor que (bajaron|bajan|estan bajando|cayeron) (mis |las )?ventas\b")
+_PATRON_NO_GERENTE = re.compile(r"\b(promo\w*|combo\w*|oferta\w*|pan|panes|compras?|lista|reporte|corte|didi|rappi|"
+                                r"apps?|comision\w*|canal\w*)\b")
+
+
+def es_pregunta_de_gerente(pregunta: str) -> bool:
+    """Pregunta abierta de finanzas o estrategia que no tiene una herramienta propia (pan, compras, canales…)."""
+    t = normalizar(pregunta)
+    return bool(_PATRON_GERENTE.search(t)) and not _PATRON_NO_GERENTE.search(t)
+
+
 # Preguntas ambiguas: «¿qué se vendió más?» no dice si en piezas o en dinero → se pregunta antes de consultar
 _SUJETO_AMBIGUO = re.compile(r"^\s*(que|cual|cuales)\s+(cosa\s+|cosas\s+)?(se\s+)?(vend\w*)\s+(mas|menos)\b")
 _SUJETO_CANAL = re.compile(r"^\s*(que|cual|en que)\s+(canal|app|aplicacion|dia|mes|hora|sucursal)\s+(se\s+)?(vend\w*)\s+(mas|menos)\b")
@@ -98,7 +125,7 @@ def _estado_datos(estado: EstadoDataVoz) -> str:
             f"{resumen.get('hasta')}, {resumen.get('renglones')} renglones, {resumen.get('productos')} productos. "
             f"Tablas: {', '.join(datos.get('tablas') or ['ventas'])}. Limpieza aplicada: "
             f"{'sí' if datos.get('limpio') else 'no'}."
-            + (" Análisis especializados disponibles: pronostico_pan, rentabilidad_canales, promociones, compras, reporte_ventas."
+            + (" Análisis especializados disponibles: pronostico_pan, rentabilidad_canales, promociones, compras, reporte_ventas, gerente."
                if datos.get("dominio") == "jaibo" else ""))
 
 
@@ -132,6 +159,10 @@ def orquestar(estado: EstadoDataVoz) -> dict:
         return {"intencion": "consulta_datos", "pregunta_completa": pregunta, "analisis": "reporte_ventas",
                 "_detalle": {"motivo": "reporte de ventas de un día o periodo detectado por patrón",
                              "analisis": "reporte_ventas"}}
+    if es_jaibo and es_pregunta_de_gerente(pregunta):
+        return {"intencion": "consulta_datos", "pregunta_completa": pregunta, "analisis": "gerente",
+                "_detalle": {"motivo": "pregunta de finanzas o estrategia detectada por patrón: va al Gerente",
+                             "analisis": "gerente"}}
     if _PATRON_REPORTE.search(t) and (not es_jaibo or _PATRON_CONVERSACION.search(t)):
         return {"intencion": "reporte", "pregunta_completa": pregunta,
                 "_detalle": {"motivo": "petición de reporte detectada por patrón"}}
@@ -153,7 +184,8 @@ def orquestar(estado: EstadoDataVoz) -> dict:
         # La copia del POS no viene de un archivo subido: no hay limpieza de la que hablar. Preguntas como
         # «¿cuántos pedidos se corrigieron?» son sobre las órdenes del negocio (canceladas por modificación).
         intencion, reencauzada = "consulta_datos", "limpieza_datos sin archivo en Jaibo → consulta_datos"
-    analisis = r.get("analisis") if (r.get("analisis") in ANALISIS and intencion == "consulta_datos"
+    analisis = r.get("analisis") if ((r.get("analisis") in ANALISIS or r.get("analisis") == "gerente")
+                                     and intencion == "consulta_datos"
                                      and (estado.get("datos") or {}).get("dominio") == "jaibo") else None
     pregunta_completa = (r.get("pregunta_completa") or pregunta).strip()
     if intencion == "peligrosa":
@@ -178,6 +210,8 @@ def ruta_inicio(estado: EstadoDataVoz) -> str:
 def ruta_intencion(estado: EstadoDataVoz) -> str:
     intencion = estado.get("intencion")
     if intencion == "consulta_datos":
+        if estado.get("analisis") == "gerente":
+            return "gerente"
         return "asesor_negocio" if estado.get("analisis") in ANALISIS else "analista_sql"
     if intencion == "reporte":
         return "exportar"
@@ -288,13 +322,16 @@ def responder(estado: EstadoDataVoz) -> dict:
         elif intencion == "fuera_de_alcance":
             if (estado.get("datos") or {}).get("dominio") == "jaibo":
                 texto = ("Esa información no está en las ventas de Tortas Jaibo. Puedo ayudarte con ventas, pan, "
-                         "canales (mostrador, Didi, Rappi) y promociones; por ejemplo: «¿Qué día de la semana vendo más?».")
+                         "canales (mostrador, Didi, Rappi), promociones, costos, precios y finanzas del negocio; por "
+                         "ejemplo: «¿Cómo va el negocio?» o «¿Cuánto tengo que vender para no perder?».")
             else:
                 texto = ("Esa información no está en los datos de la tienda. Puedo ayudarte con ventas, productos, "
                          "existencias y promociones; por ejemplo: «¿Qué día de la semana vendo más?».")
         elif (estado.get("datos") or {}).get("dominio") == "jaibo":
-            texto = ("¡Hola! Soy el asistente de Tortas Jaibo. Pregúntame por texto o por voz, por ejemplo: "
-                     "«¿Cuánto pan compro para mañana?» o «¿Qué promoción me recomiendas?».")
+            texto = ("¡Hola! Soy el asistente de Tortas Jaibo y también tu gerente: reviso tus ventas, tus costos y tus "
+                     "números para ayudarte a decidir. Pregúntame por texto o por voz, por ejemplo: «¿Cómo va el "
+                     "negocio?», «¿Cuánto gano de verdad?», «¿Me conviene subir el precio de las tortas?» o «¿Cuánto pan "
+                     "compro para mañana?».")
         else:
             texto = ("¡Hola! Soy DataVoz. Pregúntame por texto o por voz sobre tus ventas, por ejemplo: "
                      "«¿Cuáles fueron los productos más vendidos en diciembre?» o «¿Funcionó la promoción de papas?».")
@@ -340,7 +377,12 @@ def actualizar_memoria(estado: EstadoDataVoz) -> dict:
         "resultado": {"columnas": resultado.get("columnas"), "filas": (resultado.get("filas") or [])[:200],
                       "n_filas": resultado.get("n_filas")} if resultado else None,
         "grafica": {"spec": (estado.get("grafica") or {}).get("spec")} if estado.get("grafica") else None,
+        "verificacion": estado.get("verificacion"),
     }
+    hn = estado.get("herramienta_negocio") or {}
+    if hn.get("nombre") == "gerente":  # para volver a mostrar «Cómo lo pensé» y sus sugerencias al reabrir la sesión
+        turno["herramienta_negocio"] = {k: hn.get(k) for k in ("nombre", "razonamiento", "parametros", "supuestos",
+                                                               "sugerencias")}
     historial = (historial + [turno])[-30:]
     if intencion == "consulta_datos":
         for k, v in (estado.get("contexto_turno") or {}).items():

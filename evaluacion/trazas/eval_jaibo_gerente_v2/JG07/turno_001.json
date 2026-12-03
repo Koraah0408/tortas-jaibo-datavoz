@@ -1,0 +1,524 @@
+{
+ "sesion": "JG07",
+ "turno": 1,
+ "fecha": "2026-12-03T15:00:48",
+ "entrada": {
+  "pregunta": "¿Me conviene abrir los lunes?",
+  "audio": null,
+  "archivo": null
+ },
+ "pregunta": "¿Me conviene abrir los lunes?",
+ "pregunta_completa": "¿Me conviene abrir los lunes?",
+ "intencion": "consulta_datos",
+ "es_seguimiento": false,
+ "respuesta": "Abrir los lunes te conviene si la contribución estimada del día cubre el costo extra de sueldos y servicios de abrir esa jornada. Los datos históricos muestran que un lunes genera en promedio $2,814 en ventas, una cifra muy cercana al resto de los días de la semana.\n\nLo que dicen tus números:\n- Venta promedio por lunes: $2,814 con un promedio de 14.6 órdenes.\n- Contribución estimada: Cada lunes deja alrededor de $1,131 libres tras descontar insumos, comisiones y empaque.\n- Punto de equilibrio: Si tus gastos fijos mensuales fueran de $30,000, requerirías vender unos $2,375 diarios para no perder dinero; el lunes está por encima de este umbral.\n\nOjo: Estos cálculos asumen un margen de contribución del 43% y precios de referencia, y no restan el pago de sueldos o servicios específicos de ese día.\n\nRecomendación:\n1. Haz una prueba piloto de 4 lunes abriendo en tu horario habitual para medir el comportamiento real de las ventas.\n2. Compara lo que ingresa ese día contra el sueldo del personal y los servicios para confirmar que te deja ganancia neta.",
+ "sql": null,
+ "explicacion_sql": "El dueño quiere saber si le conviene abrir los lunes, considerando que actualmente no lo hace. Analizaré el rendimiento de los lunes anteriores (si existen datos) o compararé el comportamiento de otros días de la semana para estimar la contribución potencial, y calcularé el punto de equilibrio diario necesario para cubrir los costos operativos de un día adicional.",
+ "resultado": {
+  "columnas": [
+   "dia_semana",
+   "dias_abiertos",
+   "venta_promedio_por_dia",
+   "ordenes_promedio_por_dia",
+   "contribucion_estimada_por_dia",
+   "ultima_vez_abierto"
+  ],
+  "filas": [
+   [
+    "lunes",
+    16,
+    2645.94,
+    14.6,
+    1131.41,
+    "2026-11-09"
+   ],
+   [
+    "martes",
+    26,
+    2882.88,
+    15.2,
+    1232.72,
+    "2026-11-10"
+   ],
+   [
+    "miercoles",
+    26,
+    3141.77,
+    17.2,
+    1343.42,
+    "2026-11-11"
+   ],
+   [
+    "jueves",
+    26,
+    2847.88,
+    15.8,
+    1217.76,
+    "2026-11-12"
+   ],
+   [
+    "viernes",
+    26,
+    3001.35,
+    16.5,
+    1283.38,
+    "2026-11-13"
+   ],
+   [
+    "sabado",
+    26,
+    2957.92,
+    16.3,
+    1264.81,
+    "2026-11-14"
+   ],
+   [
+    "domingo",
+    26,
+    3136.92,
+    18.7,
+    1341.35,
+    "2026-11-15"
+   ]
+  ],
+  "n_filas": 7,
+  "error": null,
+  "ejecutada": true,
+  "herramienta": "rendimiento_por_dia",
+  "titulo": "Rendimiento por día de la semana",
+  "grafica_sugerida": {
+   "tipo": "barras",
+   "x": "dia_semana",
+   "y": [
+    "venta_promedio_por_dia"
+   ],
+   "titulo": "Venta promedio por día de la semana"
+  }
+ },
+ "consultas_apoyo": [
+  {
+   "proposito": "datos base",
+   "columnas": [
+    "concepto",
+    "valor"
+   ],
+   "filas": [
+    [
+     "margen de contribución (% de la venta)",
+     42.8
+    ],
+    [
+     "semanas analizadas",
+     26
+    ]
+   ],
+   "n_filas": 2,
+   "error": null,
+   "ejecutada": true
+  },
+  {
+   "proposito": "Comparar el promedio de venta por día de la semana para ver qué tan lejos está el lunes de otros días.",
+   "columnas": [
+    "dia_semana",
+    "dias_abiertos",
+    "venta_total",
+    "promedio_venta_dia"
+   ],
+   "filas": [
+    [
+     "viernes",
+     45,
+     135313.0,
+     3006.9555555555557
+    ],
+    [
+     "lunes",
+     29,
+     81610.0,
+     2814.137931034483
+    ],
+    [
+     "domingo",
+     45,
+     141401.0,
+     3142.2444444444445
+    ],
+    [
+     "jueves",
+     45,
+     126028.0,
+     2800.6222222222223
+    ],
+    [
+     "miercoles",
+     45,
+     136824.0,
+     3040.5333333333333
+    ],
+    [
+     "sabado",
+     45,
+     133460.0,
+     2965.777777777778
+    ],
+    [
+     "martes",
+     45,
+     127560.0,
+     2834.6666666666665
+    ]
+   ],
+   "n_filas": 7,
+   "error": null,
+   "ejecutada": true
+  },
+  {
+   "proposito": "Punto de equilibrio",
+   "columnas": [
+    "escenario",
+    "gastos_fijos_mensuales",
+    "venta_mensual_necesaria",
+    "venta_por_dia_abierto_necesaria",
+    "ordenes_por_dia_necesarias",
+    "venta_mensual_actual",
+    "diferencia_mensual",
+    "margen_de_seguridad_pct"
+   ],
+   "filas": [
+    [
+     "si tus gastos fijos fueran $10,000",
+     10000.0,
+     23265.13,
+     791.69,
+     4.4,
+     93800.21,
+     70535.08,
+     75.2
+    ],
+    [
+     "si tus gastos fijos fueran $20,000",
+     20000.0,
+     46530.26,
+     1583.38,
+     8.8,
+     93800.21,
+     47269.95,
+     50.4
+    ],
+    [
+     "si tus gastos fijos fueran $30,000",
+     30000.0,
+     69795.39,
+     2375.07,
+     13.2,
+     93800.21,
+     24004.82,
+     25.6
+    ],
+    [
+     "si tus gastos fijos fueran $40,000",
+     40000.0,
+     93060.52,
+     3166.76,
+     17.7,
+     93800.21,
+     739.69,
+     0.8
+    ]
+   ],
+   "n_filas": 4,
+   "error": null,
+   "ejecutada": true
+  },
+  {
+   "proposito": "datos base del cálculo",
+   "columnas": [
+    "concepto",
+    "valor"
+   ],
+   "filas": [
+    [
+     "margen de contribución (% de la venta)",
+     43.0
+    ],
+    [
+     "venta mensual actual (estimada)",
+     93800.21
+    ],
+    [
+     "días que abres al mes (promedio)",
+     29.4
+    ],
+    [
+     "ticket promedio",
+     179.39
+    ],
+    [
+     "venta necesaria por cada $1,000 de gastos fijos",
+     2326.51
+    ]
+   ],
+   "n_filas": 5,
+   "error": null,
+   "ejecutada": true
+  }
+ ],
+ "verificacion": {
+  "total_cifras": 10,
+  "verificadas": 10,
+  "no_verificadas": [],
+  "porcentaje": 100.0,
+  "ok": true
+ },
+ "intentos_sql": [],
+ "sql_ejecutadas": [
+  "SELECT MAX(fecha) AS f FROM ordenes",
+  "SELECT canal, COUNT(*) AS ordenes, SUM(monto_total) AS venta, COUNT(*) FILTER (WHERE tipo_orden = 'Para Llevar' OR canal IN ('Didi', 'Rappi')) AS llevar FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-05-18' AND DATE '2026-11-15' GROUP BY canal",
+  "SELECT producto, categoria, SUM(cantidad) AS unidades, SUM(total) AS venta, SUM(total) FILTER (WHERE precio_unitario > 0) / NULLIF(SUM(cantidad) FILTER (WHERE precio_unitario > 0), 0) AS precio_promedio FROM ventas WHERE fecha BETWEEN DATE '2026-05-18' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto, categoria HAVING SUM(cantidad) > 0",
+  "SELECT COUNT(DISTINCT fecha) AS n FROM ordenes WHERE fecha BETWEEN DATE '2026-05-18' AND DATE '2026-11-15'",
+  "WITH d AS (SELECT fecha, num_dia_semana, dia_semana, COUNT(*) AS o, SUM(monto_total) AS v FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-05-18' AND DATE '2026-11-15' GROUP BY fecha, num_dia_semana, dia_semana) SELECT num_dia_semana, dia_semana, COUNT(*) AS dias_abiertos, AVG(v) AS venta_promedio, AVG(o) AS ordenes, MAX(fecha) AS ultima_vez_abierto FROM d GROUP BY num_dia_semana, dia_semana ORDER BY num_dia_semana",
+  "SELECT dia_semana, COUNT(DISTINCT fecha) as dias_abiertos, SUM(monto_total) as venta_total, SUM(monto_total)/COUNT(DISTINCT fecha) as promedio_venta_dia FROM ordenes WHERE NOT cancelada GROUP BY dia_semana",
+  "SELECT MAX(fecha) AS f FROM ordenes",
+  "SELECT canal, COUNT(*) AS ordenes, SUM(monto_total) AS venta, COUNT(*) FILTER (WHERE tipo_orden = 'Para Llevar' OR canal IN ('Didi', 'Rappi')) AS llevar FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' GROUP BY canal",
+  "SELECT producto, categoria, SUM(cantidad) AS unidades, SUM(total) AS venta, SUM(total) FILTER (WHERE precio_unitario > 0) / NULLIF(SUM(cantidad) FILTER (WHERE precio_unitario > 0), 0) AS precio_promedio FROM ventas WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto, categoria HAVING SUM(cantidad) > 0",
+  "SELECT COUNT(DISTINCT fecha) AS n FROM ordenes WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15'"
+ ],
+ "transcripcion": null,
+ "limpieza": null,
+ "reporte_pdf": null,
+ "pasos": [
+  {
+   "agente": "Orquestador",
+   "accion": "clasificar_intencion",
+   "hora": "14:59:27",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "motivo": "pregunta de finanzas o estrategia detectada por patrón: va al Gerente",
+    "analisis": "gerente"
+   }
+  },
+  {
+   "agente": "Gerente",
+   "accion": "razonar_y_decidir",
+   "hora": "15:00:48",
+   "duracion_s": 81.461,
+   "llamadas_llm": [
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 11.86,
+     "tokens_entrada": 10125,
+     "tokens_salida": 479,
+     "ok": true,
+     "error": null
+    },
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 10.298,
+     "tokens_entrada": 12202,
+     "tokens_salida": 427,
+     "ok": true,
+     "error": null
+    },
+    {
+     "rol": "gerente",
+     "proveedor": "error",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 19.23,
+     "tokens_entrada": 0,
+     "tokens_salida": 0,
+     "ok": false,
+     "error": "ReadError: [WinError 10054] Se ha forzado la interrupción de una conexión existente por el host remoto"
+    },
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-2.5-flash",
+     "duracion_s": 38.655,
+     "tokens_entrada": 12615,
+     "tokens_salida": 356,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "razonamiento": {
+     "entendi": "El dueño quiere saber si le conviene abrir los lunes, considerando que actualmente no lo hace.",
+     "plan": "Analizaré el rendimiento de los lunes anteriores (si existen datos) o compararé el comportamiento de otros días de la semana para estimar la contribución potencial, y calcularé el punto de equilibrio diario necesario para cubrir los costos operativos de un día adicional."
+    },
+    "herramientas": [
+     {
+      "herramienta": "rendimiento_por_dia",
+      "para_que": "Ver el comportamiento de ventas y órdenes por día de la semana para identificar patrones y estimar qué se podría esperar de un lunes.",
+      "ok": true,
+      "parametros": {
+       "semanas": 26
+      }
+     },
+     {
+      "herramienta": "consulta_sql",
+      "para_que": "Obtener el promedio de venta real por día de la semana para proyectar el ingreso de un lunes.",
+      "ok": true,
+      "parametros": {
+       "sql": "SELECT dia_semana, COUNT(DISTINCT fecha) as dias_abiertos, SUM(monto_total) as venta_total, SUM(monto_total)/COUNT(DISTINCT fecha) as promedio_venta_dia FROM ordenes WHERE NOT cancelada GROUP BY dia_semana",
+       "proposito": "Comparar el promedio de venta por día de la semana para ver qué tan lejos está el lunes de otros días."
+      }
+     },
+     {
+      "herramienta": "punto_equilibrio",
+      "para_que": "Calcular cuánto tendría que vender como mínimo para que abrir un día extra no resulte en pérdidas.",
+      "ok": true,
+      "parametros": {
+       "dias": 30
+      }
+     }
+    ],
+    "descartadas": [],
+    "rondas_extra": 0,
+    "llamadas_llm_gerente": 3,
+    "datos_anotados": {},
+    "datos_que_parecen_instruccion": [],
+    "verificacion": {
+     "total_cifras": 10,
+     "verificadas": 10,
+     "no_verificadas": [],
+     "porcentaje": 100.0,
+     "ok": true
+    },
+    "error_llm": null
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "actualizar_memoria",
+   "hora": "15:00:48",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "turnos_en_memoria": 1,
+    "contexto": {
+     "ultima_pregunta": "¿Me conviene abrir los lunes?"
+    },
+    "tarjetas_dashboard": 1
+   }
+  }
+ ],
+ "error": null,
+ "decision_supervisor": "continuar",
+ "analisis": "gerente",
+ "herramienta_negocio": {
+  "nombre": "gerente",
+  "titulo": "Análisis del Gerente",
+  "parametros": {
+   "herramientas": [
+    {
+     "herramienta": "rendimiento_por_dia",
+     "para_que": "Ver el comportamiento de ventas y órdenes por día de la semana para identificar patrones y estimar qué se podría esperar de un lunes.",
+     "ok": true,
+     "parametros": {
+      "semanas": 26
+     }
+    },
+    {
+     "herramienta": "consulta_sql",
+     "para_que": "Obtener el promedio de venta real por día de la semana para proyectar el ingreso de un lunes.",
+     "ok": true,
+     "parametros": {
+      "sql": "SELECT dia_semana, COUNT(DISTINCT fecha) as dias_abiertos, SUM(monto_total) as venta_total, SUM(monto_total)/COUNT(DISTINCT fecha) as promedio_venta_dia FROM ordenes WHERE NOT cancelada GROUP BY dia_semana",
+      "proposito": "Comparar el promedio de venta por día de la semana para ver qué tan lejos está el lunes de otros días."
+     }
+    },
+    {
+     "herramienta": "punto_equilibrio",
+     "para_que": "Calcular cuánto tendría que vender como mínimo para que abrir un día extra no resulte en pérdidas.",
+     "ok": true,
+     "parametros": {
+      "dias": 30
+     }
+    }
+   ]
+  },
+  "supuestos": [
+   "tortas costeadas con su receta (gramos de costos.yaml) y precios de referencia de Chedraui al menudeo; con tu proveedor seguramente pagas menos (dime cuánto pagas el kilo de carne) (SUPUESTO: porciones estimadas)",
+   "lo que no tiene receta (tacos, gorditas, bebidas, desayunos, platillo del día) se costea con 35% del precio (SUPUESTO: dame el costo real de esos productos)",
+   "comisión de Rappi de 25% (SUPUESTO)",
+   "comisión de Didi de 25% (SUPUESTO)",
+   "empaque de $5.00 por orden para llevar o de app (SUPUESTO)",
+   "la contribución por día no resta sueldos ni gastos de abrir ese día",
+   "faltan gastos fijos (renta, sueldos y pagos al personal, luz, gas, agua, internet y teléfono, otros gastos fijos): por eso muestro escenarios"
+  ],
+  "sugerencias": [
+   "¿Cuánto tendría que vender el lunes para pagar un sueldo extra?",
+   "¿Qué días de la semana son los más fuertes en ventas?",
+   "¿Cuánto suman mis gastos fijos mensuales estimados?"
+  ],
+  "razonamiento": {
+   "entendi": "El dueño quiere saber si le conviene abrir los lunes, considerando que actualmente no lo hace.",
+   "plan": "Analizaré el rendimiento de los lunes anteriores (si existen datos) o compararé el comportamiento de otros días de la semana para estimar la contribución potencial, y calcularé el punto de equilibrio diario necesario para cubrir los costos operativos de un día adicional."
+  },
+  "datos_anotados": {}
+ },
+ "carga_pendiente": null,
+ "recordatorio": null,
+ "duracion_s": 81.47,
+ "llamadas_llm": [
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 11.86,
+   "tokens_entrada": 10125,
+   "tokens_salida": 479,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 10.298,
+   "tokens_entrada": 12202,
+   "tokens_salida": 427,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "error",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 19.23,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "ok": false,
+   "error": "ReadError: [WinError 10054] Se ha forzado la interrupción de una conexión existente por el host remoto"
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-2.5-flash",
+   "duracion_s": 38.655,
+   "tokens_entrada": 12615,
+   "tokens_salida": 356,
+   "ok": true,
+   "error": null
+  }
+ ],
+ "tokens": 36204,
+ "grafica": {
+  "spec": {
+   "tipo": "barras",
+   "x": "dia_semana",
+   "y": [
+    "venta_promedio_por_dia"
+   ],
+   "titulo": "Venta promedio por día de la semana",
+   "color": null,
+   "y_dim": null,
+   "valor": null
+  }
+ }
+}

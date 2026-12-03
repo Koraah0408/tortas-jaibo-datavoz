@@ -1,4 +1,30 @@
-# Integración Tortas Jaibo — estado al 22/11/2026
+# Integración Tortas Jaibo — estado al 03/12/2026
+
+## Nuevo (03/12/2026): el Gerente
+- **Agente Gerente** (`datavoz/agentes/gerente.py`) para preguntas abiertas de finanzas y estrategia: «¿cómo va el
+  negocio?», «¿cuánto gano de verdad?», «¿subo 5 pesos las tortas?», «¿qué quito del menú?», «¿abro los lunes?»,
+  «¿por qué bajaron mis ventas?», préstamo, sucursal, impuestos. Planea qué cálculos necesita, los corre (solo lectura),
+  responde con diagnóstico, cifras, opciones, «Ojo:» y «Recomendación:», y verifica cada cifra.
+- **8 herramientas financieras** (`finanzas_jaibo.py`): indicadores contra el periodo anterior y hace un año,
+  tendencia mensual, costeo e ingeniería de menú, estado de resultados, punto de equilibrio, simulación de precio
+  (en % o en pesos), rendimiento por día de la semana y una calculadora segura.
+- **Manual del gerente** (`conocimiento/jaibo/manual_asesor.md`): investigación de asesores de restaurantes
+  (fuentes en el README).
+- **Gastos del dueño:** se dicen en el chat («pago 6,000 de renta») o en «Tus gastos y costos» (barra lateral) y se
+  guardan en `data/jaibo/datos_dueno.yaml`, fuera de git.
+- App: tarjetas «¿Cómo va mi negocio?» y «¿Cuánto gano de verdad?», ideas para el gerente, «Cómo lo pensé».
+- Modelo `gemini-3.5-flash` con razonamiento bajo; si está saturado se pausa y responde el respaldo.
+- 258 pruebas automáticas pasan (41 del Gerente). Casos JG01–JG08 en la evaluación.
+- **Hallazgo con la copia real:** con renta $6,000 y sueldos $18,000, los últimos 30 días dan pérdida estimada, y el
+  *food cost* calculado sale en ~51 % (la referencia es 28–35 %). Depende de los precios de Chedraui al menudeo: hace
+  falta el precio real de la carne y del pan del proveedor para confirmarlo.
+
+## Falta del Gerente
+1. **Tú:** capturar en «Tus gastos y costos» la luz, el gas, el agua, internet y lo que de verdad pagas por la carne,
+   el jamón y el pan. Sin eso, la utilidad y el *food cost* son estimaciones.
+2. Costo real de bebidas, tacos y desayunos (hoy se suponen al 35 % del precio).
+3. `gemini-3.5-flash` se satura seguido en la capa gratuita; si molesta la espera, se puede usar
+   `GEMINI_MODELO_GERENTE=gemini-3.5-flash-lite` en `.env`.
 
 ## Ya funciona (probado, al 18/11/2026)
 - **Conexión de solo lectura** a Supabase (`datavoz_lector`). `--verificar` da OK en todo. La copia real (7,199 órdenes) está en `data/jaibo/`, fuera de git.

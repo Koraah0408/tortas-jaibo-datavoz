@@ -10,6 +10,7 @@
                          └─────────────┘            └──────────────┘ ◀── └────────────┘
                             │ reporte │ otra            ▲  reintentar (≤2)   │ continuar │ aclarar
                             │ decisión (Jaibo) → Asesor de negocio (herramientas) ──▶ Visualizador
+                            │ finanzas / estrategia (Jaibo) → Gerente (planea → herramientas → responde → verifica) ──▶ memoria
                             ▼         ▼               └────────────────────┘           │
                        exportar   responder ◀──────────────────────────────────────────┘
                             │         │          Visualizador ──▶ Narrador
@@ -27,6 +28,7 @@ from langgraph.graph import END, START, StateGraph
 from .agentes.analista_sql import analista_sql
 from .agentes.asesor_negocio import asesor_negocio, ruta_asesor
 from .agentes.base import EstadoDataVoz
+from .agentes.gerente import gerente
 from .agentes.limpiador import limpiador
 from .agentes.narrador import narrador
 from .agentes.orquestador import (actualizar_memoria, exportar, orquestar, recordatorio, responder, ruta_inicio,
@@ -42,6 +44,7 @@ def construir_grafo(checkpointer=None):
     g.add_node("analista_sql", analista_sql)
     g.add_node("supervisor", supervisar)
     g.add_node("asesor_negocio", asesor_negocio)
+    g.add_node("gerente", gerente)
     g.add_node("visualizador", visualizador)
     g.add_node("narrador", narrador)
     g.add_node("responder", responder)
@@ -52,7 +55,10 @@ def construir_grafo(checkpointer=None):
     g.add_conditional_edges(START, ruta_inicio, ["limpiador", "transcribir", "orquestador"])
     g.add_edge("transcribir", "orquestador")
     g.add_conditional_edges("orquestador", ruta_intencion,
-                            ["analista_sql", "asesor_negocio", "exportar", "recordatorio", "responder"])
+                            ["analista_sql", "asesor_negocio", "gerente", "exportar", "recordatorio", "responder"])
+    # El Gerente razona, calcula, grafica y redacta su propia respuesta (verificada): va directo a la memoria
+    g.add_conditional_edges("gerente", lambda e: "responder" if e.get("decision_supervisor") == "aclarar" else "memoria",
+                            ["responder", "memoria"])
     g.add_conditional_edges("asesor_negocio", ruta_asesor, ["visualizador", "narrador", "responder"])
     g.add_edge("analista_sql", "supervisor")
     g.add_conditional_edges("supervisor", ruta_supervisor, ["analista_sql", "responder", "visualizador", "narrador"])

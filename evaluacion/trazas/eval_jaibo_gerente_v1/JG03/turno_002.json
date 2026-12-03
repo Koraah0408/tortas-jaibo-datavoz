@@ -1,0 +1,393 @@
+{
+ "sesion": "JG03",
+ "turno": 2,
+ "fecha": "2026-12-03T09:51:32",
+ "entrada": {
+  "pregunta": "¿Y cuánto tengo que vender al mes para no perder?",
+  "audio": null,
+  "archivo": null
+ },
+ "pregunta": "¿Y cuánto tengo que vender al mes para no perder?",
+ "pregunta_completa": "¿Y cuánto tengo que vender al mes para no perder, considerando los 8,000 de renta y 20 mil de sueldos al mes?",
+ "intencion": "consulta_datos",
+ "es_seguimiento": true,
+ "respuesta": "Para cubrir exactamente tus gastos fijos conocidos de $28,000 (renta y sueldos), necesitas vender $65,142 al mes, unos $2,217 diarios o 13 órdenes al día.\n\nLo que dicen tus números:\n- Tu venta actual es de unos $93,800 al mes (muy por arriba del punto de equilibrio base).\n- Tienes un margen de seguridad de 30.6% con esos $28,000 de gastos fijos.\n- De cada peso que vendes te quedan 43 centavos de margen de contribución tras pagar insumos, empaque y comisiones estimadas de apps.\n- Si sumaras luz, gas, agua, internet y otros gastos y tus costos fijos totales llegaran a $40,000, tu punto de equilibrio subiría a $93,060 al mes, quedando muy apretado.\n\nOjo: El cálculo usa supuestos en insumos y comisiones, y aún faltan por sumar los servicios y otros gastos fijos que solo tú conoces.\n\nRecomendación:\n1. Suma tus recibos de luz, gas, agua, internet y cualquier otro gasto fijo mensual para tener el número exacto y actualizar tu punto de equilibrio.\n2. Mantén tus ventas arriba de 18 órdenes por día para asegurar que siempre haya una ganancia neta holgada después de pagar todo.",
+ "sql": null,
+ "explicacion_sql": "El dueño quiere saber cuál es su punto de equilibrio mensual en dinero y en venta por día abierto para no perder dinero, considerando sus gastos fijos actuales. Calcularé el punto de equilibrio mensual usando el margen de contribución estimado con los datos del POS y los gastos fijos conocidos (renta y sueldos), además de evaluar distintos escenarios según los gastos fijos que faltan.",
+ "resultado": {
+  "columnas": [
+   "escenario",
+   "gastos_fijos_mensuales",
+   "venta_mensual_necesaria",
+   "venta_por_dia_abierto_necesaria",
+   "ordenes_por_dia_necesarias",
+   "venta_mensual_actual",
+   "diferencia_mensual",
+   "margen_de_seguridad_pct"
+  ],
+  "filas": [
+   [
+    "tus gastos fijos conocidos",
+    28000.0,
+    65142.37,
+    2216.73,
+    12.4,
+    93800.21,
+    28657.85,
+    30.6
+   ],
+   [
+    "si tus gastos fijos fueran $10,000",
+    10000.0,
+    23265.13,
+    791.69,
+    4.4,
+    93800.21,
+    70535.08,
+    75.2
+   ],
+   [
+    "si tus gastos fijos fueran $20,000",
+    20000.0,
+    46530.26,
+    1583.38,
+    8.8,
+    93800.21,
+    47269.95,
+    50.4
+   ],
+   [
+    "si tus gastos fijos fueran $30,000",
+    30000.0,
+    69795.39,
+    2375.07,
+    13.2,
+    93800.21,
+    24004.82,
+    25.6
+   ],
+   [
+    "si tus gastos fijos fueran $40,000",
+    40000.0,
+    93060.52,
+    3166.76,
+    17.7,
+    93800.21,
+    739.69,
+    0.8
+   ]
+  ],
+  "n_filas": 5,
+  "error": null,
+  "ejecutada": true,
+  "herramienta": "punto_equilibrio",
+  "titulo": "Punto de equilibrio",
+  "grafica_sugerida": {
+   "tipo": "barras",
+   "x": "escenario",
+   "y": [
+    "venta_mensual_necesaria",
+    "venta_mensual_actual"
+   ],
+   "titulo": "Lo que necesitas vender al mes contra lo que vendes"
+  }
+ },
+ "consultas_apoyo": [
+  {
+   "proposito": "datos base del cálculo",
+   "columnas": [
+    "concepto",
+    "valor"
+   ],
+   "filas": [
+    [
+     "margen de contribución (% de la venta)",
+     43.0
+    ],
+    [
+     "venta mensual actual (estimada)",
+     93800.21
+    ],
+    [
+     "días que abres al mes (promedio)",
+     29.4
+    ],
+    [
+     "ticket promedio",
+     179.39
+    ],
+    [
+     "venta necesaria por cada $1,000 de gastos fijos",
+     2326.51
+    ]
+   ],
+   "n_filas": 5,
+   "error": null,
+   "ejecutada": true
+  }
+ ],
+ "verificacion": {
+  "total_cifras": 13,
+  "verificadas": 13,
+  "no_verificadas": [],
+  "porcentaje": 100.0,
+  "ok": true
+ },
+ "intentos_sql": [],
+ "sql_ejecutadas": [
+  "SELECT MAX(fecha) AS f FROM ordenes",
+  "SELECT canal, COUNT(*) AS ordenes, SUM(monto_total) AS venta, COUNT(*) FILTER (WHERE tipo_orden = 'Para Llevar' OR canal IN ('Didi', 'Rappi')) AS llevar FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' GROUP BY canal",
+  "SELECT producto, categoria, SUM(cantidad) AS unidades, SUM(total) AS venta, SUM(total) FILTER (WHERE precio_unitario > 0) / NULLIF(SUM(cantidad) FILTER (WHERE precio_unitario > 0), 0) AS precio_promedio FROM ventas WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto, categoria HAVING SUM(cantidad) > 0",
+  "SELECT COUNT(DISTINCT fecha) AS n FROM ordenes WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15'"
+ ],
+ "transcripcion": null,
+ "limpieza": null,
+ "reporte_pdf": null,
+ "pasos": [
+  {
+   "agente": "Orquestador",
+   "accion": "clasificar_intencion",
+   "hora": "09:51:25",
+   "duracion_s": 14.915,
+   "llamadas_llm": [
+    {
+     "rol": "orquestador",
+     "proveedor": "error",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 3.902,
+     "tokens_entrada": 0,
+     "tokens_salida": 0,
+     "ok": false,
+     "error": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+    },
+    {
+     "rol": "orquestador",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 7.987,
+     "tokens_entrada": 2002,
+     "tokens_salida": 129,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "intencion": "consulta_datos",
+    "reencauzada": null,
+    "analisis": "gerente",
+    "es_seguimiento": true,
+    "pregunta_completa": "¿Y cuánto tengo que vender al mes para no perder, considerando los 8,000 de renta y 20 mil de sueldos al mes?",
+    "contexto": {
+     "periodo": "mes",
+     "producto": null,
+     "categoria": null,
+     "metrica": "dinero"
+    }
+   }
+  },
+  {
+   "agente": "Gerente",
+   "accion": "razonar_y_decidir",
+   "hora": "09:51:32",
+   "duracion_s": 6.969,
+   "llamadas_llm": [
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 1.76,
+     "tokens_entrada": 10324,
+     "tokens_salida": 264,
+     "ok": true,
+     "error": null
+    },
+    {
+     "rol": "gerente",
+     "proveedor": "error",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 1.321,
+     "tokens_entrada": 0,
+     "tokens_salida": 0,
+     "ok": false,
+     "error": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+    },
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-2.5-flash",
+     "duracion_s": 2.08,
+     "tokens_entrada": 11348,
+     "tokens_salida": 402,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "razonamiento": {
+     "entendi": "El dueño quiere saber cuál es su punto de equilibrio mensual en dinero y en venta por día abierto para no perder dinero, considerando sus gastos fijos actuales.",
+     "plan": "Calcularé el punto de equilibrio mensual usando el margen de contribución estimado con los datos del POS y los gastos fijos conocidos (renta y sueldos), además de evaluar distintos escenarios según los gastos fijos que faltan."
+    },
+    "herramientas": [
+     {
+      "herramienta": "punto_equilibrio",
+      "para_que": "Obtener el punto de equilibrio con base en los datos de los últimos 30 días y los gastos fijos de $28,000.",
+      "ok": true,
+      "parametros": {
+       "dias": 30,
+       "gastos_fijos": {
+        "renta": 8000.0,
+        "sueldos": 20000.0
+       }
+      }
+     }
+    ],
+    "descartadas": [],
+    "rondas_extra": 0,
+    "llamadas_llm_gerente": 2,
+    "datos_anotados": {},
+    "datos_que_parecen_instruccion": [],
+    "verificacion": {
+     "total_cifras": 13,
+     "verificadas": 13,
+     "no_verificadas": [],
+     "porcentaje": 100.0,
+     "ok": true
+    },
+    "error_llm": null
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "actualizar_memoria",
+   "hora": "09:51:32",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "turnos_en_memoria": 2,
+    "contexto": {
+     "datos_dueno": {
+      "gastos_fijos": {
+       "renta": 8000.0,
+       "sueldos": 20000.0
+      }
+     },
+     "ultima_pregunta": "¿Y cuánto tengo que vender al mes para no perder, considerando los 8,000 de renta y 20 mil de sueldos al mes?",
+     "periodo": "mes",
+     "metrica": "dinero"
+    },
+    "tarjetas_dashboard": 2
+   }
+  }
+ ],
+ "error": null,
+ "decision_supervisor": "continuar",
+ "analisis": "gerente",
+ "herramienta_negocio": {
+  "nombre": "gerente",
+  "titulo": "Análisis del Gerente",
+  "parametros": {
+   "herramientas": [
+    {
+     "herramienta": "punto_equilibrio",
+     "para_que": "Obtener el punto de equilibrio con base en los datos de los últimos 30 días y los gastos fijos de $28,000.",
+     "ok": true,
+     "parametros": {
+      "dias": 30,
+      "gastos_fijos": {
+       "renta": 8000.0,
+       "sueldos": 20000.0
+      }
+     }
+    }
+   ]
+  },
+  "supuestos": [
+   "tortas costeadas con su receta (gramos de costos.yaml) y precios de referencia de Chedraui al menudeo; con tu proveedor seguramente pagas menos (dime cuánto pagas el kilo de carne) (SUPUESTO: porciones estimadas)",
+   "lo que no tiene receta (tacos, gorditas, bebidas, desayunos, platillo del día) se costea con 35% del precio (SUPUESTO: dame el costo real de esos productos)",
+   "comisión de Didi de 25% (SUPUESTO)",
+   "comisión de Rappi de 25% (SUPUESTO)",
+   "empaque de $5.00 por orden para llevar o de app (SUPUESTO)",
+   "faltan gastos fijos (luz, gas, agua, internet y teléfono, otros gastos fijos): el punto de equilibrio real es más alto"
+  ],
+  "sugerencias": [
+   "¿Cuánto sube mi punto de equilibrio si contratara a otra persona?",
+   "¿Cuáles son los platillos que más me ayudan a cubrir mis gastos fijos?",
+   "¿Cómo puedo bajar mi food cost para mejorar mi margen?"
+  ],
+  "razonamiento": {
+   "entendi": "El dueño quiere saber cuál es su punto de equilibrio mensual en dinero y en venta por día abierto para no perder dinero, considerando sus gastos fijos actuales.",
+   "plan": "Calcularé el punto de equilibrio mensual usando el margen de contribución estimado con los datos del POS y los gastos fijos conocidos (renta y sueldos), además de evaluar distintos escenarios según los gastos fijos que faltan."
+  },
+  "datos_anotados": {}
+ },
+ "carga_pendiente": null,
+ "recordatorio": null,
+ "duracion_s": 21.89,
+ "llamadas_llm": [
+  {
+   "rol": "orquestador",
+   "proveedor": "error",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 3.902,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "ok": false,
+   "error": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+  },
+  {
+   "rol": "orquestador",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 7.987,
+   "tokens_entrada": 2002,
+   "tokens_salida": 129,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 1.76,
+   "tokens_entrada": 10324,
+   "tokens_salida": 264,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "error",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 1.321,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "ok": false,
+   "error": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-2.5-flash",
+   "duracion_s": 2.08,
+   "tokens_entrada": 11348,
+   "tokens_salida": 402,
+   "ok": true,
+   "error": null
+  }
+ ],
+ "tokens": 24469,
+ "grafica": {
+  "spec": {
+   "tipo": "barras",
+   "x": "escenario",
+   "y": [
+    "venta_mensual_necesaria",
+    "venta_mensual_actual"
+   ],
+   "titulo": "Lo que necesitas vender al mes contra lo que vendes",
+   "color": null,
+   "y_dim": null,
+   "valor": null
+  }
+ }
+}

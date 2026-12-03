@@ -236,6 +236,8 @@ def estilizar(fig: go.Figure, tipo: str, titulo: str = "", x: str | None = None,
         if con_cifra:
             fig.update_traces(texttemplate=etiqueta, textposition="outside", cliponaxis=False,
                               textfont=dict(size=tema.GRAFICA["tamano_cifra"], color=TINTA))
+            if horizontal:  # la cifra ya está en cada barra: los números del eje sobran (y en celular se enciman)
+                fig.update_xaxes(showticklabels=False)
         if horizontal:  # cada renglón con aire: la gráfica crece con el número de barras
             renglones = max((len(t.y) for t in fig.data if getattr(t, "type", "") == "bar"), default=0)
             fig.update_layout(height=max(alto, 120 + renglones * series * tema.GRAFICA["alto_por_barra"]))

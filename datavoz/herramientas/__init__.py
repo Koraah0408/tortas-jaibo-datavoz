@@ -13,6 +13,8 @@
 | rentabilidad_canales| Asesor de negocio       |
 | combinaciones_frecuentes | Asesor de negocio  |
 | simular_promocion   | Asesor de negocio       |
+| indicadores_negocio, tendencia_mensual, costeo_menu, estado_resultados,  | Gerente |
+| punto_equilibrio, simular_precio, rendimiento_por_dia, calcular          | Gerente |
 
 Cada agente invoca sus herramientas con ``herramienta.invoke({...})`` dentro de su
 nodo del grafo, de modo que cada uso queda registrado en la traza (y en
@@ -135,9 +137,66 @@ HERRAMIENTAS_NEGOCIO = {"pronosticar_pan": pronosticar_pan_tool, "rentabilidad_c
                         "simular_promocion": simular_promocion_tool, "lista_de_compras": lista_de_compras_tool,
                         "reporte_de_ventas": reporte_de_ventas_tool}
 
-HERRAMIENTAS = [limpiar_datos_tool, ejecutar_sql_tool, buscar_diccionario_tool, generar_grafica_tool,
-                transcribir_voz_tool, exportar_reporte_tool, detectar_alertas_tool, *HERRAMIENTAS_NEGOCIO.values()]
+# --- Herramientas financieras del Gerente (finanzas_jaibo.py) ---
+from . import finanzas_jaibo  # noqa: E402
 
-__all__ = ["HERRAMIENTAS", "HERRAMIENTAS_NEGOCIO", "ejecutar_sql_tool", "buscar_diccionario_tool", "limpiar_datos_tool",
+
+def _indicadores_negocio(ruta_db: str, dias: int | None = 30, mes: int | None = None, anio: int | None = None) -> dict:
+    """Cómo va el negocio: un periodo contra el anterior y contra hace un año (venta, órdenes, ticket, canales…)."""
+    return finanzas_jaibo.indicadores_negocio(ruta_db, dias, mes, anio)
+
+
+def _tendencia_mensual(ruta_db: str, meses: int | None = 12) -> dict:
+    """Venta, órdenes, ticket y venta por día abierto mes a mes, con el mejor y el peor mes."""
+    return finanzas_jaibo.tendencia_mensual(ruta_db, meses)
+
+
+def _costeo_menu(ruta_db: str, dias: int | None = 90) -> dict:
+    """Costo de insumos, margen y food cost de cada producto e ingeniería de menú (Kasavana y Smith)."""
+    return finanzas_jaibo.costeo_menu(ruta_db, dias)
+
+
+def _estado_resultados(ruta_db: str, dias: int | None = 30, mes: int | None = None, anio: int | None = None,
+                       gastos_fijos: dict | None = None) -> dict:
+    """Venta − insumos − comisiones − empaque − gastos fijos = utilidad estimada del periodo."""
+    return finanzas_jaibo.estado_resultados(ruta_db, dias, mes, anio, gastos_fijos)
+
+
+def _punto_equilibrio(ruta_db: str, dias: int | None = 90, gastos_fijos: dict | None = None) -> dict:
+    """Venta mensual y por día abierto necesaria para cubrir los gastos fijos."""
+    return finanzas_jaibo.punto_equilibrio(ruta_db, dias, gastos_fijos)
+
+
+def _simular_precio(ruta_db: str, productos: list[str] | None = None, grupo: str | None = None,
+                    aumento_pct: float | None = None, nuevo_precio: float | None = None, dias: int | None = 90,
+                    aumento_pesos: float | None = None) -> dict:
+    """Qué pasa si cambia un precio (en %, en pesos o un precio nuevo): margen nuevo y cuántas ventas se pueden
+    perder sin perder dinero."""
+    return finanzas_jaibo.simular_precio(ruta_db, productos, grupo, aumento_pct, nuevo_precio, dias,
+                                         aumento_pesos=aumento_pesos)
+
+
+def _rendimiento_por_dia(ruta_db: str, semanas: int | None = 26, gastos_fijos: dict | None = None) -> dict:
+    """Venta, órdenes y contribución promedio de cada día de la semana."""
+    return finanzas_jaibo.rendimiento_por_dia(ruta_db, semanas, gastos_fijos)
+
+
+def _calcular(operaciones: dict) -> dict:
+    """Calculadora segura: {"nombre": "expresión"} con números, + − × ÷, paréntesis y round/min/max."""
+    return finanzas_jaibo.calcular(operaciones)
+
+
+HERRAMIENTAS_FINANZAS = {
+    nombre: StructuredTool.from_function(funcion, name=nombre) for nombre, funcion in (
+        ("indicadores_negocio", _indicadores_negocio), ("tendencia_mensual", _tendencia_mensual),
+        ("costeo_menu", _costeo_menu), ("estado_resultados", _estado_resultados),
+        ("punto_equilibrio", _punto_equilibrio), ("simular_precio", _simular_precio),
+        ("rendimiento_por_dia", _rendimiento_por_dia), ("calcular", _calcular))}
+
+HERRAMIENTAS = [limpiar_datos_tool, ejecutar_sql_tool, buscar_diccionario_tool, generar_grafica_tool,
+                transcribir_voz_tool, exportar_reporte_tool, detectar_alertas_tool, *HERRAMIENTAS_NEGOCIO.values(),
+                *HERRAMIENTAS_FINANZAS.values()]
+
+__all__ = ["HERRAMIENTAS", "HERRAMIENTAS_NEGOCIO", "HERRAMIENTAS_FINANZAS", "ejecutar_sql_tool", "buscar_diccionario_tool", "limpiar_datos_tool",
            "generar_grafica_tool", "transcribir_voz_tool", "exportar_reporte_tool", "detectar_alertas_tool",
            "limpiar_datos", "generar_grafica", "transcribir_voz", "exportar_reporte", "detectar_alertas"]

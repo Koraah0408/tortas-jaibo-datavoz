@@ -21,8 +21,26 @@ compras:
   pan_normal: {buscar: "Telera", precio_por_pieza: null, supuesto: true}        # pan de las tortas «normal»
   pan_mega: {buscar: "Telera Doble", precio_por_pieza: null, supuesto: true}    # pan de las tortas Mega
 
+# Gastos fijos del MES: lo que pagas aunque no vendas nada. null = todavía no lo sé.
+# Con ellos el Gerente calcula tu utilidad real y tu punto de equilibrio. También puedes decírselos en el chat
+# («pago 6,000 de renta») o capturarlos en la barra lateral de la app: se guardan en data/jaibo/datos_dueno.yaml.
+gastos_fijos_mensuales:
+  renta: null
+  sueldos: null          # sueldos y pagos al personal (incluye el tuyo si te pagas un sueldo)
+  luz: null
+  gas: null
+  agua: null
+  internet_telefono: null
+  otros: null            # contador, mantenimiento, permisos, publicidad…
+
+# Costo de insumos de lo que NO tiene receta en «ingredientes» (tacos, gorditas, bebidas, desayunos, platillo del
+# día), como fracción del precio (0.35 = los insumos cuestan 35 % de lo que cobras). Las tortas se costean con su receta.
+food_cost_otros_productos: {porcentaje: 0.35, supuesto: true}
+# Empaque (bolsa, servilletas, desechables) por orden para llevar o de app, en MXN
+empaque_por_orden: {monto: 5, supuesto: true}
+
 # Costo de ingredientes por pieza en MXN (pan, carne, verdura, empaque). null = no se conoce.
-# Con estos costos el Asesor calcula ganancia bruta por canal y por promoción.
+# Si lo llenas, manda sobre el costo calculado con la receta. Con estos costos el Asesor calcula ganancia bruta.
 costos_producto:
   Barda normal: null
   Mega barda: null

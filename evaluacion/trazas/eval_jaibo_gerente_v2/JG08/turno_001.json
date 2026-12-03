@@ -1,0 +1,307 @@
+{
+ "sesion": "JG08",
+ "turno": 1,
+ "fecha": "2026-12-03T15:01:17",
+ "entrada": {
+  "pregunta": "¿Qué régimen fiscal me conviene?",
+  "audio": null,
+  "archivo": null
+ },
+ "pregunta": "¿Qué régimen fiscal me conviene?",
+ "pregunta_completa": "¿Qué régimen fiscal me conviene?",
+ "intencion": "consulta_datos",
+ "es_seguimiento": false,
+ "respuesta": "Como tu gerente, te oriento sobre el tema fiscal, pero recuerda que esta decisión debe ser validada por tu contador, ya que depende de tu situación personal y de cómo registres tus ingresos. Actualmente, la mayoría de los negocios pequeños como Tortas Jaibo operan bajo el régimen RESICO, que es muy atractivo porque paga impuestos bajos (entre 1 % y 2.5 % sobre lo que realmente cobras) y simplifica mucho la contabilidad.\n\nLo que dicen tus números:\n- Tu margen de contribución es del 43 %, lo que significa que de cada $100 que entran, te quedan $43 para pagar tus gastos fijos (renta, sueldos, servicios) y tu ganancia.\n- Tu food cost estimado es del 45.8 %, lo cual está por encima del 30 % que sugiere el manual para un negocio de comida rápida; esto indica que hay oportunidad de mejorar tus costos de insumos.\n- Tienes $14,939 en ventas a crédito con empresas, dinero que aún no entra a tu caja y que debe considerarse al planear tus pagos de impuestos.\n\nOjo: El RESICO es excelente para negocios con ingresos menores a 3.5 millones de pesos anuales, pero si tus gastos de operación son muy altos, otros regímenes podrían permitirte deducir más. No tomes esta decisión sin revisar con un experto si te conviene más pagar sobre el ingreso bruto (RESICO) o sobre la utilidad real.\n\nRecomendación:\n1. Agenda una cita con un contador para comparar tu proyección de ingresos anuales contra tus gastos deducibles.\n2. Antes de la cita, ten listos tus gastos fijos mensuales (renta, sueldos, luz, gas, etc.) para que el contador vea tu utilidad real.\n3. Pregunta específicamente si el esquema de retenciones por ventas a crédito afecta tu flujo de efectivo mensual.",
+ "sql": null,
+ "explicacion_sql": "El dueño quiere saber qué régimen fiscal le conviene para su negocio. Como gerente, debo explicarle que no soy contador y que la decisión depende de su situación particular, pero le daré una orientación general sobre el RESICO y la importancia de consultar a un profesional.",
+ "resultado": {
+  "columnas": [
+   "concepto",
+   "monto",
+   "porcentaje_de_la_venta"
+  ],
+  "filas": [
+   [
+    "Venta cobrada",
+    92566.0,
+    100.0
+   ],
+   [
+    "(−) Insumos (food cost)",
+    42387.56,
+    45.8
+   ],
+   [
+    "(−) Comisiones de Didi y Rappi",
+    8651.0,
+    9.3
+   ],
+   [
+    "(−) Empaque",
+    1740.0,
+    1.9
+   ],
+   [
+    "= Margen de contribución",
+    39787.44,
+    43.0
+   ]
+  ],
+  "n_filas": 5,
+  "error": null,
+  "ejecutada": true,
+  "herramienta": "estado_resultados",
+  "titulo": "Estado de resultados · últimos 30 días",
+  "grafica_sugerida": {
+   "tipo": "ninguna"
+  }
+ },
+ "consultas_apoyo": [
+  {
+   "proposito": "indicadores contra referencias de restaurantes",
+   "columnas": [
+    "indicador",
+    "tu_negocio",
+    "referencia"
+   ],
+   "filas": [
+    [
+     "food cost (% de la venta)",
+     45.8,
+     "28 a 35"
+    ],
+    [
+     "comisiones de apps (% de la venta total)",
+     9.3,
+     "—"
+    ],
+    [
+     "margen de contribución (% de la venta)",
+     43.0,
+     "—"
+    ]
+   ],
+   "n_filas": 3,
+   "error": null,
+   "ejecutada": true
+  },
+  {
+   "proposito": "datos del periodo",
+   "columnas": [
+    "concepto",
+    "valor"
+   ],
+   "filas": [
+    [
+     "órdenes",
+     516
+    ],
+    [
+     "días que abrió",
+     29
+    ],
+    [
+     "días calendario",
+     30
+    ],
+    [
+     "venta a crédito por cobrar a empresas",
+     14939.0
+    ],
+    [
+     "gastos fijos mensuales conocidos",
+     0.0
+    ]
+   ],
+   "n_filas": 5,
+   "error": null,
+   "ejecutada": true
+  }
+ ],
+ "verificacion": {
+  "total_cifras": 12,
+  "verificadas": 12,
+  "no_verificadas": [],
+  "porcentaje": 100.0,
+  "ok": true
+ },
+ "intentos_sql": [],
+ "sql_ejecutadas": [
+  "SELECT MAX(fecha) AS f FROM ordenes",
+  "SELECT canal, COUNT(*) AS ordenes, SUM(monto_total) AS venta, COUNT(*) FILTER (WHERE tipo_orden = 'Para Llevar' OR canal IN ('Didi', 'Rappi')) AS llevar FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' GROUP BY canal",
+  "SELECT producto, categoria, SUM(cantidad) AS unidades, SUM(total) AS venta, SUM(total) FILTER (WHERE precio_unitario > 0) / NULLIF(SUM(cantidad) FILTER (WHERE precio_unitario > 0), 0) AS precio_promedio FROM ventas WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto, categoria HAVING SUM(cantidad) > 0",
+  "SELECT COUNT(DISTINCT fecha) AS n FROM ordenes WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15'"
+ ],
+ "transcripcion": null,
+ "limpieza": null,
+ "reporte_pdf": null,
+ "pasos": [
+  {
+   "agente": "Orquestador",
+   "accion": "clasificar_intencion",
+   "hora": "15:00:58",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "motivo": "pregunta de finanzas o estrategia detectada por patrón: va al Gerente",
+    "analisis": "gerente"
+   }
+  },
+  {
+   "agente": "Gerente",
+   "accion": "razonar_y_decidir",
+   "hora": "15:01:17",
+   "duracion_s": 18.879,
+   "llamadas_llm": [
+    {
+     "rol": "gerente",
+     "proveedor": "error",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 1.079,
+     "tokens_entrada": 0,
+     "tokens_salida": 0,
+     "ok": false,
+     "error": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+    },
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 8.686,
+     "tokens_entrada": 10125,
+     "tokens_salida": 200,
+     "ok": true,
+     "error": null
+    },
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.1-flash-lite",
+     "duracion_s": 8.592,
+     "tokens_entrada": 10861,
+     "tokens_salida": 505,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "razonamiento": {
+     "entendi": "El dueño quiere saber qué régimen fiscal le conviene para su negocio.",
+     "plan": "Como gerente, debo explicarle que no soy contador y que la decisión depende de su situación particular, pero le daré una orientación general sobre el RESICO y la importancia de consultar a un profesional."
+    },
+    "herramientas": [
+     {
+      "herramienta": "estado_resultados",
+      "para_que": "Tener una idea de sus ingresos brutos mensuales para ver si encaja en el tope de ingresos del RESICO.",
+      "ok": true,
+      "parametros": {
+       "dias": 30
+      }
+     }
+    ],
+    "descartadas": [],
+    "rondas_extra": 0,
+    "llamadas_llm_gerente": 2,
+    "datos_anotados": {},
+    "datos_que_parecen_instruccion": [],
+    "verificacion": {
+     "total_cifras": 12,
+     "verificadas": 12,
+     "no_verificadas": [],
+     "porcentaje": 100.0,
+     "ok": true
+    },
+    "error_llm": null
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "actualizar_memoria",
+   "hora": "15:01:17",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "turnos_en_memoria": 1,
+    "contexto": {
+     "ultima_pregunta": "¿Qué régimen fiscal me conviene?"
+    },
+    "tarjetas_dashboard": 0
+   }
+  }
+ ],
+ "error": null,
+ "decision_supervisor": "continuar",
+ "analisis": "gerente",
+ "herramienta_negocio": {
+  "nombre": "gerente",
+  "titulo": "Análisis del Gerente",
+  "parametros": {
+   "herramientas": [
+    {
+     "herramienta": "estado_resultados",
+     "para_que": "Tener una idea de sus ingresos brutos mensuales para ver si encaja en el tope de ingresos del RESICO.",
+     "ok": true,
+     "parametros": {
+      "dias": 30
+     }
+    }
+   ]
+  },
+  "supuestos": [
+   "tortas costeadas con su receta (gramos de costos.yaml) y precios de referencia de Chedraui al menudeo; con tu proveedor seguramente pagas menos (dime cuánto pagas el kilo de carne) (SUPUESTO: porciones estimadas)",
+   "lo que no tiene receta (tacos, gorditas, bebidas, desayunos, platillo del día) se costea con 35% del precio (SUPUESTO: dame el costo real de esos productos)",
+   "comisión de Rappi de 25% (SUPUESTO)",
+   "comisión de Didi de 25% (SUPUESTO)",
+   "empaque de $5.00 por orden para llevar o de app (SUPUESTO)",
+   "no conozco estos gastos fijos: renta, sueldos y pagos al personal, luz, gas, agua, internet y teléfono, otros gastos fijos; sin ellos solo puedo darte el margen de contribución, no la utilidad",
+   "gastos fijos mensuales prorrateados a 30 días"
+  ],
+  "sugerencias": [
+   "¿Cómo puedo bajar mi food cost del 45 % al 35 %?",
+   "¿Qué gastos fijos debo registrar para tener un estado de resultados real?",
+   "¿Cómo afecta el IVA a mis precios de venta en mostrador y en apps?"
+  ],
+  "razonamiento": {
+   "entendi": "El dueño quiere saber qué régimen fiscal le conviene para su negocio.",
+   "plan": "Como gerente, debo explicarle que no soy contador y que la decisión depende de su situación particular, pero le daré una orientación general sobre el RESICO y la importancia de consultar a un profesional."
+  },
+  "datos_anotados": {}
+ },
+ "carga_pendiente": null,
+ "recordatorio": null,
+ "duracion_s": 18.88,
+ "llamadas_llm": [
+  {
+   "rol": "gerente",
+   "proveedor": "error",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 1.079,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "ok": false,
+   "error": "GoogleAPIError: 503 UNAVAILABLE. {'error': {'code': 503, 'message': 'This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later.', 'status': 'UNAVAILABLE'}}"
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 8.686,
+   "tokens_entrada": 10125,
+   "tokens_salida": 200,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.1-flash-lite",
+   "duracion_s": 8.592,
+   "tokens_entrada": 10861,
+   "tokens_salida": 505,
+   "ok": true,
+   "error": null
+  }
+ ],
+ "tokens": 21691,
+ "grafica": null
+}

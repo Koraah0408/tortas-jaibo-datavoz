@@ -1,0 +1,625 @@
+{
+ "sesion": "JG01",
+ "turno": 1,
+ "fecha": "2026-12-03T09:49:48",
+ "entrada": {
+  "pregunta": "¿Cómo va el negocio?",
+  "audio": null,
+  "archivo": null
+ },
+ "pregunta": "¿Cómo va el negocio?",
+ "pregunta_completa": "¿Cómo va el negocio?",
+ "intencion": "consulta_datos",
+ "es_seguimiento": false,
+ "respuesta": "El negocio va muy bien: en los últimos 30 días las ventas subieron 32.9% y se vendieron más tortas y órdenes que en el periodo anterior.\n\nLo que dicen tus números:\n- Venta cobrada: $92,566 (32.9% más que los 30 días anteriores).\n- Órdenes: 516 (28.0% más, con un promedio de 17.8 órdenes por día abierto).\n- Venta por día abierto: $3,191.93 (un 19.2% arriba).\n- Tortas vendidas: 567 piezas (destacando la Mega barda con $22,330).\n- Pedidos corregidos: 28 (subieron 55.6%, ojo con la captura al tomar órdenes).\n\nOjo: No conocemos todavía tus gastos fijos ni las comisiones reales de Didi y Rappi, por lo que la utilidad exacta no la podemos calcular.\n\nRecomendación:\n1. Capacita al equipo en la toma de órdenes para frenar los pedidos corregidos.\n2. Cuida el abasto de la Mega barda y la barda normal, que son las estrellas que están jalando la venta.\n3. Platícame cuánto pagas de renta, sueldos y servicios para calcular tu punto de equilibrio exacto.",
+ "sql": null,
+ "explicacion_sql": "El dueño quiere un diagnóstico general del desempeño reciente de Tortas Jaibo para entender cómo se está comportando la venta, el volumen de órdenes, el ticket promedio y los canales. Revisaré los indicadores clave de los últimos 30 días contra el periodo anterior y la tendencia mensual reciente para evaluar el crecimiento, volumen de ventas y comportamiento por canal.",
+ "resultado": {
+  "columnas": [
+   "mes",
+   "dias_abiertos",
+   "ordenes",
+   "venta_cobrada",
+   "ticket_promedio",
+   "venta_por_dia_abierto",
+   "cambio_vs_mes_anterior_pct"
+  ],
+  "filas": [
+   [
+    "jun 2026",
+    29,
+    454,
+    85242.0,
+    187.76,
+    2939.38,
+    null
+   ],
+   [
+    "jul 2026",
+    31,
+    510,
+    95194.0,
+    186.65,
+    3070.77,
+    4.5
+   ],
+   [
+    "ago 2026",
+    29,
+    465,
+    84841.0,
+    182.45,
+    2925.55,
+    -4.7
+   ],
+   [
+    "sep 2026",
+    27,
+    440,
+    76875.0,
+    174.72,
+    2847.22,
+    -2.7
+   ],
+   [
+    "oct 2026",
+    29,
+    506,
+    88585.0,
+    175.07,
+    3054.66,
+    7.3
+   ],
+   [
+    "nov 2026 (en curso)",
+    14,
+    226,
+    41490.0,
+    183.58,
+    2963.57,
+    -3.0
+   ]
+  ],
+  "n_filas": 6,
+  "error": null,
+  "ejecutada": true,
+  "herramienta": "tendencia_mensual",
+  "titulo": "Tendencia mes a mes",
+  "grafica_sugerida": {
+   "tipo": "lineas",
+   "x": "mes",
+   "y": [
+    "venta_por_dia_abierto"
+   ],
+   "titulo": "Venta por día abierto, mes a mes"
+  }
+ },
+ "consultas_apoyo": [
+  {
+   "proposito": "Cómo va el negocio · últimos 30 días",
+   "columnas": [
+    "indicador",
+    "periodo_actual",
+    "periodo_anterior",
+    "cambio_pct",
+    "hace_un_anio",
+    "cambio_vs_hace_un_anio_pct"
+   ],
+   "filas": [
+    [
+     "Venta cobrada",
+     92566.0,
+     69625.0,
+     32.9,
+     null,
+     null
+    ],
+    [
+     "Órdenes",
+     516,
+     403,
+     28.0,
+     null,
+     null
+    ],
+    [
+     "Ticket promedio",
+     179.39,
+     172.77,
+     3.8,
+     null,
+     null
+    ],
+    [
+     "Días que abrió",
+     29,
+     26,
+     11.5,
+     null,
+     null
+    ],
+    [
+     "Venta por día abierto",
+     3191.93,
+     2677.88,
+     19.2,
+     null,
+     null
+    ],
+    [
+     "Órdenes por día abierto",
+     17.8,
+     15.5,
+     14.8,
+     null,
+     null
+    ],
+    [
+     "Tortas vendidas",
+     567,
+     417,
+     36.0,
+     null,
+     null
+    ],
+    [
+     "Descuentos por promociones",
+     523.0,
+     624.0,
+     -16.2,
+     null,
+     null
+    ],
+    [
+     "Pedidos corregidos",
+     28,
+     18,
+     55.6,
+     null,
+     null
+    ],
+    [
+     "% de la venta en Didi y Rappi",
+     37.4,
+     36.2,
+     null,
+     null,
+     null
+    ],
+    [
+     "Venta a crédito (Legacy y Automatas)",
+     14939.0,
+     11095.0,
+     34.6,
+     null,
+     null
+    ]
+   ],
+   "n_filas": 11,
+   "error": null,
+   "ejecutada": true
+  },
+  {
+   "proposito": "venta por canal en el periodo",
+   "columnas": [
+    "canal",
+    "ordenes",
+    "venta_cobrada",
+    "porcentaje"
+   ],
+   "filas": [
+    [
+     "Local",
+     256,
+     43023.0,
+     46.5
+    ],
+    [
+     "Didi",
+     131,
+     24609.0,
+     26.6
+    ],
+    [
+     "Legacy",
+     60,
+     11462.0,
+     12.4
+    ],
+    [
+     "Rappi",
+     49,
+     9995.0,
+     10.8
+    ],
+    [
+     "Automatas",
+     20,
+     3477.0,
+     3.8
+    ]
+   ],
+   "n_filas": 5,
+   "error": null,
+   "ejecutada": true
+  },
+  {
+   "proposito": "productos que más dinero dejaron y su cambio contra el periodo anterior",
+   "columnas": [
+    "producto",
+    "unidades",
+    "venta",
+    "unidades_periodo_anterior",
+    "cambio_pct"
+   ],
+   "filas": [
+    [
+     "Mega barda",
+     203,
+     22330.0,
+     157,
+     29.3
+    ],
+    [
+     "Barda normal",
+     173,
+     16435.0,
+     139,
+     24.5
+    ],
+    [
+     "Mega mixta",
+     42,
+     5250.0,
+     35,
+     20.0
+    ],
+    [
+     "Mega pierna",
+     45,
+     4950.0,
+     20,
+     125.0
+    ],
+    [
+     "Gordita",
+     161,
+     4508.0,
+     93,
+     73.1
+    ],
+    [
+     "Pierna normal",
+     47,
+     4465.0,
+     27,
+     74.1
+    ],
+    [
+     "Tacos de barbacoa",
+     136,
+     4080.0,
+     144,
+     -5.6
+    ],
+    [
+     "Coca cola",
+     105,
+     3675.0,
+     77,
+     36.4
+    ]
+   ],
+   "n_filas": 8,
+   "error": null,
+   "ejecutada": true
+  },
+  {
+   "proposito": "venta promedio por día de la semana en el periodo",
+   "columnas": [
+    "dia_semana",
+    "dias_abiertos",
+    "venta_promedio_por_dia"
+   ],
+   "filas": [
+    [
+     "lunes",
+     3,
+     2594.33
+    ],
+    [
+     "martes",
+     4,
+     3049.5
+    ],
+    [
+     "miercoles",
+     4,
+     2820.75
+    ],
+    [
+     "jueves",
+     4,
+     3351.0
+    ],
+    [
+     "viernes",
+     4,
+     3567.75
+    ],
+    [
+     "sabado",
+     5,
+     3461.4
+    ],
+    [
+     "domingo",
+     5,
+     3264.0
+    ]
+   ],
+   "n_filas": 7,
+   "error": null,
+   "ejecutada": true
+  },
+  {
+   "proposito": "resumen de la tendencia (meses completos, venta por día abierto)",
+   "columnas": [
+    "concepto",
+    "mes",
+    "venta_por_dia_abierto"
+   ],
+   "filas": [
+    [
+     "mejor mes",
+     "jul 2026",
+     3070.77
+    ],
+    [
+     "peor mes",
+     "sep 2026",
+     2847.22
+    ],
+    [
+     "primer mes de la serie",
+     "jun 2026",
+     2939.38
+    ],
+    [
+     "último mes completo",
+     "oct 2026",
+     3054.66
+    ],
+    [
+     "cambio del primer al último mes completo (%)",
+     "",
+     3.9
+    ],
+    [
+     "cambio del mejor mes al último mes completo (%)",
+     "",
+     -0.5
+    ]
+   ],
+   "n_filas": 6,
+   "error": null,
+   "ejecutada": true
+  }
+ ],
+ "verificacion": {
+  "total_cifras": 17,
+  "verificadas": 17,
+  "no_verificadas": [],
+  "porcentaje": 100.0,
+  "ok": true
+ },
+ "intentos_sql": [],
+ "sql_ejecutadas": [
+  "SELECT MAX(fecha) AS f FROM ordenes",
+  "SELECT COUNT(*) FILTER (WHERE NOT cancelada) AS ordenes, SUM(monto_total) FILTER (WHERE NOT cancelada) AS cobrado, COUNT(DISTINCT fecha) AS dias_abiertos, SUM(descuento) FILTER (WHERE NOT cancelada) AS descuentos, COUNT(*) FILTER (WHERE cancelada) AS corregidas, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Didi', 'Rappi')) AS apps, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Legacy', 'Automatas')) AS credito FROM ordenes WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15'",
+  "SELECT SUM(cantidad) AS t FROM ventas WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' AND producto IN ('Barbacoa normal', 'Barda normal', 'Mixta normal', 'Pierna normal', 'Mega barbacoa', 'Mega barda', 'Mega mixta', 'Mega pierna')",
+  "SELECT COUNT(*) FILTER (WHERE NOT cancelada) AS ordenes, SUM(monto_total) FILTER (WHERE NOT cancelada) AS cobrado, COUNT(DISTINCT fecha) AS dias_abiertos, SUM(descuento) FILTER (WHERE NOT cancelada) AS descuentos, COUNT(*) FILTER (WHERE cancelada) AS corregidas, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Didi', 'Rappi')) AS apps, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Legacy', 'Automatas')) AS credito FROM ordenes WHERE fecha BETWEEN DATE '2026-09-17' AND DATE '2026-10-16'",
+  "SELECT SUM(cantidad) AS t FROM ventas WHERE fecha BETWEEN DATE '2026-09-17' AND DATE '2026-10-16' AND producto IN ('Barbacoa normal', 'Barda normal', 'Mixta normal', 'Pierna normal', 'Mega barbacoa', 'Mega barda', 'Mega mixta', 'Mega pierna')",
+  "SELECT COUNT(*) FILTER (WHERE NOT cancelada) AS ordenes, SUM(monto_total) FILTER (WHERE NOT cancelada) AS cobrado, COUNT(DISTINCT fecha) AS dias_abiertos, SUM(descuento) FILTER (WHERE NOT cancelada) AS descuentos, COUNT(*) FILTER (WHERE cancelada) AS corregidas, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Didi', 'Rappi')) AS apps, SUM(monto_total) FILTER (WHERE NOT cancelada AND canal IN ('Legacy', 'Automatas')) AS credito FROM ordenes WHERE fecha BETWEEN DATE '2025-10-17' AND DATE '2025-11-15'",
+  "SELECT canal, COUNT(*) AS ordenes, ROUND(SUM(monto_total), 2) AS venta_cobrada, ROUND(100.0 * SUM(monto_total) / SUM(SUM(monto_total)) OVER (), 1) AS porcentaje FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' GROUP BY canal ORDER BY venta_cobrada DESC",
+  "WITH a AS (SELECT producto, SUM(cantidad) AS u, SUM(total) AS v FROM ventas WHERE fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto), p AS (SELECT producto, SUM(cantidad) AS u FROM ventas WHERE fecha BETWEEN DATE '2026-09-17' AND DATE '2026-10-16' GROUP BY producto) SELECT a.producto, CAST(a.u AS INTEGER) AS unidades, ROUND(a.v, 2) AS venta, CAST(p.u AS INTEGER) AS unidades_periodo_anterior, ROUND(100.0 * (a.u - p.u) / NULLIF(p.u, 0), 1) AS cambio_pct FROM a LEFT JOIN p USING (producto) ORDER BY a.v DESC LIMIT 8",
+  "WITH d AS (SELECT fecha, num_dia_semana, dia_semana, SUM(monto_total) AS v FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-10-17' AND DATE '2026-11-15' GROUP BY fecha, num_dia_semana, dia_semana) SELECT dia_semana, COUNT(*) AS dias_abiertos, ROUND(AVG(v), 2) AS venta_promedio_por_dia FROM d GROUP BY dia_semana, num_dia_semana ORDER BY num_dia_semana",
+  "SELECT anio, mes, COUNT(DISTINCT fecha) AS dias_abiertos, COUNT(*) AS ordenes, ROUND(SUM(monto_total), 2) AS venta_cobrada, ROUND(AVG(monto_total), 2) AS ticket_promedio FROM ordenes WHERE NOT cancelada GROUP BY anio, mes ORDER BY anio DESC, mes DESC LIMIT 6",
+  "SELECT MAX(fecha) AS f FROM ordenes"
+ ],
+ "transcripcion": null,
+ "limpieza": null,
+ "reporte_pdf": null,
+ "pasos": [
+  {
+   "agente": "Orquestador",
+   "accion": "clasificar_intencion",
+   "hora": "09:49:35",
+   "duracion_s": 0.001,
+   "llamadas_llm": [],
+   "detalle": {
+    "motivo": "pregunta de finanzas o estrategia detectada por patrón: va al Gerente",
+    "analisis": "gerente"
+   }
+  },
+  {
+   "agente": "Gerente",
+   "accion": "razonar_y_decidir",
+   "hora": "09:49:48",
+   "duracion_s": 12.894,
+   "llamadas_llm": [
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash",
+     "duracion_s": 4.008,
+     "tokens_entrada": 10124,
+     "tokens_salida": 564,
+     "ok": true,
+     "error": null
+    },
+    {
+     "rol": "gerente",
+     "proveedor": "error",
+     "modelo": "gemini-3.5-flash",
+     "duracion_s": 0.155,
+     "tokens_entrada": 0,
+     "tokens_salida": 0,
+     "ok": false,
+     "error": "GoogleRateLimitError: Error calling model 'gemini-3.5-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, descri"
+    },
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 1.882,
+     "tokens_entrada": 11982,
+     "tokens_salida": 376,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "razonamiento": {
+     "entendi": "El dueño quiere un diagnóstico general del desempeño reciente de Tortas Jaibo para entender cómo se está comportando la venta, el volumen de órdenes, el ticket promedio y los canales.",
+     "plan": "Revisaré los indicadores clave de los últimos 30 días contra el periodo anterior y la tendencia mensual reciente para evaluar el crecimiento, volumen de ventas y comportamiento por canal."
+    },
+    "herramientas": [
+     {
+      "herramienta": "indicadores_negocio",
+      "para_que": "Obtener la comparación completa del desempeño general de los últimos 30 días contra el periodo anterior.",
+      "ok": true,
+      "parametros": {
+       "dias": 30
+      }
+     },
+     {
+      "herramienta": "tendencia_mensual",
+      "para_que": "Analizar la evolución de la venta cobrada, órdenes y ticket promedio mes a mes.",
+      "ok": true,
+      "parametros": {
+       "meses": 6
+      }
+     }
+    ],
+    "descartadas": [],
+    "rondas_extra": 0,
+    "llamadas_llm_gerente": 2,
+    "datos_anotados": {},
+    "datos_que_parecen_instruccion": [],
+    "verificacion": {
+     "total_cifras": 17,
+     "verificadas": 17,
+     "no_verificadas": [],
+     "porcentaje": 100.0,
+     "ok": true
+    },
+    "error_llm": null
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "actualizar_memoria",
+   "hora": "09:49:48",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "turnos_en_memoria": 1,
+    "contexto": {
+     "ultima_pregunta": "¿Cómo va el negocio?"
+    },
+    "tarjetas_dashboard": 1
+   }
+  }
+ ],
+ "error": null,
+ "decision_supervisor": "continuar",
+ "analisis": "gerente",
+ "herramienta_negocio": {
+  "nombre": "gerente",
+  "titulo": "Análisis del Gerente",
+  "parametros": {
+   "herramientas": [
+    {
+     "herramienta": "indicadores_negocio",
+     "para_que": "Obtener la comparación completa del desempeño general de los últimos 30 días contra el periodo anterior.",
+     "ok": true,
+     "parametros": {
+      "dias": 30
+     }
+    },
+    {
+     "herramienta": "tendencia_mensual",
+     "para_que": "Analizar la evolución de la venta cobrada, órdenes y ticket promedio mes a mes.",
+     "ok": true,
+     "parametros": {
+      "meses": 6
+     }
+    }
+   ]
+  },
+  "supuestos": [
+   "la venta a crédito de Legacy y Automatas entra a la caja cuando paga la empresa",
+   "si la venta cae de golpe, descarta primero que parte de la venta se esté registrando fuera del POS antes de sacar conclusiones"
+  ],
+  "sugerencias": [
+   "¿Cuánto estoy ganando realmente al mes?",
+   "¿Cuál es mi punto de equilibrio?",
+   "¿Cómo puedo bajar los pedidos corregidos?"
+  ],
+  "razonamiento": {
+   "entendi": "El dueño quiere un diagnóstico general del desempeño reciente de Tortas Jaibo para entender cómo se está comportando la venta, el volumen de órdenes, el ticket promedio y los canales.",
+   "plan": "Revisaré los indicadores clave de los últimos 30 días contra el periodo anterior y la tendencia mensual reciente para evaluar el crecimiento, volumen de ventas y comportamiento por canal."
+  },
+  "datos_anotados": {}
+ },
+ "carga_pendiente": null,
+ "recordatorio": null,
+ "duracion_s": 12.9,
+ "llamadas_llm": [
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash",
+   "duracion_s": 4.008,
+   "tokens_entrada": 10124,
+   "tokens_salida": 564,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "error",
+   "modelo": "gemini-3.5-flash",
+   "duracion_s": 0.155,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "ok": false,
+   "error": "GoogleRateLimitError: Error calling model 'gemini-3.5-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, descri"
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 1.882,
+   "tokens_entrada": 11982,
+   "tokens_salida": 376,
+   "ok": true,
+   "error": null
+  }
+ ],
+ "tokens": 23046,
+ "grafica": {
+  "spec": {
+   "tipo": "lineas",
+   "x": "mes",
+   "y": [
+    "venta_por_dia_abierto"
+   ],
+   "titulo": "Venta por día abierto, mes a mes",
+   "color": null,
+   "y_dim": null,
+   "valor": null
+  }
+ }
+}

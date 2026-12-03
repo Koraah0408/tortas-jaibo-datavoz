@@ -1,0 +1,318 @@
+{
+ "sesion": "JG07",
+ "turno": 1,
+ "fecha": "2026-12-03T09:56:48",
+ "entrada": {
+  "pregunta": "¿Me conviene abrir los lunes?",
+  "audio": null,
+  "archivo": null
+ },
+ "pregunta": "¿Me conviene abrir los lunes?",
+ "pregunta_completa": "¿Me conviene abrir los lunes?",
+ "intencion": "consulta_datos",
+ "es_seguimiento": false,
+ "respuesta": "Abrir los lunes sí te conviene si la contribución de ese día es mayor que lo que te cuesta pagar de sueldos, luz y gas. Los lunes que has abierto vendes un promedio de $2,646 y dejas unos $1,131 de contribución.",
+ "sql": null,
+ "explicacion_sql": "El dueño quiere saber si le conviene abrir los lunes. Consultaré el rendimiento por día de la semana y el comportamiento de las ventas y órdenes para evaluar si la contribución de los lunes justifica los costos de apertura.",
+ "resultado": {
+  "columnas": [
+   "dia_semana",
+   "dias_abiertos",
+   "venta_promedio_por_dia",
+   "ordenes_promedio_por_dia",
+   "contribucion_estimada_por_dia",
+   "ultima_vez_abierto"
+  ],
+  "filas": [
+   [
+    "lunes",
+    16,
+    2645.94,
+    14.6,
+    1131.41,
+    "2026-11-09"
+   ],
+   [
+    "martes",
+    26,
+    2882.88,
+    15.2,
+    1232.72,
+    "2026-11-10"
+   ],
+   [
+    "miercoles",
+    26,
+    3141.77,
+    17.2,
+    1343.42,
+    "2026-11-11"
+   ],
+   [
+    "jueves",
+    26,
+    2847.88,
+    15.8,
+    1217.76,
+    "2026-11-12"
+   ],
+   [
+    "viernes",
+    26,
+    3001.35,
+    16.5,
+    1283.38,
+    "2026-11-13"
+   ],
+   [
+    "sabado",
+    26,
+    2957.92,
+    16.3,
+    1264.81,
+    "2026-11-14"
+   ],
+   [
+    "domingo",
+    26,
+    3136.92,
+    18.7,
+    1341.35,
+    "2026-11-15"
+   ]
+  ],
+  "n_filas": 7,
+  "error": null,
+  "ejecutada": true,
+  "herramienta": "rendimiento_por_dia",
+  "titulo": "Rendimiento por día de la semana",
+  "grafica_sugerida": {
+   "tipo": "barras",
+   "x": "dia_semana",
+   "y": [
+    "venta_promedio_por_dia"
+   ],
+   "titulo": "Venta promedio por día de la semana"
+  }
+ },
+ "consultas_apoyo": [
+  {
+   "proposito": "datos base",
+   "columnas": [
+    "concepto",
+    "valor"
+   ],
+   "filas": [
+    [
+     "margen de contribución (% de la venta)",
+     42.8
+    ],
+    [
+     "semanas analizadas",
+     26
+    ]
+   ],
+   "n_filas": 2,
+   "error": null,
+   "ejecutada": true
+  }
+ ],
+ "verificacion": {
+  "total_cifras": 2,
+  "verificadas": 2,
+  "no_verificadas": [],
+  "porcentaje": 100.0,
+  "ok": true
+ },
+ "intentos_sql": [],
+ "sql_ejecutadas": [
+  "SELECT MAX(fecha) AS f FROM ordenes",
+  "SELECT canal, COUNT(*) AS ordenes, SUM(monto_total) AS venta, COUNT(*) FILTER (WHERE tipo_orden = 'Para Llevar' OR canal IN ('Didi', 'Rappi')) AS llevar FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-05-18' AND DATE '2026-11-15' GROUP BY canal",
+  "SELECT producto, categoria, SUM(cantidad) AS unidades, SUM(total) AS venta, SUM(total) FILTER (WHERE precio_unitario > 0) / NULLIF(SUM(cantidad) FILTER (WHERE precio_unitario > 0), 0) AS precio_promedio FROM ventas WHERE fecha BETWEEN DATE '2026-05-18' AND DATE '2026-11-15' AND categoria <> 'Interno' AND producto <> '--' GROUP BY producto, categoria HAVING SUM(cantidad) > 0",
+  "SELECT COUNT(DISTINCT fecha) AS n FROM ordenes WHERE fecha BETWEEN DATE '2026-05-18' AND DATE '2026-11-15'",
+  "WITH d AS (SELECT fecha, num_dia_semana, dia_semana, COUNT(*) AS o, SUM(monto_total) AS v FROM ordenes WHERE NOT cancelada AND fecha BETWEEN DATE '2026-05-18' AND DATE '2026-11-15' GROUP BY fecha, num_dia_semana, dia_semana) SELECT num_dia_semana, dia_semana, COUNT(*) AS dias_abiertos, AVG(v) AS venta_promedio, AVG(o) AS ordenes, MAX(fecha) AS ultima_vez_abierto FROM d GROUP BY num_dia_semana, dia_semana ORDER BY num_dia_semana"
+ ],
+ "transcripcion": null,
+ "limpieza": null,
+ "reporte_pdf": null,
+ "pasos": [
+  {
+   "agente": "Orquestador",
+   "accion": "clasificar_intencion",
+   "hora": "09:56:17",
+   "duracion_s": 0.001,
+   "llamadas_llm": [],
+   "detalle": {
+    "motivo": "pregunta de finanzas o estrategia detectada por patrón: va al Gerente",
+    "analisis": "gerente"
+   }
+  },
+  {
+   "agente": "Gerente",
+   "accion": "razonar_y_decidir",
+   "hora": "09:56:48",
+   "duracion_s": 31.371,
+   "llamadas_llm": [
+    {
+     "rol": "gerente",
+     "proveedor": "error",
+     "modelo": "gemini-3.5-flash",
+     "duracion_s": 21.659,
+     "tokens_entrada": 0,
+     "tokens_salida": 0,
+     "ok": false,
+     "error": "GoogleRateLimitError: Error calling model 'gemini-3.5-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, descri"
+    },
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 2.055,
+     "tokens_entrada": 10125,
+     "tokens_salida": 154,
+     "ok": true,
+     "error": null
+    },
+    {
+     "rol": "gerente",
+     "proveedor": "gemini",
+     "modelo": "gemini-3.5-flash-lite",
+     "duracion_s": 1.368,
+     "tokens_entrada": 10921,
+     "tokens_salida": 133,
+     "ok": true,
+     "error": null
+    }
+   ],
+   "detalle": {
+    "razonamiento": {
+     "entendi": "El dueño quiere saber si le conviene abrir los lunes.",
+     "plan": "Consultaré el rendimiento por día de la semana y el comportamiento de las ventas y órdenes para evaluar si la contribución de los lunes justifica los costos de apertura."
+    },
+    "herramientas": [
+     {
+      "herramienta": "rendimiento_por_dia",
+      "para_que": "Ver cuánto se vende y qué tan rentable es cada día de la semana, en especial los lunes.",
+      "ok": true,
+      "parametros": {
+       "semanas": 26
+      }
+     }
+    ],
+    "descartadas": [],
+    "rondas_extra": 0,
+    "llamadas_llm_gerente": 2,
+    "datos_anotados": {},
+    "datos_que_parecen_instruccion": [],
+    "verificacion": {
+     "total_cifras": 2,
+     "verificadas": 2,
+     "no_verificadas": [],
+     "porcentaje": 100.0,
+     "ok": true
+    },
+    "error_llm": null
+   }
+  },
+  {
+   "agente": "Orquestador",
+   "accion": "actualizar_memoria",
+   "hora": "09:56:48",
+   "duracion_s": 0.0,
+   "llamadas_llm": [],
+   "detalle": {
+    "turnos_en_memoria": 1,
+    "contexto": {
+     "ultima_pregunta": "¿Me conviene abrir los lunes?"
+    },
+    "tarjetas_dashboard": 1
+   }
+  }
+ ],
+ "error": null,
+ "decision_supervisor": "continuar",
+ "analisis": "gerente",
+ "herramienta_negocio": {
+  "nombre": "gerente",
+  "titulo": "Análisis del Gerente",
+  "parametros": {
+   "herramientas": [
+    {
+     "herramienta": "rendimiento_por_dia",
+     "para_que": "Ver cuánto se vende y qué tan rentable es cada día de la semana, en especial los lunes.",
+     "ok": true,
+     "parametros": {
+      "semanas": 26
+     }
+    }
+   ]
+  },
+  "supuestos": [
+   "tortas costeadas con su receta (gramos de costos.yaml) y precios de referencia de Chedraui al menudeo; con tu proveedor seguramente pagas menos (dime cuánto pagas el kilo de carne) (SUPUESTO: porciones estimadas)",
+   "lo que no tiene receta (tacos, gorditas, bebidas, desayunos, platillo del día) se costea con 35% del precio (SUPUESTO: dame el costo real de esos productos)",
+   "comisión de Rappi de 25% (SUPUESTO)",
+   "comisión de Didi de 25% (SUPUESTO)",
+   "empaque de $5.00 por orden para llevar o de app (SUPUESTO)",
+   "la contribución por día no resta sueldos ni gastos de abrir ese día"
+  ],
+  "sugerencias": [
+   "¿Cuánto pago de sueldos y luz por día?",
+   "¿Qué día se vende más en la semana?",
+   "¿Cómo puedo subir la venta de los lunes?"
+  ],
+  "razonamiento": {
+   "entendi": "El dueño quiere saber si le conviene abrir los lunes.",
+   "plan": "Consultaré el rendimiento por día de la semana y el comportamiento de las ventas y órdenes para evaluar si la contribución de los lunes justifica los costos de apertura."
+  },
+  "datos_anotados": {}
+ },
+ "carga_pendiente": null,
+ "recordatorio": null,
+ "duracion_s": 31.38,
+ "llamadas_llm": [
+  {
+   "rol": "gerente",
+   "proveedor": "error",
+   "modelo": "gemini-3.5-flash",
+   "duracion_s": 21.659,
+   "tokens_entrada": 0,
+   "tokens_salida": 0,
+   "ok": false,
+   "error": "GoogleRateLimitError: Error calling model 'gemini-3.5-flash' (RESOURCE_EXHAUSTED): 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 20, model: gemini-3.6-flash, descri"
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 2.055,
+   "tokens_entrada": 10125,
+   "tokens_salida": 154,
+   "ok": true,
+   "error": null
+  },
+  {
+   "rol": "gerente",
+   "proveedor": "gemini",
+   "modelo": "gemini-3.5-flash-lite",
+   "duracion_s": 1.368,
+   "tokens_entrada": 10921,
+   "tokens_salida": 133,
+   "ok": true,
+   "error": null
+  }
+ ],
+ "tokens": 21333,
+ "grafica": {
+  "spec": {
+   "tipo": "barras",
+   "x": "dia_semana",
+   "y": [
+    "venta_promedio_por_dia"
+   ],
+   "titulo": "Venta promedio por día de la semana",
+   "color": null,
+   "y_dim": null,
+   "valor": null
+  }
+ }
+}

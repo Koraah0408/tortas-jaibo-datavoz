@@ -31,7 +31,7 @@ PESO_TEXTO = 0.08    # por la fracción de palabras de la pregunta que aparecen 
 class Documento:
     id: str
     texto: str
-    tipo: str      # diccionario | regla | ejemplo | catalogo
+    tipo: str      # diccionario | regla | ejemplo | catalogo | asesoria
     fuente: str
     titulo: str = ""
     dominio: str = "abarrotes"  # negocio al que pertenece: abarrotes (datos de ejemplo) | jaibo
@@ -53,6 +53,8 @@ def _paquete(d: Path, dominio: str) -> list[Documento]:
     """Diccionario, reglas y ejemplos pregunta–SQL de un negocio."""
     docs = _secciones_markdown(d / "diccionario_datos.md", "diccionario", dominio)
     docs += _secciones_markdown(d / "reglas_negocio.md", "regla", dominio)
+    if (d / "manual_asesor.md").exists():  # conocimiento de asesoría financiera y de negocio (lo usa el Gerente)
+        docs += _secciones_markdown(d / "manual_asesor.md", "asesoria", dominio)
     ejemplos = yaml.safe_load((d / "ejemplos_sql.yaml").read_text(encoding="utf-8"))
     for i, ej in enumerate(ejemplos):
         docs.append(Documento(f"{dominio}-ejemplo-{i}", f"Pregunta: {ej['pregunta']}\nSQL:\n{ej['sql'].strip()}",

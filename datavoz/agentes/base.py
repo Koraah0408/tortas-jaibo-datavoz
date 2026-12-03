@@ -106,7 +106,8 @@ def historial_para_prompt(historial: list[dict], n: int = 4) -> str:
 
 
 def contexto_para_prompt(contexto: dict) -> str:
-    utiles = {k: v for k, v in (contexto or {}).items() if v not in (None, "", [], {}) and k != "ultimo_sql"}
+    utiles = {k: v for k, v in (contexto or {}).items()
+              if v not in (None, "", [], {}) and k not in ("ultimo_sql", "datos_dueno")}
     return ", ".join(f"{k}: {v}" for k, v in utiles.items()) or "(sin contexto previo)"
 
 
