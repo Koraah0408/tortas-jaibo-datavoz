@@ -81,8 +81,14 @@ def _texto_costos(costos: dict, sesion: dict) -> tuple[str, dict]:
         lineas.append(f"- Comisión de {canal}: {pct * 100:g} %" + (" (SUPUESTO, sin confirmar)" if sup else " (dato del dueño)"))
     pct, sup = costos["margen_pan"]
     lineas.append(f"- Margen de seguridad al comprar pan: {pct * 100:g} %" + (" (SUPUESTO)" if sup else ""))
-    lineas.append("- Gastos fijos mensuales que conozco: " + (", ".join(f"{GASTOS_FIJOS[k]} ${formato_numero(v)}"
-                                                                    for k, v in gastos.items()) or "ninguno todavía"))
+    ref = set(fin.gastos_de_referencia(gastos))
+    propios = {k: v for k, v in gastos.items() if k not in ref}
+    lineas.append("- Gastos fijos mensuales que dio el dueño: " + (", ".join(f"{GASTOS_FIJOS[k]} ${formato_numero(v)}"
+                                                                         for k, v in propios.items()) or "ninguno todavía"))
+    if ref:
+        lineas.append(f"- Gastos fijos de REFERENCIA de un local pequeño de comida en {costos.get('referencia_lugar')} "
+                      "(SUPUESTO: no son los del negocio; úsalos para estimar, dilo en la respuesta y pide los reales): "
+                      + ", ".join(f"{GASTOS_FIJOS[k]} ${formato_numero(gastos[k])}" for k in GASTOS_FIJOS if k in ref))
     if faltan:
         lineas.append("- Gastos fijos que NO conozco (pídelos si hacen falta): " + ", ".join(faltan))
     precios = {**costos.get("precios_insumos_dueno", {}), **(sesion.get("precios_insumos") or {})}
@@ -91,8 +97,11 @@ def _texto_costos(costos: dict, sesion: dict) -> tuple[str, dict]:
             f"{INSUMOS.get(k, k)} ${formato_numero(v)}" + ("" if k.startswith("pan_") else " el kg") for k, v in precios.items()))
     fc, fc_sup = costos["food_cost_otros"]
     emp, emp_sup = costos["empaque_por_orden"]
+    ref_insumos = [INSUMOS.get(k, k) for k in costos.get("precios_referencia", {}) if k not in precios]
     lineas += [f"- Costo de insumos: las tortas se costean con su receta (gramos por torta) × precios de referencia de "
-               f"Chedraui Ciudad del Carmen al menudeo; lo demás con {fc * 100:g} % del precio"
+               f"Chedraui Ciudad del Carmen al menudeo"
+               + (f" ({', '.join(ref_insumos)}: precio de referencia local, SUPUESTO)" if ref_insumos else "")
+               + f"; lo demás con {fc * 100:g} % del precio"
                + (" (SUPUESTO)" if fc_sup else ""),
                f"- Empaque: ${formato_numero(emp)} por orden para llevar o de app" + (" (SUPUESTO)" if emp_sup else "")]
     return "\n".join(lineas), gastos

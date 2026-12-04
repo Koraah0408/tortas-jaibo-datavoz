@@ -106,7 +106,15 @@ def cargar_costos(ruta: Path | None = None) -> dict:
     gastos = {k: (float(v) if v is not None else None) for k, v in (crudo.get("gastos_fijos_mensuales") or {}).items()}
     for k in GASTOS_FIJOS:
         gastos.setdefault(k, None)
-    gastos.update({k: float(v) for k, v in (dueno.get("gastos_fijos_mensuales") or {}).items() if v is not None})
+    origen = {k: "costos.yaml" for k, v in gastos.items() if v is not None}
+    for k, v in (dueno.get("gastos_fijos_mensuales") or {}).items():
+        if v is not None:
+            gastos[k], origen[k] = float(v), "dueño"
+    # Lo que no se sabe se llena con la referencia de Cd. del Carmen (marcada como supuesto)
+    ref = leer_referencia()
+    for k, v in (ref.get("gastos_fijos_mensuales") or {}).items():
+        if k in GASTOS_FIJOS and gastos.get(k) is None and v is not None:
+            gastos[k], origen[k] = float(v), "referencia"
     for canal, v in (dueno.get("comisiones") or {}).items():
         comisiones[canal] = (float(v), False)
     empaque = crudo.get("empaque_por_orden")
@@ -116,7 +124,9 @@ def cargar_costos(ruta: Path | None = None) -> dict:
             "costos_producto": {p: float(c) for p, c in (crudo.get("costos_producto") or {}).items() if c is not None},
             "compras": {"codigo_postal": str(compras.get("codigo_postal") or "24180"), **panes},
             "ingredientes": crudo.get("ingredientes") or {},
-            "gastos_fijos": gastos, "gastos_actualizados": dueno.get("actualizado") or {},
+            "gastos_fijos": gastos, "gastos_origen": origen, "gastos_actualizados": dueno.get("actualizado") or {},
+            "precios_referencia": {k: v for k, v in (ref.get("precios_insumos") or {}).items() if v is not None},
+            "referencia_lugar": ref.get("lugar") or "Ciudad del Carmen",
             "precios_insumos_dueno": {k: float(v) for k, v in (dueno.get("precios_insumos") or {}).items() if v is not None},
             "food_cost_otros": par(crudo.get("food_cost_otros_productos"), 0.35),
             "empaque_por_orden": empaque,
@@ -135,6 +145,27 @@ INSUMOS = {"pan_normal": "pan normal (pieza)", "pan_mega": "pan Mega (pieza)", "
            "aderezo": "mayonesa"}
 GASTOS_FIJOS = {"renta": "renta", "sueldos": "sueldos y pagos al personal", "luz": "luz", "gas": "gas",
                 "agua": "agua", "internet_telefono": "internet y teléfono", "otros": "otros gastos fijos"}
+
+
+RUTA_REFERENCIA = RAIZ / "conocimiento" / "jaibo" / "referencia_carmen.yaml"
+
+
+def leer_referencia() -> dict:
+    """Costos típicos de un local de comida en Cd. del Carmen (no son los del negocio): {gastos_fijos_mensuales:
+    {clave: monto}, precios_insumos: {clave: precio_kg}, lugar}. JAIBO_SIN_REFERENCIA=1 los apaga."""
+    if os.getenv("JAIBO_SIN_REFERENCIA") == "1" or not RUTA_REFERENCIA.exists():
+        return {}
+    try:
+        crudo = yaml.safe_load(RUTA_REFERENCIA.read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError):
+        return {}
+
+    def monto(v, clave):
+        v = v.get(clave) if isinstance(v, dict) else v
+        return float(v) if v is not None else None
+    return {"lugar": crudo.get("lugar"),
+            "gastos_fijos_mensuales": {k: monto(v, "monto") for k, v in (crudo.get("gastos_fijos_mensuales") or {}).items()},
+            "precios_insumos": {k: monto(v, "precio_kg") for k, v in (crudo.get("precios_insumos") or {}).items()}}
 
 
 def _ruta_datos_dueno() -> Path | None:

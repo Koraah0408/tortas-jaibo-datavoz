@@ -14,16 +14,25 @@
   guardan en `data/jaibo/datos_dueno.yaml`, fuera de git.
 - App: tarjetas «¿Cómo va mi negocio?» y «¿Cuánto gano de verdad?», ideas para el gerente, «Cómo lo pensé».
 - Modelo `gemini-3.5-flash` con razonamiento bajo; si está saturado se pausa y responde el respaldo.
-- 258 pruebas automáticas pasan (41 del Gerente). Casos JG01–JG08 en la evaluación.
-- **Hallazgo con la copia real:** con renta $6,000 y sueldos $18,000, los últimos 30 días dan pérdida estimada, y el
-  *food cost* calculado sale en ~51 % (la referencia es 28–35 %). Depende de los precios de Chedraui al menudeo: hace
-  falta el precio real de la carne y del pan del proveedor para confirmarlo.
+- 260 pruebas automáticas pasan (43 del Gerente). Casos JG01–JG08 en la evaluación.
+- **Costos de referencia de Cd. del Carmen** (`conocimiento/jaibo/referencia_carmen.yaml`, con fuentes): para
+  enseñar el proyecto sin revelar lo que paga la familia, los gastos que no ha dado el dueño se llenan con los de un
+  local pequeño de comida en Carmen (renta $9,000, 2 ayudantes con salario mínimo $19,164, luz $1,500, gas $1,720,
+  agua $400, internet $549) y la carne de res a $210 el kg. Las ventas son las reales. El Gerente lo avisa como
+  SUPUESTO en cada respuesta.
+- **Hallazgo con la copia real** (03/12/2026, con esos costos de referencia): en los últimos 30 días el *food cost*
+  sale en ~49 % (la referencia del sector es 28–35 %), el *prime cost* en ~85 % y una pérdida estimada de ~$11,000 al
+  mes. El primer cálculo (~51 %, con renta $6,000 y sueldos $18,000) usaba valores de prueba, no los del negocio.
+  Como Chedraui no sale caro en cerdo, jamón ni pan, el *food cost* alto apunta más a las porciones (gramos por torta)
+  que a los precios.
 
 ## Falta del Gerente
-1. **Tú:** capturar en «Tus gastos y costos» la luz, el gas, el agua, internet y lo que de verdad pagas por la carne,
-   el jamón y el pan. Sin eso, la utilidad y el *food cost* son estimaciones.
-2. Costo real de bebidas, tacos y desayunos (hoy se suponen al 35 % del precio).
-3. `gemini-3.5-flash` se satura seguido en la capa gratuita; si molesta la espera, se puede usar
+1. **Opcional (solo si se quiere usar en el negocio, no para la presentación):** capturar en «Tus gastos y costos»
+   los gastos y precios reales; se guardan solo en esa computadora y mandan sobre la referencia de Carmen.
+2. Revisar las porciones de `costos.yaml` (gramos de carne, jamón y queso por torta): pesan más en el *food cost*
+   que el precio de la tienda.
+3. Costo real de bebidas, tacos y desayunos (hoy se suponen al 35 % del precio).
+4. `gemini-3.5-flash` se satura seguido en la capa gratuita; si molesta la espera, se puede usar
    `GEMINI_MODELO_GERENTE=gemini-3.5-flash-lite` en `.env`.
 
 ## Ya funciona (probado, al 18/11/2026)

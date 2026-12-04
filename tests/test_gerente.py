@@ -44,6 +44,7 @@ def sin_red(monkeypatch, tmp_path):
                 for n in nombres}
     monkeypatch.setattr(precios, "precios_chedraui", tienda)
     monkeypatch.setenv("JAIBO_DATOS_DUENO", str(tmp_path / "datos_dueno.yaml"))
+    monkeypatch.setenv("JAIBO_SIN_REFERENCIA", "1")   # sin costos de referencia salvo en sus pruebas
     g._cache_ficha.clear()
 
 
@@ -95,6 +96,34 @@ def test_punto_de_equilibrio_sube_con_los_gastos(db):
     assert r["filas"][0][1] == sum(GASTOS.values())
     escenarios = sorted(r["filas"][1:], key=lambda f: f[1])
     assert [f[2] for f in escenarios] == sorted(f[2] for f in escenarios) and all(x > 0 for x in necesarias)
+
+
+def test_referencia_de_carmen_llena_los_gastos_que_faltan_y_se_avisa(db, monkeypatch):
+    monkeypatch.delenv("JAIBO_SIN_REFERENCIA")
+    ref = nj.leer_referencia()
+    assert ref["gastos_fijos_mensuales"]["renta"] > 0 and ref["precios_insumos"]["carne_res"] > 0
+    costos = nj.cargar_costos()
+    assert costos["gastos_origen"]["renta"] == "referencia" and costos["gastos_fijos"]["otros"] is None
+    r = fin.estado_resultados(db, dias=30)
+    renglones = {f[0] for f in r["filas"]}
+    assert "(−) Luz" in renglones and "(−) Renta" in renglones
+    assert any("REFERENCIA" in s for s in r["supuestos"])
+    texto, gastos = g._texto_costos(costos, {})
+    assert "dio el dueño: ninguno" in texto and "REFERENCIA" in texto and "otros gastos fijos" in texto
+    # la carne de res usa el precio de referencia local (no el de la tienda simulada, $120)
+    assert fin._precios_insumos(costos)["carne_res"]["precio_kg"] == ref["precios_insumos"]["carne_res"]
+
+
+def test_lo_que_dice_el_dueno_manda_sobre_la_referencia(db, monkeypatch):
+    monkeypatch.delenv("JAIBO_SIN_REFERENCIA")
+    nj.guardar_datos_dueno(gastos={"renta": 6500}, precios_insumos={"carne_res": 180})
+    costos = nj.cargar_costos()
+    assert costos["gastos_fijos"]["renta"] == 6500 and costos["gastos_origen"]["renta"] == "dueño"
+    assert fin._precios_insumos(costos)["carne_res"]["precio_kg"] == 180
+    assert "renta" not in fin.gastos_de_referencia(costos["gastos_fijos"])
+    assert "sueldos" in fin.gastos_de_referencia(costos["gastos_fijos"])
+    texto, _ = g._texto_costos(costos, {})
+    assert "dio el dueño: renta $6,500" in texto
 
 
 def test_simular_precio_da_la_perdida_de_ventas_tolerable(db):

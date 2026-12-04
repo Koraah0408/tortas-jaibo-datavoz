@@ -337,29 +337,35 @@ def formulario_gastos() -> None:
     from datavoz.conectores.precios import leer_guardados
     from datavoz.herramientas.negocio_jaibo import GASTOS_FIJOS, cargar_costos, guardar_datos_dueno, leer_datos_dueno
     costos = cargar_costos()
-    gastos = {k: v for k, v in (costos.get("gastos_fijos") or {}).items() if v is not None}
+    origen = costos.get("gastos_origen") or {}
+    # Solo los del dueño van como valor; la referencia de Cd. del Carmen se ve de guía y no se guarda como suya
+    gastos = {k: v for k, v in (costos.get("gastos_fijos") or {}).items() if v is not None and origen.get(k) != "referencia"}
+    guia = {k: v for k, v in (costos.get("gastos_fijos") or {}).items() if v is not None and origen.get(k) == "referencia"}
     precios = (leer_datos_dueno().get("precios_insumos") or {})
     chedraui = (leer_guardados() or {}).get("productos") or {}
     st.markdown('<div class="jb-nota">El gerente los usa para decirte cuánto ganas de verdad y cuánto necesitas '
-                'vender. Se guardan solo en esta computadora; también puedes decírselos en el chat.</div>',
+                'vender. Se guardan solo en esta computadora; también puedes decírselos en el chat. Mientras no '
+                'los llenes, usa costos de referencia de un local de Cd. del Carmen (no los tuyos).</div>',
                 unsafe_allow_html=True)
     with st.form("gastos_dueno", border=False):
         nuevos = {k: st.number_input(f"{etiqueta.capitalize()} al mes ($)", min_value=0.0, max_value=1_000_000.0,
                                      value=float(gastos[k]) if k in gastos else None, step=500.0, format="%.0f",
-                                     placeholder="Sin dato")
+                                     placeholder=f"Referencia: ${guia[k]:,.0f}" if k in guia else "Sin dato")
                   for k, etiqueta in GASTOS_FIJOS.items()}
-        st.caption("Lo que pagas por los insumos (si lo dejas vacío uso el precio de Chedraui)")
+        st.caption("Lo que pagas por los insumos (si lo dejas vacío uso el precio de referencia)")
         insumos = {"carne_res": "Carne de res ($ por kg)", "carne_cerdo": "Pulpa de cerdo ($ por kg)",
                    "jamon": "Jamón ($ por kg)", "pan_normal": "Pan normal ($ por pieza)",
                    "pan_mega": "Pan Mega ($ por pieza)"}
         nuevos_precios = {}
         for k, etiqueta in insumos.items():
+            local = (costos.get("precios_referencia") or {}).get(k)
             ref = (chedraui.get(k) or {})
-            ref = ref.get("precio_kg") or ref.get("precio")
+            ref = local or ref.get("precio_kg") or ref.get("precio")
             nuevos_precios[k] = st.number_input(etiqueta, min_value=0.0, max_value=5000.0,
                                                 value=float(precios[k]) if k in precios else None, step=1.0,
                                                 format="%.2f",
-                                                placeholder=f"Chedraui: ${ref:,.2f}" if ref else "Sin dato")
+                                                placeholder=(f"{'Referencia' if local else 'Chedraui'}: ${ref:,.2f}"
+                                                             if ref else "Sin dato"))
         if st.form_submit_button("Guardar mis gastos", icon=":material/save:", type="primary", width="stretch"):
             guardado = guardar_datos_dueno(gastos={k: v for k, v in nuevos.items() if v is not None},
                                            precios_insumos={k: v for k, v in nuevos_precios.items() if v},

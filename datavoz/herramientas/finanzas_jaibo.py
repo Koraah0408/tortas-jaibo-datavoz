@@ -27,7 +27,7 @@ from datetime import date, timedelta
 import pandas as pd
 
 from .limpiar_datos import DIAS_SEMANA
-from .negocio_jaibo import (CANALES_APP, GASTOS_FIJOS, ErrorAnalisis, _consulta, _en, _r, _resultado, cargar_costos,
+from .negocio_jaibo import (CANALES_APP, GASTOS_FIJOS, INSUMOS, ErrorAnalisis, _consulta, _en, _r, _resultado, cargar_costos,
                             productos_de, productos_de_grupo, resolver_producto)
 
 _MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"]
@@ -81,6 +81,23 @@ def _gastos(gastos_fijos: dict | None) -> tuple[dict, list[str]]:
     return conocidos, faltan
 
 
+def gastos_de_referencia(conocidos: dict) -> list[str]:
+    """Claves de ``conocidos`` que son la referencia de Cd. del Carmen (no un dato del dueño)."""
+    costos = cargar_costos()
+    origen, base = costos.get("gastos_origen") or {}, costos["gastos_fijos"]
+    return [k for k, v in conocidos.items()
+            if origen.get(k) == "referencia" and v is not None and abs(float(v) - float(base.get(k) or 0)) < 0.01]
+
+
+def _aviso_referencia(conocidos: dict) -> list[str]:
+    ref = gastos_de_referencia(conocidos)
+    if not ref:
+        return []
+    lugar = cargar_costos().get("referencia_lugar") or "Ciudad del Carmen"
+    return [f"SUPUESTO: {', '.join(GASTOS_FIJOS[k] for k in ref)} son costos de REFERENCIA de un local pequeño de "
+            f"comida en {lugar}, no los del negocio (dime los tuyos y los cambio)"]
+
+
 # ---------------------------------------------------------------------------
 # Costo de insumos por platillo (receta × precios de referencia, o lo que dijo el dueño)
 # ---------------------------------------------------------------------------
@@ -101,6 +118,8 @@ def _precios_insumos(costos: dict) -> dict:
     for k, p in productos.items():
         if p and (p.get("precio_kg") or p.get("precio")):
             salida[k] = {"precio_kg": p.get("precio_kg"), "precio": p.get("precio"), "unidad": p.get("unidad")}
+    for k, v in (costos.get("precios_referencia") or {}).items():  # referencia local (mayoreo) sobre el menudeo
+        salida[k] = {"precio": v, "unidad": "kg", "precio_kg": v, "referencia": True}
     for k in ("pan_normal", "pan_mega"):
         manual = costos["compras"][k]["precio_por_pieza"]
         if manual is not None:
@@ -178,8 +197,11 @@ def _costos_unitarios(ruta_db: str, df: pd.DataFrame, precios: dict | None = Non
     supuestos = []
     if recetas:
         propios = sorted(costos.get("precios_insumos_dueno", {}))
+        ref = sorted(k for k in costos.get("precios_referencia", {}) if k not in costos.get("precios_insumos_dueno", {}))
         supuestos.append("tortas costeadas con su receta (gramos de costos.yaml) y precios de referencia de Chedraui al "
                          "menudeo; con tu proveedor seguramente pagas menos (dime cuánto pagas el kilo de carne)"
+                         + (f"; {', '.join(INSUMOS.get(k, k) for k in ref)} con precio de referencia de "
+                            f"{costos.get('referencia_lugar') or 'Ciudad del Carmen'}" if ref else "")
                          + (f"; precios que diste tú: {', '.join(propios)}" if propios else "")
                          + (" (SUPUESTO: porciones estimadas)" if costos["ingredientes"].get("supuesto", True) else ""))
     if any("del precio" in o for o in origen):
@@ -449,7 +471,7 @@ def estado_resultados(ruta_db: str, dias: int | None = 30, mes: int | None = Non
         filas.append(fila(f"(−) {GASTOS_FIJOS.get(k, k).capitalize()}", monto * factor))
     if conocidos:
         filas.append(fila("= Utilidad estimada" + (" (faltan gastos)" if faltan else ""), c["contribucion"] - fijos))
-    supuestos = list(c["supuestos"])
+    supuestos = list(c["supuestos"]) + _aviso_referencia(conocidos)
     if faltan:
         supuestos.append("no conozco estos gastos fijos: " + ", ".join(faltan)
                          + (" (la utilidad real será menor)" if conocidos else
@@ -508,7 +530,7 @@ def punto_equilibrio(ruta_db: str, dias: int | None = 90, gastos_fijos: dict | N
         filas.append([nombre, _r(g), _r(necesaria), _r(necesaria / dias_mes) if dias_mes else None,
                       _r(necesaria / dias_mes / ticket, 1) if dias_mes else None, _r(venta_mes),
                       _r(venta_mes - necesaria), _r(100 * (venta_mes - necesaria) / venta_mes, 1)])
-    supuestos = list(c["supuestos"])
+    supuestos = list(c["supuestos"]) + _aviso_referencia(conocidos)
     if faltan:
         supuestos.append("faltan gastos fijos (" + ", ".join(faltan) + "): " +
                          ("el punto de equilibrio real es más alto" if conocidos else "por eso muestro escenarios"))
@@ -656,10 +678,12 @@ def rendimiento_por_dia(ruta_db: str, semanas: int | None = 26, gastos_fijos: di
         filas.append([nombre, int(r.dias_abiertos), _r(r.venta_promedio), _r(r.ordenes, 1),
                       _r(r.venta_promedio * mc), str(r.ultima_vez_abierto)[:10]])
     conocidos, _ = _gastos(gastos_fijos)
-    supuestos = list(c["supuestos"]) + ["la contribución por día no resta sueldos ni gastos de abrir ese día"]
+    supuestos = (list(c["supuestos"]) + ["la contribución por día no resta sueldos ni gastos de abrir ese día"]
+                 + _aviso_referencia({k: v for k, v in conocidos.items() if k == "sueldos"}))
     apoyo = [{"proposito": "datos base", "columnas": ["concepto", "valor"],
               "filas": [["margen de contribución (% de la venta)", _r(100 * mc, 1)], ["semanas analizadas", semanas]]
-              + ([["sueldos al mes (dato del dueño)", _r(conocidos["sueldos"])],
+              + ([["sueldos al mes (" + ("referencia de Cd. del Carmen" if gastos_de_referencia(
+                    {"sueldos": conocidos["sueldos"]}) else "dato del dueño") + ")", _r(conocidos["sueldos"])],
                   ["sueldos por día abierto (aprox.)", _r(conocidos["sueldos"] / max(1.0, c["dias_abiertos"] / ((hasta - desde).days + 1) * DIAS_POR_MES))]]
                  if "sueldos" in conocidos else [])}]
     explicacion = (f"Venta y órdenes promedio de cada día de la semana en las últimas {semanas} semanas (solo los días "

@@ -1,0 +1,57 @@
+# Costos de REFERENCIA de un local pequeño de comida en Ciudad del Carmen, Campeche (investigados el 03/12/2026).
+#
+# NO son los costos de Tortas Jaibo: sirven para que el Gerente pueda estimar la utilidad y el punto de equilibrio
+# sin publicar lo que paga la familia. Lo que el dueño capture en «Tus gastos y costos» (data/jaibo/, fuera de git)
+# o diga en el chat manda sobre estos valores. El Gerente los marca como SUPUESTO en cada respuesta.
+# Montos mensuales en MXN.
+
+fecha: "2026-12-03"
+lugar: "Ciudad del Carmen, Campeche"
+
+gastos_fijos_mensuales:
+  renta:
+    monto: 9000
+    como: "Local de ~40 m² en la zona centro: los anuncios van de $7,000 (41 m²) a $10,000 (40 m²) al mes."
+    fuentes:
+      - https://www.vivanuncios.com.mx/s-renta-locales-comerciales/ciudad-del-carmen-centro_carmen_campeche/v1c1276p1
+      - https://www.pincali.com/en/home/local-en-renta-ab7106b5-a5d7-49d7-9024-af63865aa497
+      - https://www.inmuebles24.com/locales-comerciales-en-renta-en-carmen.html
+  sueldos:
+    monto: 19164
+    como: "2 ayudantes con el salario mínimo 2026 ($315.04 diarios × 30.4 días = $9,582 al mes cada uno). No incluye
+      IMSS ni un sueldo para el dueño. Los anuncios de ayudante de cocina en Campeche pagan $1,450–2,100 por semana."
+    fuentes:
+      - https://www.ey.com/es_mx/technical/tax/boletines-fiscales/incremento-salarios-minimos-2026
+      - https://mx.computrabajo.com/trabajo-de-responsable-de-cocina-en-campeche-ciudad
+  luz:
+    monto: 1500
+    como: "Estimación: tarifa comercial PDBT de la CFE (~$3.7 por kWh más cargo fijo) con ~350 kWh al mes
+      (refrigerador, congelador, luces y ventiladores en clima cálido). En calor el recibo sube hasta 30 %."
+    fuentes:
+      - https://www.unotv.com/negocios/cfe-que-es-la-tarifa-pequena-demanda-baja-tension/
+      - https://www.elimparcial.com/dinero/2026/03/19/recibo-de-la-cfe-sube-hasta-30-en-calor-y-golpea-a-tienditas-en-mexico-mas-ventas-no-compensan-costos-por-ieps/
+  gas:
+    monto: 1720
+    como: "3 cilindros de 30 kg al mes (plancha y estufa) × $19.12 por kg, precio máximo en Carmen (enero 2026)."
+    fuentes:
+      - https://tvazteca.brightspotcdn.com/ef/d6/6265176344b6817f31fae2537027/precios-ma-ximos-vigentes-del-18-al-24-de-enero-de-2026.pdf
+  agua:
+    monto: 400
+    como: "Estimación: no se encontró publicada la tarifa comercial del sistema de agua de Carmen."
+    fuentes: []
+  internet_telefono:
+    monto: 549
+    como: "Telmex «Paquete Mi Negocio» (2 líneas + internet), $549 al mes con IVA."
+    fuentes:
+      - https://downloads.telmex.com/pdf/infoRelevante_Paqueteminegocio.pdf
+  # otros (contador, permisos, mantenimiento): sin referencia; el Gerente lo pide si hace falta.
+
+# Precio por kg de insumos donde la referencia local es más realista que Chedraui al menudeo. Los demás insumos
+# siguen con el precio de Chedraui Ciudad del Carmen (cerdo $99, jamón $169: ya son precios bajos frente a otras
+# referencias de la región).
+precios_insumos:
+  carne_res:
+    precio_kg: 210
+    como: "Pulpa de res en Campeche, $200–220 por kg (mayo 2026); Chedraui la vende en $249."
+    fuentes:
+      - https://www.poresto.com/campeche/2026/5/31/comer-carne-de-res-es-un-lujo-en-campeche-un-kilo-cuesta-casi-lo-mismo-que-un-dia-de-salario.html

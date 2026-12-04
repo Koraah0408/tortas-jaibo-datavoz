@@ -124,6 +124,17 @@ internet, otros), las comisiones reales y lo que paga por la carne o el pan los 
 renta») o en **Tus gastos y costos** (barra lateral); se guardan en `data/jaibo/datos_dueno.yaml`, también fuera de git,
 y mandan sobre la plantilla.
 
+**Costos de referencia de Ciudad del Carmen** (`conocimiento/jaibo/referencia_carmen.yaml`): para enseñar el proyecto
+sin publicar lo que paga la familia, los gastos fijos que el dueño no ha dado se llenan con los de un local pequeño
+de comida en Cd. del Carmen, cada uno con su fuente: renta de un local de ~40 m² en el centro ($9,000, anuncios de
+Vivanuncios, Pincali e Inmuebles24), 2 ayudantes con el salario mínimo 2026 ($315.04 diarios → $19,164), luz con la
+tarifa comercial PDBT (~$1,500, estimación), gas LP a $19.12 el kg en Carmen (3 cilindros de 30 kg → $1,720), agua
+(~$400, estimación) e internet (Telmex Mi Negocio, $549). La carne de res usa $210 el kg (pulpa en Campeche,
+$200–220) en lugar de los $249 de Chedraui; el cerdo y el jamón de Chedraui ya son precios bajos y se quedan. Las
+ventas sí son las reales. El Gerente los marca como **SUPUESTO** en la ficha y en cada cálculo, y lo dice en su
+«Ojo:»; en **Tus gastos y costos** aparecen como guía gris, no como dato del dueño. `JAIBO_SIN_REFERENCIA=1` los
+apaga.
+
 **Manual del gerente** (`conocimiento/jaibo/manual_asesor.md`, 16 secciones): lo que hace un asesor financiero y de
 negocios con un restaurante pequeño, aterrizado a Jaibo: indicadores y referencias (*food cost* 28–35 %, *prime
 cost* 55–65 %), costeo de recetas, ingeniería de menú, margen de contribución y punto de equilibrio, cuándo subir
@@ -347,13 +358,13 @@ s.exportar_reporte()                                 # PDF en reportes/
 python -m pytest
 ```
 
-258 pruebas: guardia de seguridad (22 SQL maliciosos que no deben ejecutarse), revisión semántica del SQL, sesiones
+260 pruebas: guardia de seguridad (22 SQL maliciosos que no deben ejecutarse), revisión semántica del SQL, sesiones
 guardadas, limpieza contra los errores inyectados, verificador de cifras, comparador de resultados, el flujo completo
 del grafo (reintento de SQL, memoria, rechazo de peticiones peligrosas, carga de archivo con mapeo por LLM, reporte
 PDF) y, para Tortas Jaibo, el conector de solo lectura, el RAG por negocio, las 4 herramientas del Asesor de negocio,
 la validación de sus parámetros, la ruta Orquestador → Asesor, la confirmación humana de las cargas, la inyección
 desde los datos, las alertas, la lista de compras, el reporte de ventas y los reportes de Gmail. `tests/test_gerente.py`
-(41) cubre las herramientas financieras, la calculadora (rechaza `__import__`, atributos, potencias enormes), la
+(43) cubre las herramientas financieras, los costos de referencia de Cd. del Carmen (llenan lo que falta y lo que dice el dueño manda), la calculadora (rechaza `__import__`, atributos, potencias enormes), la
 validación de parámetros, que solo se anoten datos que el dueño dijo, que ninguna pregunta de la evaluación cambie de
 ruta, y el Gerente en el grafo con un LLM simulado: anota gastos, pide corrección ante una cifra inventada o una
 respuesta sin cifras, y responde con los números si no hay modelo.
