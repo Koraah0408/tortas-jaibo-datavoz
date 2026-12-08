@@ -24,9 +24,9 @@ BORDE = tema.COLOR["borde"]
 VERDE = tema.COLOR["verde"]
 
 _REGLAS = """
-  .block-container { padding-top: var(--e-6); max-width: var(--ancho); }
+  .block-container, [data-testid="stMainBlockContainer"] { padding-top: calc(var(--e-8) * 2); max-width: var(--ancho); }
   /* Celular: la barra superior de Streamlit (botón del menú) ocupa ~56 px y tapaba el saludo */
-  @media (max-width: 640px) { .block-container { padding-top: calc(var(--e-8) * 2); } }
+  @media (max-width: 640px) { .block-container, [data-testid="stMainBlockContainer"] { padding-top: calc(var(--e-8) * 2); } }
   h1, h2, h3, h4 { color:var(--c-carbon); letter-spacing:-.01em; }
 
   /* ---------- Barra lateral ---------- */
